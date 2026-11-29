@@ -26,6 +26,7 @@ Suggests:
     glyanno (>= 0.6.1),
     glydb (>= 0.4.0),
     glydet (>= 0.14.0),
+    glydraw (>= 0.10.0),
     glyfun (>= 0.2.0),
     glyrepr (>= 1.0.0),
     glystats (>= 0.15.0),

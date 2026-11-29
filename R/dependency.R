@@ -172,6 +172,7 @@ glycoverse_packages <- function() {
     "glyclean",
     "glydb",
     "glydet",
+    "glydraw",
     "glyexp",
     "glyfun",
     "glymotif",

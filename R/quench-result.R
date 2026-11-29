@@ -53,22 +53,24 @@ quench_result <- function(
     plot_obj <- x$plots[[plot]]
     if (is.list(plot_obj) && !is.null(plot_obj$plot)) {
       # New format: list with plot, width, height
-      width <- plot_obj$width %||% plot_width
-      height <- plot_obj$height %||% plot_height
-      .quietly(ggplot2::ggsave(
+      .save_quench_plot(
         file_path,
         plot = plot_obj$plot,
-        width = width,
-        height = height
-      ))
+        width = plot_obj$width,
+        height = plot_obj$height,
+        default_width = plot_width,
+        default_height = plot_height
+      )
     } else {
       # Legacy format: just the ggplot object
-      .quietly(ggplot2::ggsave(
+      .save_quench_plot(
         file_path,
         plot = cast_plot(x, plot),
         width = plot_width,
-        height = plot_height
-      ))
+        height = plot_height,
+        default_width = plot_width,
+        default_height = plot_height
+      )
     }
   }
 
@@ -88,6 +90,56 @@ quench_result <- function(
   .write_result_readme(x, dir, plot_ext = plot_ext, table_ext = table_ext)
 
   cli::cli_alert_success("Result saved to {.path {dir}}")
+}
+
+#' Save a single plot during quench_result()
+#'
+#' @param file_path Destination path.
+#' @param plot Plot object.
+#' @param width,height Optional per-plot dimensions in inches.
+#' @param default_width,default_height Global fallback dimensions in inches.
+#' @noRd
+.save_quench_plot <- function(
+  file_path,
+  plot,
+  width = NULL,
+  height = NULL,
+  default_width = 5,
+  default_height = 5
+) {
+  if (inherits(plot, "glydraw_cartoon") && is.null(width) && is.null(height)) {
+    size_px <- attr(plot, "glydraw_size_px")
+    if (
+      is.numeric(size_px) &&
+        all(c("width", "height") %in% names(size_px)) &&
+        all(is.finite(size_px))
+    ) {
+      w_in <- size_px[["width"]] / 300
+      h_in <- size_px[["height"]] / 300
+      if (max(w_in, h_in) <= 50 && rlang::is_installed("glydraw")) {
+        return(.quietly(glydraw::save_cartoon(plot, file_path)))
+      }
+      stripped <- plot
+      class(stripped) <- setdiff(class(stripped), "glydraw_cartoon")
+      file_ext <- tolower(tools::file_ext(file_path))
+      bg_color <- if (file_ext %in% c("jpeg", "jpg")) "white" else "transparent"
+      return(.quietly(ggplot2::ggsave(
+        file_path,
+        plot = stripped,
+        width = w_in,
+        height = h_in,
+        bg = bg_color,
+        limitsize = FALSE
+      )))
+    }
+  }
+
+  .quietly(ggplot2::ggsave(
+    file_path,
+    plot = plot,
+    width = width %||% default_width,
+    height = height %||% default_height
+  ))
 }
 
 #' Write README.md for GlySmith Result

@@ -123,3 +123,12 @@ test_that("runtime dependency checks include released version requirements", {
     c("glyvis (>= 0.9.0)", "glystats (>= 0.15.0)", "custom")
   )
 })
+
+test_that("step_draw_glycans declares glydraw dependency", {
+  expect_true("glydraw" %in% glycoverse_packages())
+  expect_identical(
+    collect_blueprint_packages(blueprint(step_draw_glycans())),
+    "glydraw"
+  )
+  expect_identical(.dependency_specs("glydraw"), "glydraw (>= 0.10.0)")
+})

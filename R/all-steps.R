@@ -28,6 +28,7 @@ all_steps <- function() {
     step_plot_glycosite_profile(),
     step_logo(),
     step_sig_boxplot(),
+    step_draw_glycans(),
     step_dea_limma(),
     step_dea_ttest(),
     step_dea_wilcox(),

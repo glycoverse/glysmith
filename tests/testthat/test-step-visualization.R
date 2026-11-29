@@ -219,3 +219,139 @@ test_that("step_sig_boxplot ranks top variables after step_dea_kruskal", {
   expect_true(nrow(res$data$node_2) > 25)
   expect_true("node_3__sig_boxplot" %in% names(res$plots))
 })
+
+# ----- step_draw_glycans -----
+test_that("step_draw_glycans draws single-page cartoon grid", {
+  skip_if_not_installed("glydraw", "0.10.0")
+  exp <- glyexp::real_experiment2[1:4, ]
+  bp <- blueprint(step_draw_glycans())
+
+  suppressMessages(res <- forge_analysis_se(exp, bp))
+
+  expect_identical(names(res$plots), "node_1__glycans")
+  p <- cast_plot(res, "node_1__glycans")
+  expect_s3_class(p, "glydraw_cartoon")
+  expect_s3_class(p, "ggplot")
+  expect_length(p$layers, 4L)
+})
+
+test_that("step_draw_glycans deduplicates structures and drops missing values", {
+  skip_if_not_installed("glydraw", "0.10.0")
+  exp <- glyexp::real_experiment2[1:5, ]
+  info <- SummarizedExperiment::rowData(exp)
+  s1 <- info$glycan_structure[1]
+  s2 <- info$glycan_structure[2]
+  na_s <- glyrepr::as_glycan_structure(NA_character_)
+  info$glycan_structure <- c(s1, na_s, s2, s1, s2)
+  SummarizedExperiment::rowData(exp) <- info
+
+  bp <- blueprint(step_draw_glycans())
+  suppressMessages(res <- forge_analysis_se(exp, bp))
+
+  expect_identical(names(res$plots), "node_1__glycans")
+  p <- cast_plot(res, "node_1__glycans")
+  expect_length(p$layers, 2L)
+})
+
+test_that("step_draw_glycans paginates when unique structures exceed max_n", {
+  skip_if_not_installed("glydraw", "0.10.0")
+  exp <- glyexp::real_experiment2[1:5, ]
+  bp <- blueprint(step_draw_glycans(max_n = 2))
+
+  suppressMessages(res <- forge_analysis_se(exp, bp))
+
+  expect_identical(
+    names(res$plots),
+    c("node_1__glycans_1", "node_1__glycans_2", "node_1__glycans_3")
+  )
+  expect_length(cast_plot(res, "node_1__glycans_1")$layers, 2L)
+  expect_length(cast_plot(res, "node_1__glycans_2")$layers, 2L)
+  expect_length(cast_plot(res, "node_1__glycans_3")$layers, 1L)
+  expect_match(res$meta$explanation[["plots$node_1__glycans_1"]], "page 1 of 3")
+  expect_match(res$meta$explanation[["plots$node_1__glycans_3"]], "page 3 of 3")
+})
+
+test_that("step_draw_glycans respects nrow and ncol page capacity", {
+  skip_if_not_installed("glydraw", "0.10.0")
+  exp <- glyexp::real_experiment2[1:5, ]
+  bp <- blueprint(step_draw_glycans(nrow = 2, ncol = 2))
+
+  suppressMessages(res <- forge_analysis_se(exp, bp))
+
+  expect_identical(
+    names(res$plots),
+    c("node_1__glycans_1", "node_1__glycans_2")
+  )
+  expect_length(cast_plot(res, "node_1__glycans_1")$layers, 4L)
+  expect_length(cast_plot(res, "node_1__glycans_2")$layers, 1L)
+})
+
+test_that("step_draw_glycans forwards draw_cartoons arguments", {
+  skip_if_not_installed("glydraw", "0.10.0")
+  exp <- glyexp::real_experiment2[1:2, ]
+  bp <- blueprint(step_draw_glycans(show_linkage = FALSE, orient = "right"))
+
+  suppressMessages(res <- forge_analysis_se(exp, bp))
+
+  expect_identical(names(res$plots), "node_1__glycans")
+  expect_s3_class(cast_plot(res, "node_1__glycans"), "glydraw_cartoon")
+})
+
+test_that("step_draw_glycans works downstream of step_filter_sig_vars", {
+  skip_if_not_installed("glydraw", "0.10.0")
+  suppressMessages(
+    exp <- glyexp::real_experiment2[1:10, ] |>
+      glyclean::auto_clean()
+  )
+  bp <- blueprint(
+    step_dea_limma(filter_p_adj_cutoff = 1) %=>%
+      step_filter_sig_vars() %=>%
+      step_draw_glycans(max_n = 4)
+  )
+
+  suppressMessages(res <- forge_analysis_se(exp, bp))
+
+  expect_identical(res$meta$nodes$node_3$status, "success")
+  expect_true(any(grepl("^node_3__glycans", names(res$plots))))
+})
+
+test_that("step_draw_glycans skips when glycan_structure column is absent", {
+  skip_if_not_installed("glydraw", "0.10.0")
+  exp <- glyexp::real_experiment2[1:4, ]
+  SummarizedExperiment::rowData(exp)$glycan_structure <- NULL
+  bp <- blueprint(step_draw_glycans())
+
+  suppressMessages(res <- forge_analysis_se(exp, bp))
+
+  expect_length(res$plots, 0L)
+  expect_identical(res$meta$nodes$node_1$status, "skipped")
+  expect_match(
+    res$meta$nodes$node_1$reason,
+    "glycan structures are not available"
+  )
+})
+
+test_that("step_draw_glycans skips when all glycan_structure values are NA", {
+  skip_if_not_installed("glydraw", "0.10.0")
+  exp <- glyexp::real_experiment2[1:3, ]
+  info <- SummarizedExperiment::rowData(exp)
+  info$glycan_structure <- glyrepr::as_glycan_structure(rep(NA_character_, 3))
+  SummarizedExperiment::rowData(exp) <- info
+  bp <- blueprint(step_draw_glycans())
+
+  suppressMessages(res <- forge_analysis_se(exp, bp))
+
+  expect_length(res$plots, 0L)
+  expect_identical(res$meta$nodes$node_1$status, "skipped")
+  expect_match(res$meta$nodes$node_1$reason, "no non-missing glycan structures")
+})
+
+test_that("step_draw_glycans validates parameters and is catalogued", {
+  expect_error(step_draw_glycans(max_n = 0))
+  expect_error(step_draw_glycans(nrow = 0))
+  expect_error(step_draw_glycans(ncol = 0))
+  expect_error(step_draw_glycans(plot_width = 0))
+  expect_error(step_draw_glycans(plot_height = 0))
+  expect_error(step_draw_glycans(on = "exp"), "Unknown step argument")
+  expect_true("draw_glycans" %in% names(all_steps()))
+})
