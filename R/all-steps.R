@@ -4,6 +4,19 @@
 #' @noRd
 all_steps <- function() {
   steps <- list(
+    # The catalogue only inspects step metadata, so readers need no input data.
+    step_read_data(assay = NULL, rowdata = NULL, metadata = NULL),
+    step_read_pglyco3(NULL),
+    step_read_pglyco3_pglycoquant(NULL),
+    step_read_byonic_pglycoquant(NULL),
+    step_read_pglyco3_glypep_quant(NULL),
+    step_read_glyco_decipher_glypep_quant(NULL),
+    step_read_byonic_byologic(NULL),
+    step_read_glyco_decipher(NULL),
+    step_read_glycan_finder(NULL),
+    step_read_strucgp(NULL),
+    step_read_msfragger(NULL),
+    step_read_glyhunter(NULL),
     step_ident_overview(),
     step_plot_qc(),
     step_preprocess(),

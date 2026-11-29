@@ -355,6 +355,7 @@ inquire_blueprint <- function(
 .tree_prompt <- function() {
   paste(
     "Connect steps in one route with %=>%. Commas in blueprint() start independent routes on the original experiment. Use a %=>% fork(b, c %=>% d) to share the output of a.",
+    "When the user wants to import a result file, start the route with the matching reader. Ask for the result path and the sample annotation CSV containing the grouping column if needed. Connect all analyses of that file to its reader. Use literal arguments in generated steps. A custom sample name conversion function can be added by the user in R.",
     "Use br('label', route) for a single side route that leaves the outer connection in place. Forks and terminal plots end their route.",
     "DEA produces a fit. Use step_filter_sig_vars() to obtain an experiment for a heatmap."
   )
@@ -599,10 +600,17 @@ inquire_blueprint <- function(
       }
 
       if (!is.null(rd)) {
-        title <- .get_rd_tag_text(rd, "\\title")
         description <- .get_rd_tag_text(rd, "\\description")
-        details <- .get_rd_tag_text(rd, "\\details")
-        desc_text <- paste(description, details)
+        # The format readers share one help topic covering every file format.
+        # Their individual labels and usage guidance identify the chosen reader.
+        if (
+          startsWith(func_name, "step_read_") && func_name != "step_read_data"
+        ) {
+          desc_text <- description
+        } else {
+          title <- .get_rd_tag_text(rd, "\\title")
+          desc_text <- paste(description, .get_rd_tag_text(rd, "\\details"))
+        }
         # Clean up newlines and excessive spaces
         desc_text <- stringr::str_squish(desc_text)
 
@@ -659,10 +667,11 @@ inquire_blueprint <- function(
 }
 
 .filter_inquire_blueprint_args <- function(func_name, args) {
-  if (length(args) == 0) {
-    return(args)
+  if (startsWith(func_name, "step_read_")) {
+    reader <- get(func_name, envir = environment(blueprint), inherits = FALSE)
+    supported <- setdiff(names(formals(reader)), "sample_name_converter")
+    return(args[intersect(supported, names(args))])
   }
-  # Placeholder for future filtering rules; keep all args for now.
   args
 }
 

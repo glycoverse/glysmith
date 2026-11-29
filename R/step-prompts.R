@@ -8,6 +8,18 @@
 #' @noRd
 .step_ai_prompts <- function() {
   c(
+    step_read_data = "For an in-memory assay and annotation tables, generate the downstream analysis blueprint. Explain how to prepend step_read_data(...) %=>% to that blueprint in R, where the user can supply the actual objects.",
+    step_read_pglyco3 = "Use for pGlyco3 -Pro-Quant results.",
+    step_read_pglyco3_pglycoquant = "Use for pGlyco3 identifications quantified by pGlycoQuant.",
+    step_read_byonic_pglycoquant = "Use for Byonic identifications quantified by pGlycoQuant.",
+    step_read_pglyco3_glypep_quant = "Use for GlyPep-Quant site.csv or glycopeptide.csv results from pGlyco3 identifications.",
+    step_read_glyco_decipher_glypep_quant = "Use for GlyPep-Quant site.csv or glycopeptide.csv results from Glyco-Decipher identifications.",
+    step_read_byonic_byologic = "Use for a ByoLogic peptide list exported as CSV.",
+    step_read_glyco_decipher = "Use for site.csv exported by Glyco-Decipher.",
+    step_read_glycan_finder = "Use for lfq.protein-glycopeptides.csv exported by GlycanFinder.",
+    step_read_strucgp = "Use for a StrucGP result workbook.",
+    step_read_msfragger = "Use for an MSFragger-Glyco result directory with one psm.tsv per sample.",
+    step_read_glyhunter = "Use for GlyHunter summary_area.csv results.",
     step_zero_to_na = "Use when zero values represent missing measurements, before filtering or imputation.",
     step_remove = "Use the requested feature filters in order. For rare features, pass the missingness threshold as prop or n and the minimum observed count as min_n. Use by and strict for group-wise filtering.",
     step_normalize = "Select the requested normalization method. Supply by for within-group normalization when supported by that method.",
