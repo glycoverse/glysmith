@@ -204,6 +204,7 @@ Here’s the full lineup of available step functions:
 | [`step_logo()`](https://glycoverse.github.io/glysmith/dev/reference/step_logo.md) | Create logo plot for glycosylation sites | No | GP |
 | [`step_plot_glycosite_profile()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_glycosite_profile.md) | Plot distinct glycans per site and glycosylation sites per protein | No | GP |
 | [`step_sig_boxplot()`](https://glycoverse.github.io/glysmith/dev/reference/step_sig_boxplot.md) | Boxplots for significant variables from DEA | No | GP/G |
+| [`step_draw_glycans()`](https://glycoverse.github.io/glysmith/dev/reference/step_draw_glycans.md) | Draw SNFG cartoons for all unique glycan structures | Yes | GP/G |
 | **Dimension Reduction** |  |  |  |
 | [`step_pca()`](https://glycoverse.github.io/glysmith/dev/reference/step_pca.md) | Principal Component Analysis | No | GP/G |
 | [`step_tsne()`](https://glycoverse.github.io/glysmith/dev/reference/step_tsne.md) | t-SNE analysis | No | GP/G |

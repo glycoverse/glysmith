@@ -54,6 +54,8 @@
   : Step: Derived Trait Calculation
 - [`step_detect_batch_effect()`](https://glycoverse.github.io/glysmith/dev/reference/step_detect_batch_effect.md)
   : Test for batch effects in each feature
+- [`step_draw_glycans()`](https://glycoverse.github.io/glysmith/dev/reference/step_draw_glycans.md)
+  : Step: Draw Glycan Structures
 - [`step_filter_sig_vars()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_sig_vars.md)
   : Filter the experiment used for a differential fit
 - [`step_heatmap()`](https://glycoverse.github.io/glysmith/dev/reference/step_heatmap.md)

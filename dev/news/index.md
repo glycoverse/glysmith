@@ -22,6 +22,12 @@
 ### New features
 
 - New
+  [`step_draw_glycans()`](https://glycoverse.github.io/glysmith/dev/reference/step_draw_glycans.md)
+  draws SNFG cartoon grids for all unique glycan structures in an
+  experiment using
+  [`glydraw::draw_cartoons()`](https://glycoverse.github.io/glydraw/reference/draw_cartoons.html),
+  paginating automatically when structures exceed `max_n`. (#42)
+- New
   [`step_quantify_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_motifs.md)
   quantifies custom glycan motif sets from known motif names, glycan
   structure strings, or structure vectors. (#41)
