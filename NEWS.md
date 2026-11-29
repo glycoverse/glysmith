@@ -7,7 +7,7 @@
 
 ## New features
 
-* New `step_draw_glycans()` draws SNFG cartoon grids for all unique glycan structures in an experiment using `glydraw::draw_cartoons()`, paginating automatically when structures exceed `max_n`.
+* New `step_draw_glycans()` draws SNFG cartoon grids for all unique glycan structures in an experiment using `glydraw::draw_cartoons()`, paginating automatically when structures exceed `max_n`. (#42)
 * New `step_quantify_motifs()` quantifies custom glycan motif sets from known motif names, glycan structure strings, or structure vectors. (#41)
 * New `step_plot_glycosite_profile()` plots the distributions of distinct glycans per site and glycosylation sites per protein in one blueprint step. (#39)
 * New `step_remove()`, `step_normalize()`, `step_impute()`, and related preprocessing steps let you select glyclean methods and their order in a blueprint. (#38)
