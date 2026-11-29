@@ -35,7 +35,8 @@ for the details.
 ## Connect steps by their outputs
 
 Use `%=>%` to pass the output of one step to the next. Each comma-separated
-argument to `blueprint()` starts a route on the original experiment.
+argument to `blueprint()` starts an independent route. A route can use the
+experiment supplied to `forge_analysis()` or start with its own read step.
 Glysmith reserves `%=>%` for blueprint composition. Ordinary R and magrittr data pipelines keep their own operators.
 The following routes each fit one model and give its result to two consumers.
 Use a two-group experiment for the t-test.
@@ -87,6 +88,7 @@ print(bp)
 
 | Step | Input | Main output |
 |:-----|:------|:------------|
+| `step_read_data()` or a software-specific reader such as `step_read_pglyco3()` | Assay and annotations, or quantification files | Experiment |
 | Preprocessing, group subsetting, structure inference, traits, motifs | Experiment | Transformed experiment |
 | Limma, t-test, Wilcoxon | Experiment | Contrast fit |
 | ANOVA, Kruskal–Wallis | Experiment | Omnibus fit |
@@ -117,12 +119,41 @@ polish_report(result, "connected-report.html", open = FALSE)
 
 Use the printed node ID to retrieve its main output, e.g.
 `cast_data(result, "node_2")`. Plot, table and auxiliary object names start
-with the producing node ID and two underscores. The prepared input is available as
-`cast_data(result, "root")`. For each fit, its parent ID retrieves the experiment
+with the producing node ID and two underscores. An experiment supplied to
+`forge_analysis()` is available as `cast_data(result, "root")`. A read step
+stores its experiment under its own node ID. For each fit, its parent ID retrieves the experiment
 used to fit the model. `cast_exp()` returns the last
 experiment on the main route, or the input if that route only fits or plots.
-With multiple top-level routes, `cast_exp()` returns the original input. If the single main-route producer failed or was skipped, the main experiment is `NULL`.
+With multiple top-level routes, `cast_exp()` returns the original input,
+which is `NULL` when each route imports its own data. If the single main-route producer failed or was skipped, the main experiment is `NULL`.
 Significant-variable boxplots with more than 25 retained rows require unique fitted variable names for ranking.
+
+## Start from an abundance matrix
+
+Pass sample and feature annotations alongside the assay. Include `glycan_type`
+in the metadata and specify `scale` if the abundances are already transformed.
+Here the single import feeds two summaries. Omit `exp` when every entry route
+starts with a reader.
+
+```{r}
+exp <- glyexp::real_experiment2[1:3, 1:4]
+read <- step_read_data(
+  assay = SummarizedExperiment::assay(exp),
+  coldata = SummarizedExperiment::colData(exp),
+  rowdata = SummarizedExperiment::rowData(exp),
+  metadata = S4Vectors::metadata(exp)
+)
+bp <- blueprint(read %=>% fork(step_ident_overview(), step_pca()))
+```
+
+```{r, eval = FALSE}
+result <- forge_analysis(blueprint = bp)
+```
+
+For a software export, use the corresponding file reader in the same
+position. See `?step_read_pglyco3` for the supported formats and arguments.
+With either input, set `group_col` in `forge_analysis()` if your grouping
+column has a different name.
 
 ## Available steps
 
@@ -130,6 +161,11 @@ Here's the full lineup of available step functions:
 
 | Function | Description | Require Glycan Structure | Experiment Type |
 |:---------|:------------|:------------------------:|:---------------:|
+| **Data import** | | | |
+| `step_read_data()` | Construct an experiment from an assay and annotations | No | GP/G |
+| `step_read_glyhunter()` | Read GlyHunter results | No | G |
+| `step_read_pglyco3()`, `step_read_msfragger()`, `step_read_strucgp()`, `step_read_glyco_decipher()`, `step_read_glycan_finder()` | Read quantification files from the respective software | No | GP |
+| `step_read_pglyco3_pglycoquant()`, `step_read_byonic_pglycoquant()`, `step_read_byonic_byologic()`, `step_read_pglyco3_glypep_quant()`, `step_read_glyco_decipher_glypep_quant()` | Read results from combined identification and quantification workflows | No | GP |
 | **Preprocessing** | | | |
 | `step_ident_overview()` | Summarize the experiment (identification overview) | No | GP/G |
 | `step_plot_qc()` | Generate quality control plots | No | GP/G |

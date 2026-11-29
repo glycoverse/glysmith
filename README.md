@@ -85,13 +85,14 @@ guide](https://github.com/glycoverse/glycoverse#installation).
 ## Example
 
 ``` r
-library(glyread)
 library(glysmith)
 
-exp <- read_pglyco3("pglyco3_result.txt", sample_info = "sample_info.csv")
-
-# One line of code for the comprehensive analysis pipeline
-result <- forge_analysis(exp)
+# The sample sheet contains the sample and group columns.
+bp <- blueprint(
+  step_read_pglyco3("pglyco3_result.txt", sample_info = "sample_info.csv") %=>%
+    blueprint_default()
+)
+result <- forge_analysis(NULL, bp)
 
 # One line of code to save the results
 quench_result(result, "path/to/save")
@@ -99,6 +100,10 @@ quench_result(result, "path/to/save")
 # One line of code to generate a report
 polish_report(result, "report.html", open = FALSE)
 ```
+
+Use `step_read_data()` to start from an abundance matrix, sample and
+feature annotations, and experiment metadata. If you already have an
+experiment, `forge_analysis(exp)` runs the same default analysis.
 
 After running the above `quench_result` line, you will get an organized
 result folder:

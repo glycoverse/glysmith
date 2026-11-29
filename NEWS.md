@@ -7,6 +7,7 @@
 
 ## New features
 
+* `step_read_data()` builds an experiment from an abundance matrix and annotation tables. Software-specific readers such as `step_read_pglyco3()` import quantification files directly. When every entry route starts with a read step, `forge_analysis()` accepts `exp = NULL`.
 * New `step_draw_glycans()` draws SNFG cartoon grids for all unique glycan structures in an experiment using `glydraw::draw_cartoons()`, paginating automatically when structures exceed `max_n`. (#42)
 * New `step_quantify_motifs()` quantifies custom glycan motif sets from known motif names, glycan structure strings, or structure vectors. (#41)
 * New `step_plot_glycosite_profile()` plots the distributions of distinct glycans per site and glycosylation sites per protein in one blueprint step. (#39)

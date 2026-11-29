@@ -43,10 +43,22 @@ healthy controls (H), hepatitis (M), cirrhosis (Y), and hepatocellular carcinoma
 with 3 samples for each group.
 Please note, the dataset is raw and has not been normalized or imputed.
 
-To work with your own data, you can use `glyread` to import outputs from tools like pGlyco3, MSFragger-Glyco, or Byonic;
-Alternatively, you can create your own `GlycomicSE` or `GlycoproteomicSE` object.
-For more details, see [Get Started with glyread](https://glycoverse.github.io/glyread/articles/glyread.html)
-or [Creating Glyco SE Containers](https://glycoverse.github.io/glyexp/articles/create-exp.html).
+To analyze your own pGlyco3 output, include the reader in your blueprint.
+Supply a sample sheet with a `sample` column that matches the pGlyco3 sample
+names and a `group` column for the analysis.
+
+```{r, eval = FALSE}
+bp <- blueprint(
+  step_read_pglyco3("results-Pro-Quant.txt", sample_info = "samples.csv") %=>%
+    blueprint_default()
+)
+result <- forge_analysis(NULL, bp)
+```
+
+Other formats have corresponding readers, including `step_read_msfragger()`
+and `step_read_byonic_byologic()`. Use `step_read_data()` for an abundance
+matrix with annotation tables. You can also pass an existing experiment
+directly to `forge_analysis()`, as shown below.
 
 ```{r}
 real_experiment
