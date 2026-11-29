@@ -85,6 +85,8 @@
   : Step: Quantify Branch Motifs
 - [`step_quantify_dynamic_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_dynamic_motifs.md)
   : Step: Quantify Dynamic Motifs
+- [`step_quantify_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_motifs.md)
+  : Step: Quantify Motifs
 - [`step_remove()`](https://glycoverse.github.io/glysmith/dev/reference/step_remove.md)
   : Filter features by abundance or missingness
 - [`step_roc()`](https://glycoverse.github.io/glysmith/dev/reference/step_roc.md)

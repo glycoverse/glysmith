@@ -22,6 +22,10 @@
 ### New features
 
 - New
+  [`step_quantify_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_motifs.md)
+  quantifies custom glycan motif sets from known motif names, glycan
+  structure strings, or structure vectors. (#41)
+- New
   [`step_plot_glycosite_profile()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_glycosite_profile.md)
   plots the distributions of distinct glycans per site and glycosylation
   sites per protein in one blueprint step. (#39)
@@ -182,7 +186,9 @@
 
 ### Breaking Changes
 
-- Split `step_quantify_motifs()` into two separate functions:
+- Split
+  [`step_quantify_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_motifs.md)
+  into two separate functions:
   - [`step_quantify_dynamic_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_dynamic_motifs.md):
     For quantifying all possible motifs using
     [`glymotif::dynamic_motifs()`](https://glycoverse.github.io/glymotif/reference/dynamic_motifs.html).
@@ -191,7 +197,9 @@
     For quantifying N-glycan branch motifs using
     [`glymotif::branch_motifs()`](https://glycoverse.github.io/glymotif/reference/branch_motifs.html).
     Only works with N-glycans.
-- Removed `step_quantify_motifs()` function entirely.
+- Removed
+  [`step_quantify_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_motifs.md)
+  function entirely.
 - Updated all downstream steps to accept the new data types
   (`dynamic_motif_exp`, `sig_dynamic_motif_exp`, `branch_motif_exp`,
   `sig_branch_motif_exp`) instead of the old
@@ -232,8 +240,9 @@
 
 ### Minor improvements and bug fixes
 
-- Fix a bug in `step_quantify_motifs()` that bisecting GlcNAc was
-  regarded as a branching GlcNAc.
+- Fix a bug in
+  [`step_quantify_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_motifs.md)
+  that bisecting GlcNAc was regarded as a branching GlcNAc.
 - Fix a failing test introduced be dplyr 1.2.0.
 
 ## glysmith 0.8.0
@@ -421,9 +430,10 @@
 
 ### New features
 
-- Added `step_quantify_motifs()` for quantifying glycan motifs. Updated
-  relevant steps to support the `on` parameter for `motif_exp`
-  experiments.
+- Added
+  [`step_quantify_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_motifs.md)
+  for quantifying glycan motifs. Updated relevant steps to support the
+  `on` parameter for `motif_exp` experiments.
 - [`inquire_blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/inquire_blueprint.md)
   now prints an LLM-generated explanation to the console before
   returning the blueprint.

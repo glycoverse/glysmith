@@ -221,6 +221,7 @@ Here’s the full lineup of available step functions:
 | **Advanced Analysis** |  |  |  |
 | [`step_infer_structure()`](https://glycoverse.github.io/glysmith/dev/reference/step_infer_structure.md) | Infer glycan structures from glycan compositions | No | GP/G |
 | [`step_derive_traits()`](https://glycoverse.github.io/glysmith/dev/reference/step_derive_traits.md) | Calculate glycan derived traits | **Yes** | GP/G |
+| [`step_quantify_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_motifs.md) | Quantify a custom set of glycan motifs | **Yes** | GP/G |
 | [`step_quantify_dynamic_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_dynamic_motifs.md) | Quantify dynamic glycan motifs | **Yes** | GP/G |
 | [`step_quantify_branch_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_branch_motifs.md) | Quantify N-glycan branch motifs | **Yes** | GP/G |
 | [`step_roc()`](https://glycoverse.github.io/glysmith/dev/reference/step_roc.md) | ROC analysis for biomarker discovery | No | GP/G |

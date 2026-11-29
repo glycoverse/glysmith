@@ -46,7 +46,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
-<ul><li>New <code><a href="../reference/step_plot_glycosite_profile.html">step_plot_glycosite_profile()</a></code> plots the distributions of distinct glycans per site and glycosylation sites per protein in one blueprint step. (#39)</li>
+<ul><li>New <code><a href="../reference/step_quantify_motifs.html">step_quantify_motifs()</a></code> quantifies custom glycan motif sets from known motif names, glycan structure strings, or structure vectors. (#41)</li>
+<li>New <code><a href="../reference/step_plot_glycosite_profile.html">step_plot_glycosite_profile()</a></code> plots the distributions of distinct glycans per site and glycosylation sites per protein in one blueprint step. (#39)</li>
 <li>New <code><a href="../reference/step_remove.html">step_remove()</a></code>, <code><a href="../reference/step_normalize.html">step_normalize()</a></code>, <code><a href="../reference/step_impute.html">step_impute()</a></code>, and related preprocessing steps let you select glyclean methods and their order in a blueprint. (#38)</li>
 <li>
 <code><a href="../reference/step_plot_qc.html">step_plot_qc()</a></code> gains a <code>method</code> argument to select one QC plot and pass its plotting options at any preprocessing stage. (#38)</li>
@@ -148,13 +149,13 @@
 <h2 class="pkg-version" data-toc-text="0.10.0" id="glysmith-0100">glysmith 0.10.0<a class="anchor" aria-label="anchor" href="#glysmith-0100"></a></h2>
 <div class="section level3">
 <h3 id="breaking-changes-0-10-0">Breaking Changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-10-0"></a></h3>
-<ul><li>Split <code>step_quantify_motifs()</code> into two separate functions:
+<ul><li>Split <code><a href="../reference/step_quantify_motifs.html">step_quantify_motifs()</a></code> into two separate functions:
 <ul><li>
 <code><a href="../reference/step_quantify_dynamic_motifs.html">step_quantify_dynamic_motifs()</a></code>: For quantifying all possible motifs using <code><a href="https://glycoverse.github.io/glymotif/reference/dynamic_motifs.html" class="external-link">glymotif::dynamic_motifs()</a></code>. Works with any glycan type.</li>
 <li>
 <code><a href="../reference/step_quantify_branch_motifs.html">step_quantify_branch_motifs()</a></code>: For quantifying N-glycan branch motifs using <code><a href="https://glycoverse.github.io/glymotif/reference/branch_motifs.html" class="external-link">glymotif::branch_motifs()</a></code>. Only works with N-glycans.</li>
 </ul></li>
-<li>Removed <code>step_quantify_motifs()</code> function entirely.</li>
+<li>Removed <code><a href="../reference/step_quantify_motifs.html">step_quantify_motifs()</a></code> function entirely.</li>
 <li>Updated all downstream steps to accept the new data types (<code>dynamic_motif_exp</code>, <code>sig_dynamic_motif_exp</code>, <code>branch_motif_exp</code>, <code>sig_branch_motif_exp</code>) instead of the old <code>motif_exp</code>/<code>sig_motif_exp</code>.</li>
 <li>Differentiated DEA results: <code>dynamic_motif_exp</code> now generates <code>dynamic_dma_res</code> and <code>branch_motif_exp</code> generates <code>branch_dma_res</code>.</li>
 </ul></div>
@@ -188,7 +189,7 @@
 <h2 class="pkg-version" data-toc-text="0.8.1" id="glysmith-081">glysmith 0.8.1<a class="anchor" aria-label="anchor" href="#glysmith-081"></a></h2>
 <div class="section level3">
 <h3 id="minor-improvements-and-bug-fixes-0-8-1">Minor improvements and bug fixes<a class="anchor" aria-label="anchor" href="#minor-improvements-and-bug-fixes-0-8-1"></a></h3>
-<ul><li>Fix a bug in <code>step_quantify_motifs()</code> that bisecting GlcNAc was regarded as a branching GlcNAc.</li>
+<ul><li>Fix a bug in <code><a href="../reference/step_quantify_motifs.html">step_quantify_motifs()</a></code> that bisecting GlcNAc was regarded as a branching GlcNAc.</li>
 <li>Fix a failing test introduced be dplyr 1.2.0.</li>
 </ul></div>
 </div>
@@ -316,7 +317,7 @@
 <h2 class="pkg-version" data-toc-text="0.3.0" id="glysmith-030">glysmith 0.3.0<a class="anchor" aria-label="anchor" href="#glysmith-030"></a></h2>
 <div class="section level3">
 <h3 id="new-features-0-3-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-3-0"></a></h3>
-<ul><li>Added <code>step_quantify_motifs()</code> for quantifying glycan motifs. Updated relevant steps to support the <code>on</code> parameter for <code>motif_exp</code> experiments.</li>
+<ul><li>Added <code><a href="../reference/step_quantify_motifs.html">step_quantify_motifs()</a></code> for quantifying glycan motifs. Updated relevant steps to support the <code>on</code> parameter for <code>motif_exp</code> experiments.</li>
 <li>
 <code><a href="../reference/inquire_blueprint.html">inquire_blueprint()</a></code> now prints an LLM-generated explanation to the console before returning the blueprint.</li>
 <li>
