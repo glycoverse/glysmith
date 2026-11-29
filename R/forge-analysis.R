@@ -3,9 +3,12 @@
 #' This function performs a comprehensive analysis for group comparison.
 #'
 #' @param exp A [glyexp::GlycomicSE()] or [glyexp::GlycoproteomicSE()] object.
+#'   Pass `NULL` or omit this argument when every entry route starts with a
+#'   read step such as [step_read_data()] or [step_read_pglyco3()].
 #' @param blueprint A `glysmith_blueprint` object. Default is [blueprint_default()].
 #' @param group_col Column name of group information in the sample information.
-#'   Used for various analyses. Default is "group".
+#'   Supply this column in the sample annotations of each input experiment,
+#'   including experiments created by read steps. Default is "group".
 #'
 #' @returns A `glysmith_result` object, with the following components:
 #'   - `exp`: the input experiment for multiple entry routes. A single route returns its last main-route experiment, or NULL if its producer did not succeed.
@@ -30,25 +33,16 @@
 #'
 #' @export
 forge_analysis <- function(
-  exp,
+  exp = NULL,
   blueprint = blueprint_default(),
   group_col = "group"
 ) {
   .assert_blueprint(blueprint)
-  .assert_data_container(exp)
   checkmate::assert_string(group_col)
   legacy <- inherits(exp, "glyexp_experiment")
-  exp <- .as_glyco_se(exp)
-  sample_info <- .get_sample_info(exp)
-  if (!group_col %in% colnames(sample_info)) {
-    cli::cli_abort(
-      "Column name '{group_col}' is not found in the sample information."
-    )
+  if (!is.null(exp)) {
+    exp <- .prepare_input_exp(exp, group_col)
   }
-  sample_info[["group"]] <- droplevels(as.factor(sample_info[[
-    group_col
-  ]]))
-  exp <- .set_sample_info(exp, sample_info)
 
   ctx <- new_ctx(exp, group_col)
   ctx <- run_blueprint(blueprint, ctx)
@@ -67,4 +61,18 @@ forge_analysis <- function(
     meta = ctx$meta,
     blueprint = blueprint
   )
+}
+
+.prepare_input_exp <- function(exp, group_col) {
+  .assert_data_container(exp)
+  exp <- .as_glyco_se(exp)
+  samples <- SummarizedExperiment::colData(exp)
+  if (!group_col %in% colnames(samples)) {
+    cli::cli_abort(
+      "Column name '{group_col}' is not found in the sample information."
+    )
+  }
+  samples[["group"]] <- droplevels(as.factor(samples[[group_col]]))
+  SummarizedExperiment::colData(exp) <- samples
+  exp
 }

@@ -130,7 +130,7 @@ collect_blueprint_packages <- function(blueprint) {
 #' @return Character vector suitable for `cli` messages.
 #' @noRd
 format_dependency_install_hint <- function(pkgs) {
-  pkgs <- sort(unique(pkgs))
+  pkgs <- sort(unique(sub(" .*", "", pkgs)))
   install_line <- paste0(
     "Install with: {.code pak::pkg_install(c(",
     paste0('"', pkgs, '"', collapse = ", "),
@@ -159,7 +159,7 @@ format_dependency_install_hint <- function(pkgs) {
 #' @return Logical vector.
 #' @noRd
 is_glycoverse_package <- function(pkgs) {
-  pkgs %in% glycoverse_packages()
+  sub(" .*", "", pkgs) %in% glycoverse_packages()
 }
 
 #' Glycoverse package names
@@ -176,6 +176,7 @@ glycoverse_packages <- function() {
     "glyexp",
     "glyfun",
     "glymotif",
+    "glyread",
     "glyrepr",
     "glystats",
     "glyvis"

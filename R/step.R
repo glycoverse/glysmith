@@ -51,3 +51,18 @@ step <- function(
 print.glysmith_step <- function(x, ...) {
   cli::cli_text("<step {.val {x$signature}}> {.emph {x$label}}")
 }
+
+.read_step <- function(id, label, read, signature, packages = character()) {
+  force(read)
+  step(
+    id = id,
+    label = label,
+    run = function(ctx) {
+      ctx$data$exp <- .prepare_input_exp(read(), ctx$group_col)
+      ctx
+    },
+    connected = list(accepts = "root", produces = "exp", key = "exp"),
+    packages = packages,
+    signature = signature
+  )
+}

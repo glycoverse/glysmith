@@ -4,15 +4,22 @@
 \alias{forge_analysis}
 \title{Perform the Whole Analysis Pipeline}
 \usage{
-forge_analysis(exp, blueprint = blueprint_default(), group_col = "group")
+forge_analysis(
+  exp = NULL,
+  blueprint = blueprint_default(),
+  group_col = "group"
+)
 }
 \arguments{
-\item{exp}{A \code{\link[glyexp:GlycomicSE]{glyexp::GlycomicSE()}} or \code{\link[glyexp:GlycoproteomicSE]{glyexp::GlycoproteomicSE()}} object.}
+\item{exp}{A \code{\link[glyexp:GlycomicSE]{glyexp::GlycomicSE()}} or \code{\link[glyexp:GlycoproteomicSE]{glyexp::GlycoproteomicSE()}} object.
+Pass \code{NULL} or omit this argument when every entry route starts with a
+read step such as \code{\link[=step_read_data]{step_read_data()}} or \code{\link[=step_read_pglyco3]{step_read_pglyco3()}}.}
 
 \item{blueprint}{A \code{glysmith_blueprint} object. Default is \code{\link[=blueprint_default]{blueprint_default()}}.}
 
 \item{group_col}{Column name of group information in the sample information.
-Used for various analyses. Default is "group".}
+Supply this column in the sample annotations of each input experiment,
+including experiments created by read steps. Default is "group".}
 }
 \value{
 A \code{glysmith_result} object, with the following components:

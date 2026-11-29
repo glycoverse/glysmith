@@ -21,7 +21,8 @@ ordered route for use in a blueprint. Neither constructor runs the analysis.
 }
 \description{
 Connect a producer to its consumer with \verb{\%=>\%}. Routes separated by
-commas in \code{blueprint()} start independently from the original experiment.
+commas in \code{blueprint()} start independently. Each entry route can use
+the original experiment or start with a read step such as \code{\link[=step_read_data]{step_read_data()}}.
 Use \code{\link[=fork]{fork()}} to share an intermediate output and \code{\link[=br]{br()}} for a side route
 that leaves the outer connection available. See \code{vignette("blueprint")}.
 }

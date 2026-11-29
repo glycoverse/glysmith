@@ -28,6 +28,7 @@ Suggests:
     glydet (>= 0.14.0),
     glydraw (>= 0.10.0),
     glyfun (>= 0.2.0),
+    glyread (>= 0.12.5),
     glyrepr (>= 1.0.0),
     glystats (>= 0.15.0),
     glyvis (>= 0.9.0),

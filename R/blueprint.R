@@ -1,7 +1,8 @@
 #' Compose a tree of analytical steps
 #'
 #' Connect a producer to its consumer with `%=>%`. Routes separated by
-#' commas in `blueprint()` start independently from the original experiment.
+#' commas in `blueprint()` start independently. Each entry route can use
+#' the original experiment or start with a read step such as [step_read_data()].
 #' Use [fork()] to share an intermediate output and [br()] for a side route
 #' that leaves the outer connection available. See `vignette("blueprint")`.
 #'
@@ -159,7 +160,7 @@ fork <- function(...) {
 
 .compile_blueprint <- function(blueprint) {
   .assert_blueprint(blueprint)
-  .compile_route(blueprint, "exp")
+  .compile_route(blueprint, c("exp", "NULL"))
 }
 
 # A reusable sequence can start at a fit. Its siblings must all accept the
@@ -204,14 +205,20 @@ fork <- function(...) {
     }
     contract <- item$connected
     available <- if (wire$parent == "root") inlet else wire$type
-    accepted <- intersect(available, contract$accepts)
-    if (!length(accepted)) {
-      cli::cli_abort(
-        "{item$signature} requires {contract$accepts}, received {available} from {wire$parent}."
-      )
-    }
-    if (wire$parent == "root") {
-      inlet <<- accepted
+    if (identical(contract$accepts, "root")) {
+      if (wire$parent != "root") {
+        cli::cli_abort("{item$signature} must start a blueprint route.")
+      }
+    } else {
+      accepted <- intersect(available, contract$accepts)
+      if (!length(accepted)) {
+        cli::cli_abort(
+          "{item$signature} requires {contract$accepts}, received {available} from {wire$parent}."
+        )
+      }
+      if (wire$parent == "root") {
+        inlet <<- accepted
+      }
     }
     id <- paste0("node_", length(nodes) + 1L)
     nodes[[id]] <<- list(
@@ -304,7 +311,7 @@ print.glysmith_blueprint <- function(x, ...) {
   if (length(missing)) {
     cli::cli_abort("Missing step dependencies: {missing}.")
   }
-  if (!nrow(wire$exp)) {
+  if (!identical(port$accepts, "root") && !nrow(wire$exp)) {
     return(list(
       status = "skipped",
       reason = "input experiment has zero variables"
@@ -361,7 +368,12 @@ print.glysmith_blueprint <- function(x, ...) {
 
 run_blueprint <- function(blueprint, ctx, quiet = FALSE) {
   plan <- .compile_blueprint(blueprint)
-  ctx$data$root <- ctx$data$exp
+  if (is.null(ctx$data$exp) && !"NULL" %in% plan$accepts) {
+    cli::cli_abort(
+      "{.arg exp} is required unless every entry route starts with a read step."
+    )
+  }
+  ctx$data["root"] <- list(ctx$data$exp)
   wires <- list(root = list(exp = ctx$data$root))
   for (node in plan$nodes) {
     id <- node$id
