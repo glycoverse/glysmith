@@ -251,3 +251,49 @@ test_that("quench_result preserves existing files on an empty overwrite answer",
     expect_false(fs::file_exists(fs::path(out_dir, "README.md")))
   }
 })
+
+test_that("quench_result exports glydraw_cartoon plots to pdf and png", {
+  skip_if_not_installed("glydraw", "0.10.0")
+  exp <- glyexp::real_experiment2[1:4, ]
+  bp <- blueprint(step_draw_glycans())
+  suppressMessages(res <- forge_analysis_se(exp, bp))
+
+  withr::local_dir(withr::local_tempdir())
+  for (ext in c("pdf", "png")) {
+    out_dir <- paste0("quench-", ext)
+    suppressMessages(quench_result(res, out_dir, plot_ext = ext))
+    out_file <- fs::path(out_dir, "plots", paste0("node_1__glycans.", ext))
+    expect_true(fs::file_exists(out_file))
+    expect_gt(fs::file_info(out_file)$size, 0)
+  }
+  expect_false(fs::file_exists("Rplots.pdf"))
+})
+
+test_that("quench_result exports oversized glydraw_cartoon without 50-inch error", {
+  skip_if_not_installed("glydraw", "0.10.0")
+  p <- glydraw::draw_cartoons(
+    SummarizedExperiment::rowData(glyexp::real_experiment2)$glycan_structure[
+      1:2
+    ]
+  )
+  attr(p, "glydraw_size_px") <- c(width = 18000, height = 8000)
+
+  x <- glysmith_result(
+    exp = list(),
+    data = list(),
+    plots = list(glycans = list(plot = p)),
+    tables = list(),
+    meta = list(),
+    blueprint = blueprint(step_draw_glycans())
+  )
+
+  out_dir <- fs::path(withr::local_tempdir(), "quench-oversized")
+  suppressWarnings(suppressMessages(quench_result(
+    x,
+    out_dir,
+    plot_ext = "pdf"
+  )))
+  out_file <- fs::path(out_dir, "plots", "glycans.pdf")
+  expect_true(fs::file_exists(out_file))
+  expect_gt(fs::file_info(out_file)$size, 0)
+})

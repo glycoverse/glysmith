@@ -26,6 +26,7 @@
     step_dea_ttest = "Use this step to perform DEA by default for 2-group glycomics data. If the experiment has more than 2 groups, ask which two groups to compare and include `step_subset_groups(groups = c(\"A\", \"B\"))` before this step.",
     step_dea_wilcox = "Include this step only if the user explicitly asks for Wilcoxon test. If the experiment has more than 2 groups, ask which two groups to compare and include `step_subset_groups(groups = c(\"A\", \"B\"))` before this step.",
     step_derive_traits = "Include this step by default if the experiment has glycan structures. After this step, it should be followed by the DEA and visualization steps.",
+    step_draw_glycans = "Include this step when the user asks to draw or visualize glycan structures as SNFG cartoons. Requires glycan structures in the experiment (place after step_infer_structure() if only compositions are available). For experiments with many structures, connect after step_filter_sig_vars() to focus on significant glycans, or rely on pagination by max_n.",
     step_filter_sig_vars = "Connect to a differential fit to emit a filtered experiment.",
     step_heatmap = "Include this step if needed. It is recommended to use this step after step_filter_sig_vars().",
     step_ident_overview = "Always include this step by default unless the user explicitly excludes it. Use it as a side branch at the start in the blueprint.",

@@ -158,6 +158,7 @@ Here's the full lineup of available step functions:
 | `step_logo()` | Create logo plot for glycosylation sites | No | GP |
 | `step_plot_glycosite_profile()` | Plot distinct glycans per site and glycosylation sites per protein | No | GP |
 | `step_sig_boxplot()` | Boxplots for significant variables from DEA | No | GP/G |
+| `step_draw_glycans()` | Draw SNFG cartoons for all unique glycan structures | Yes | GP/G |
 | **Dimension Reduction** | | | |
 | `step_pca()` | Principal Component Analysis | No | GP/G |
 | `step_tsne()` | t-SNE analysis | No | GP/G |

@@ -406,3 +406,194 @@ step_sig_boxplot <- function(
 
   glystats::get_tidy_result(dea_res)
 }
+
+#' Step: Draw Glycan Structures
+#'
+#' Draw SNFG cartoon grids for all unique non-missing glycan structures in an
+#' experiment using [glydraw::draw_cartoons()].
+#'
+#' @details
+#' Unique non-missing values are extracted from the `glycan_structure` column of
+#' variable metadata in first-seen order. If there are no `glycan_structure`
+#' values or all values are `NA`, this step is skipped.
+#'
+#' When the number of unique structures exceeds `max_n` (or `nrow * ncol` when
+#' both `nrow` and `ncol` are provided), structures are paginated across multiple
+#' plots:
+#' - Single page: stored as plot `glycans`.
+#' - Multiple pages: stored as plots `glycans_1`, `glycans_2`, ...
+#'
+#' @param max_n Maximum number of glycan structures drawn per plot page.
+#'   Must be a positive integer. Default is `36L`.
+#' @param nrow,ncol Positive integer numbers of rows and columns passed to
+#'   [glydraw::draw_cartoons()]. When both are supplied and `nrow * ncol < max_n`,
+#'   each page holds at most `nrow * ncol` structures.
+#' @param plot_width,plot_height Optional export width and height in inches.
+#'   Default `NULL` preserves the native cartoon grid aspect ratio when saving
+#'   via [quench_result()].
+#' @param ... Additional arguments passed to [glydraw::draw_cartoons()], such as
+#'   `show_linkage`, `orient`, `highlight`, `style`, or `red_end`.
+#'
+#' @return A `glysmith_step` object.
+#' @examples
+#' step_draw_glycans()
+#' bp <- blueprint(step_draw_glycans())
+#' if (rlang::is_installed("glydraw", version = "0.10.0")) {
+#'   result <- forge_analysis(glyexp::real_experiment2[1:4, ], bp)
+#'   cast_plot(result, "node_1__glycans")
+#' }
+#' @seealso [glydraw::draw_cartoons()]
+#' @export
+step_draw_glycans <- function(
+  max_n = 36L,
+  nrow = NULL,
+  ncol = NULL,
+  plot_width = NULL,
+  plot_height = NULL,
+  ...
+) {
+  .check_step_dots(sys.call())
+  checkmate::assert_count(max_n, positive = TRUE)
+  checkmate::assert_count(nrow, positive = TRUE, null.ok = TRUE)
+  checkmate::assert_count(ncol, positive = TRUE, null.ok = TRUE)
+  checkmate::assert_number(
+    plot_width,
+    lower = 0.1,
+    finite = TRUE,
+    null.ok = TRUE
+  )
+  checkmate::assert_number(
+    plot_height,
+    lower = 0.1,
+    finite = TRUE,
+    null.ok = TRUE
+  )
+  signature <- rlang::expr_deparse(match.call())
+
+  step(
+    id = "draw_glycans",
+    connected = .exp_port(),
+    label = "Draw glycan structures",
+    condition = .condition_draw_glycans,
+    run = function(ctx) {
+      .run_draw_glycans(
+        ctx,
+        max_n = max_n,
+        nrow = nrow,
+        ncol = ncol,
+        plot_width = plot_width,
+        plot_height = plot_height,
+        ...
+      )
+    },
+    packages = "glydraw",
+    signature = signature
+  )
+}
+
+#' Extract unique non-missing glycan structures from an experiment
+#'
+#' @param exp A glyco `SummarizedExperiment` object.
+#'
+#' @returns A vector of unique non-missing glycan structures in first-seen order.
+#' @noRd
+.extract_unique_glycan_structures <- function(exp) {
+  structures <- .get_var_info(exp)[["glycan_structure"]]
+  keep <- !is.na(structures)
+  if (is.character(structures)) {
+    keep <- keep & nzchar(trimws(structures))
+  }
+  unique(structures[keep])
+}
+
+#' Check whether glycan cartoon drawing should run
+#'
+#' @param ctx Analysis context.
+#'
+#' @returns A list with `check` and `reason`.
+#' @noRd
+.condition_draw_glycans <- function(ctx) {
+  exp <- ctx_get_data(ctx, "exp")
+  if (!.has_glycan_structure(exp)) {
+    return(list(
+      check = FALSE,
+      reason = "glycan structures are not available in the experiment"
+    ))
+  }
+  if (length(.extract_unique_glycan_structures(exp)) == 0L) {
+    return(list(
+      check = FALSE,
+      reason = "no non-missing glycan structures are available in the experiment"
+    ))
+  }
+  list(check = TRUE, reason = NULL)
+}
+
+#' Run glycan cartoon drawing
+#'
+#' @param ctx Analysis context.
+#' @inheritParams step_draw_glycans
+#'
+#' @returns Updated analysis context.
+#' @noRd
+.run_draw_glycans <- function(
+  ctx,
+  max_n,
+  nrow,
+  ncol,
+  plot_width,
+  plot_height,
+  ...
+) {
+  exp <- ctx_get_data(ctx, "exp")
+  structures <- .extract_unique_glycan_structures(exp)
+  n <- length(structures)
+
+  page_size <- max_n
+  if (!is.null(nrow) && !is.null(ncol)) {
+    page_size <- min(page_size, nrow * ncol)
+  }
+
+  starts <- seq.int(1L, n, by = page_size)
+  n_pages <- length(starts)
+
+  for (i in seq_len(n_pages)) {
+    idx_start <- starts[[i]]
+    idx_end <- min(idx_start + page_size - 1L, n)
+    chunk <- structures[seq.int(idx_start, idx_end)]
+    p <- glydraw::draw_cartoons(
+      chunk,
+      nrow = nrow,
+      ncol = ncol,
+      max_n = page_size,
+      ...
+    )
+    if (n_pages == 1L) {
+      plot_id <- "glycans"
+      desc <- sprintf(
+        "SNFG cartoon grid of %d unique glycan %s in the input experiment.",
+        n,
+        if (n == 1L) "structure" else "structures"
+      )
+    } else {
+      plot_id <- paste0("glycans_", i)
+      desc <- sprintf(
+        "SNFG cartoon grid of unique glycan structures %d-%d of %d (page %d of %d).",
+        idx_start,
+        idx_end,
+        n,
+        i,
+        n_pages
+      )
+    }
+    ctx <- ctx_add_plot(
+      ctx,
+      plot_id,
+      p,
+      desc,
+      width = plot_width,
+      height = plot_height
+    )
+  }
+  ctx
+}
