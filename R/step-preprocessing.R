@@ -468,16 +468,12 @@ step_normalize <- function(
 #' @param method Imputation method. `"auto"` selects by experiment type and
 #'   sample count. Explicit methods are `"zero"`, `"sample_min"`,
 #'   `"half_sample_min"`, `"sw_knn"`, `"fw_knn"`, `"bpca"`, `"ppca"`,
-#'   `"svd"`, `"min_prob"`, `"miss_forest"` and `"dreamai"`. DreamAI
-#'   requires a glyclean installation that exports `impute_dreamai()`.
-#' @param dreamai_methods Components passed to the DreamAI ensemble's
-#'   `method` argument. The default uses glyclean's choice of components.
-#' @param by Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb, missForest and DreamAI imputation.
-#' @param k Number of neighbors for `sw_knn` and `fw_knn` (default 5), or DreamAI KNN and ADMIN (omit to use DreamAI's default).
+#'   `"svd"`, `"min_prob"` and `"miss_forest"`.
+#' @param by Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb and missForest imputation.
+#' @param k Number of neighbors for `sw_knn` and `fw_knn` (default 5).
 #' @param q Lower quantile for `min_prob`.
 #' @param tune.sigma Scale factor for the standard deviation in `min_prob`.
-#' @param seed Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb, missForest and DreamAI imputation.
-#' @param iter_SpectroFM DreamAI SpectroFM iteration count. Omit to use the backend default.
+#' @param seed Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb and missForest imputation.
 #' @template step-route
 #' @examples
 #' step_impute(method = "half_sample_min")
@@ -497,16 +493,13 @@ step_impute <- function(
     "ppca",
     "svd",
     "min_prob",
-    "miss_forest",
-    "dreamai"
+    "miss_forest"
   ),
-  dreamai_methods = NULL,
   by = NULL,
   k = 5,
   q = 0.01,
   tune.sigma = 1,
-  seed = 123,
-  iter_SpectroFM = NULL
+  seed = 123
 ) {
   .check_step_upstream(.upstream, sys.call())
   rlang::check_dots_empty()
@@ -520,7 +513,6 @@ step_impute <- function(
     sw_knn = ,
     fw_knn = c("by", "k", "seed"),
     min_prob = c("by", "q", "tune.sigma", "seed"),
-    dreamai = c("by", "k", "seed", "dreamai_methods", "iter_SpectroFM"),
     c("by", "seed")
   )
   args <- .method_options(
@@ -531,29 +523,17 @@ step_impute <- function(
       k = k,
       q = q,
       tune.sigma = tune.sigma,
-      seed = seed,
-      dreamai_methods = dreamai_methods,
-      iter_SpectroFM = iter_SpectroFM
+      seed = seed
     ),
     allowed
   )
-  if (method == "dreamai" && !is.null(dreamai_methods)) {
-    if (!missing(iter_SpectroFM) && !"SpectroFM" %in% dreamai_methods) {
-      cli::cli_abort("{.arg iter_SpectroFM} requires the SpectroFM component.")
-    }
-    if (!missing(k) && !any(c("KNN", "ADMIN") %in% dreamai_methods)) {
-      cli::cli_abort("{.arg k} requires the KNN or ADMIN component of DreamAI.")
-    }
-  }
-  args$method <- args$dreamai_methods
-  args$dreamai_methods <- NULL
   .clean_step(
     .upstream = .upstream,
     signature = .step_signature(match.call()),
     operation = .glyclean_method("impute", method),
     label = paste0("Impute missing abundances (", method, ")"),
     args = args,
-    packages = switch(method, sw_knn = , fw_knn = "impute", dreamai = "callr")
+    packages = switch(method, sw_knn = , fw_knn = "impute")
   )
 }
 

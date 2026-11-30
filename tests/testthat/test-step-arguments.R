@@ -45,14 +45,6 @@ test_that("every public analysis step enforces its documented named interface", 
 test_that("cleaning options are validated for the selected operation", {
   expect_error(step_impute(method = "zero", by = NULL), "by")
   expect_error(step_impute(method = "min_prob", k = 2), "k")
-  expect_error(
-    step_impute(
-      method = "dreamai",
-      dreamai_methods = "KNN",
-      iter_SpectroFM = 2
-    ),
-    "SpectroFM"
-  )
   expect_error(step_normalize(method = "rlr", n_iter = 2), "n_iter")
   expect_error(step_normalize(group_col = "batch"), "group_col")
   expect_error(step_remove(method = "low_cv", var_cutoff = 0), "var_cutoff")

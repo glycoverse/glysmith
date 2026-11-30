@@ -133,3 +133,28 @@ test_that("step_draw_glycans declares glydraw dependency", {
   )
   expect_identical(.dependency_specs("glydraw"), "glydraw (>= 0.10.0)")
 })
+
+test_that("all advertised cleaning and QC methods exist in glyclean", {
+  skip_if_not_installed("glyclean")
+  constructors <- list(
+    impute = step_impute,
+    normalize = step_normalize,
+    remove = step_remove
+  )
+  for (family in names(constructors)) {
+    choices <- eval(formals(constructors[[family]])$method, envir = baseenv())
+    operations <- vapply(
+      choices,
+      function(method) .glyclean_method(family, method),
+      character(1)
+    )
+    expect_length(setdiff(operations, getNamespaceExports("glyclean")), 0)
+  }
+  expect_length(
+    setdiff(
+      paste0("plot_", names(.qc_plot_descriptions)),
+      getNamespaceExports("glyclean")
+    ),
+    0
+  )
+})

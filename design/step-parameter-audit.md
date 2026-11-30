@@ -18,7 +18,7 @@ The incoming route supplies experiment and fit objects. A plot step's `plot_widt
 | `step_zero_to_na` | Incoming experiment → `glyclean::zero_to_na()`. |
 | `step_remove` | `method` selects `auto_remove()` or `remove_*` in glyclean. Automatic removal takes `preset` and `group_col`. Manual filters take `by` and `strict`. Rare filtering also takes `prop`, `n` and `min_n`. Low variance, low CV and low expression take `var_cutoff`, `cv_cutoff` and `percentile`, respectively. |
 | `step_normalize` | `method` selects `auto_normalize()` or `normalize_*` in glyclean. The method table below lists all tuning options. |
-| `step_impute` | `method` selects `auto_impute()` or `impute_*` in glyclean. The method table distinguishes the step selector from DreamAI's component selector. |
+| `step_impute` | `method` selects `auto_impute()` or `impute_*` in glyclean. |
 | `step_aggregate` | `to_level`, `standardize_variable`, `f`, `seed` → `glyclean::aggregate()`. A null target level lets glyclean infer the appropriate level. |
 | `step_detect_batch_effect` | `batch`, `group` → `glyclean::detect_batch_effect()`. The step stores per-feature p-values. |
 | `step_correct_batch_effect` | Automatic → `glyclean::auto_correct_batch_effect(group_col, batch_col, prop_threshold, check_confounding, confounding_threshold)`. ComBat and limma → `glyclean::correct_batch_effect(method, batch, group, check_confounding, confounding_threshold)`. For auto, omitting `batch_col` uses the backend's `"batch"` default. Explicit `NULL` disables batch correction. |
@@ -38,7 +38,6 @@ The incoming route supplies experiment and fit objects. A plot step's `plot_widt
 | Impute | sw_knn, fw_knn | `by`, `seed`, `k` |
 | Impute | bpca, ppca, svd, miss_forest | `by`, `seed` |
 | Impute | min_prob | `by`, `q`, `tune.sigma`, `seed` |
-| Impute | dreamai | `by`, `seed`. `dreamai_methods` selects DreamAI's `method`. `NULL` retains its ensemble default. The explicitly supported backend options are `k` for KNN/ADMIN and `iter_SpectroFM` for SpectroFM. Omission uses DreamAI's defaults, including its own neighbor count. This method requires a glyclean build exporting `impute_dreamai()` and its external runtime. |
 | QC | missing_heatmap, tic_bar, rank_abundance | None |
 | QC | missing_bar | `on` |
 | QC | int_boxplot, rle, cv_dent | `by` |
@@ -108,4 +107,4 @@ All five dimension-reduction fits take `add_info` and `log_transform`. The sampl
 - Statistical models accept documented Glycoverse options. For additional engine arguments such as `prcomp(rank.)`, `aov(weights)` or `missForest(ntree)`, call the underlying analysis function directly. Fitted-result plots omit experiment-only `stats_args`. The wrapper cannot run a second analysis with independent model settings.
 - AI descriptions read the step's own Rd and match individual names, including parameters documented together. Generated expressions use literal values, vectors and lists. Custom R functions, fitted trees and style objects are available to native R callers.
 - The Studio checkout inspected for this audit pins its engine in `backend/glysmith.commit` and checks the previous route operator in `backend/service.R`. Its `backend/runner.R` uses that operator. On adopting this API, the runner needs native constructor connections and structural forks. The registry in `backend/registry.R` and controls in `src/parameters.jsx` need exact parameter names, a method-specific choice of fields and separate states for omitted values and explicit JSON null. In particular, filling every optional field with its displayed default changes the meaning of branch filters and can supply options forbidden by the selected method.
-- Package minimums for the new public calls are glystats 0.15.1 for explicit omnibus contrasts and sample subsets, glyanno 0.7.0 for database filter arguments, and glydb 0.7.0 for independent structure and monosaccharide resolution. DreamAI is optional. Read steps from #43 need their own constructor and AI-schema check when integrated.
+- Package minimums for the new public calls are glystats 0.15.1 for explicit omnibus contrasts and sample subsets, glyanno 0.7.0 for database filter arguments, and glydb 0.7.2 for independent structure and monosaccharide resolution without unpinned GitHub remotes. Read steps from #43 need their own constructor and AI-schema check when integrated.
