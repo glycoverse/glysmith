@@ -4,9 +4,18 @@
 \alias{step_derive_traits}
 \title{Step: Derived Trait Calculation}
 \usage{
-step_derive_traits(trait_fns = NULL, mp_fns = NULL, mp_cols = NULL)
+step_derive_traits(
+  .upstream = NULL,
+  trait_fns = NULL,
+  mp_fns = NULL,
+  mp_cols = NULL
+)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{trait_fns}{A named list of derived trait functions created by trait factories.
 Names of the list are the names of the derived traits.
 Default is \code{NULL}, which means all derived traits in \code{\link[glydet:traits_basic]{traits_basic()}} are calculated.}
@@ -28,7 +37,8 @@ meta-properties introduced by \code{mp_fns} take precedence over \code{rowData()
 columns with the same names.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Calculate glycan derived traits using \code{glydet::derive_traits()}.

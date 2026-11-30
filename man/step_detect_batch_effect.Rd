@@ -4,9 +4,13 @@
 \alias{step_detect_batch_effect}
 \title{Test for batch effects in each feature}
 \usage{
-step_detect_batch_effect(batch = "batch", group = NULL)
+step_detect_batch_effect(.upstream = NULL, batch = "batch", group = NULL)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{batch}{Either a factor/character vector specifying batch assignments for each sample,
 or a string specifying the column name in \code{sample_info}. Defaults to "batch".}
 
@@ -17,7 +21,8 @@ This is useful when you have an unbalanced design.
 Default to NULL.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Run \code{\link[glyclean:detect_batch_effect]{glyclean::detect_batch_effect()}} on the active experiment and save

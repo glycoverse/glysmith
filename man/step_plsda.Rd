@@ -4,9 +4,20 @@
 \alias{step_plsda}
 \title{Step: Partial Least Squares Discriminant Analysis (PLS-DA)}
 \usage{
-step_plsda(ncomp = 2, scale = TRUE, plot_width = 5, plot_height = 5, ...)
+step_plsda(
+  .upstream = NULL,
+  ncomp = 2,
+  scale = TRUE,
+  plot_width = 5,
+  plot_height = 5,
+  ...
+)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{ncomp}{Number of components to include. Default is 2.}
 
 \item{scale}{Logical indicating whether to scale the data. Default is TRUE.}
@@ -18,7 +29,8 @@ step_plsda(ncomp = 2, scale = TRUE, plot_width = 5, plot_height = 5, ...)
 \item{...}{Additional arguments passed to \code{glystats::gly_plsda()}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Perform PLS-DA using \code{glystats::gly_plsda()} and plot it with \code{glyvis::plot_plsda()}.

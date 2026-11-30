@@ -25,22 +25,24 @@
 #'   One of `"intact"`, `"topological"`, or `"basic"`.
 #'   Default is `"topological"`.
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_infer_structure()
 #' step_infer_structure(species = "Homo sapiens")
 #' @seealso [glyanno::comp_to_struc()], [glydb::glydb_structures()]
 #' @export
 step_infer_structure <- function(
+  .upstream = NULL,
   species = NULL,
   structure_level = "topological"
 ) {
   checkmate::assert_string(species, null.ok = TRUE)
   checkmate::assert_choice(structure_level, c("intact", "topological", "basic"))
 
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
 
   step(
+    .upstream = .upstream,
     id = "infer_structure",
     connected = .exp_port("exp"),
     label = "Glycan structure inference",
@@ -181,18 +183,20 @@ step_infer_structure <- function(
 #'
 #' @inheritParams glydet::derive_traits
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_derive_traits()
 #' @seealso [glydet::derive_traits()]
 #' @export
 step_derive_traits <- function(
+  .upstream = NULL,
   trait_fns = NULL,
   mp_fns = NULL,
   mp_cols = NULL
 ) {
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   step(
+    .upstream = .upstream,
     id = "derive_traits",
     connected = .exp_port("trait_exp"),
     label = "Derived trait calculation",
@@ -322,7 +326,7 @@ step_derive_traits <- function(
 #' @param ignore_linkages Logical; if `TRUE`, glycosidic linkages are ignored
 #'   when matching motifs. Default is `FALSE`.
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_quantify_motifs(
 #'   motifs = c(
@@ -334,6 +338,7 @@ step_derive_traits <- function(
 #' @seealso [glydet::quantify_motifs()], [glymotif::have_motifs()]
 #' @export
 step_quantify_motifs <- function(
+  .upstream = NULL,
   motifs = NULL,
   method = "relative",
   alignments = NULL,
@@ -364,9 +369,10 @@ step_quantify_motifs <- function(
       )
     }
   }
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
 
   .step_quantify_motifs(
+    .upstream = .upstream,
     id = "quantify_motifs",
     label = "Motif quantification",
     exp_key = "motif_exp",
@@ -402,6 +408,7 @@ step_quantify_motifs <- function(
 #' @returns A `glysmith_step` object.
 #' @noRd
 .step_quantify_motifs <- function(
+  .upstream,
   id,
   label,
   exp_key,
@@ -426,6 +433,7 @@ step_quantify_motifs <- function(
   checkmate::assert_flag(ignore_linkages)
 
   step(
+    .upstream = .upstream,
     id = id,
     connected = .exp_port(exp_key),
     label = label,
@@ -545,16 +553,21 @@ step_quantify_motifs <- function(
 #' @param max_size Maximum size of motifs to extract. Default is 3.
 #' @param method Method for motif quantification ("relative" or "absolute"). Default is "relative".
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_quantify_dynamic_motifs()
 #' @seealso [glydet::quantify_motifs()], [glymotif::dynamic_motifs()]
 #' @export
-step_quantify_dynamic_motifs <- function(max_size = 3, method = "relative") {
+step_quantify_dynamic_motifs <- function(
+  .upstream = NULL,
+  max_size = 3,
+  method = "relative"
+) {
   checkmate::assert_count(max_size, positive = TRUE)
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
 
   .step_quantify_motifs(
+    .upstream = .upstream,
     id = "quantify_dynamic_motifs",
     label = "Dynamic motif quantification",
     exp_key = "dynamic_motif_exp",
@@ -588,15 +601,16 @@ step_quantify_dynamic_motifs <- function(max_size = 3, method = "relative") {
 #'
 #' @param method Method for motif quantification ("relative" or "absolute"). Default is "relative".
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_quantify_branch_motifs()
 #' @seealso [glydet::quantify_motifs()], [glymotif::branch_motifs()]
 #' @export
-step_quantify_branch_motifs <- function(method = "relative") {
-  signature <- rlang::expr_deparse(match.call())
+step_quantify_branch_motifs <- function(.upstream = NULL, method = "relative") {
+  signature <- .step_signature(match.call())
 
   .step_quantify_motifs(
+    .upstream = .upstream,
     id = "quantify_branch_motifs",
     label = "Branch motif quantification",
     exp_key = "branch_motif_exp",
@@ -654,15 +668,21 @@ step_quantify_branch_motifs <- function(method = "relative") {
 #' @param plot_height Height of the plot in inches. Default is 5.
 #' @inheritParams glystats::gly_roc
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_roc()
 #' @seealso [glystats::gly_roc()], [glyvis::plot_roc()]
 #' @export
-step_roc <- function(pos_class = NULL, plot_width = 5, plot_height = 5) {
-  signature <- rlang::expr_deparse(match.call())
+step_roc <- function(
+  .upstream = NULL,
+  pos_class = NULL,
+  plot_width = 5,
+  plot_height = 5
+) {
+  signature <- .step_signature(match.call())
 
   step(
+    .upstream = .upstream,
     id = "roc",
     connected = .exp_port(),
     label = "ROC analysis",

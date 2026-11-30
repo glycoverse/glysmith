@@ -241,7 +241,6 @@ inquire_blueprint <- function(
   # Try parsing and validation
   tryCatch(
     {
-      # Parse and evaluate
       step_objects <- purrr::map(steps, function(step_str) {
         expr <- .parse_step_expr(step_str)
         .build_ai_route(expr)
@@ -305,57 +304,62 @@ inquire_blueprint <- function(
     )
   }
   name <- as.character(expr[[1L]])
-  args <- as.list(expr)[-1L]
-  if (name == "(" && length(args) == 1L) {
-    return(.build_ai_route(args[[1L]]))
-  }
-  if (name %in% c("%=>%", "blueprint", "fork", "br")) {
-    if (name == "br") {
-      if (!length(args) || !is.character(args[[1L]])) {
-        cli::cli_abort("A side branch needs a literal name.")
-      }
-      values <- c(args[1L], lapply(args[-1L], .build_ai_route))
-    } else {
-      values <- lapply(args, .build_ai_route)
-    }
-    return(do.call(
-      get(name, envir = environment(blueprint), inherits = FALSE),
-      values
-    ))
+  if (name == "(" && length(expr) == 2L) {
+    return(.build_ai_route(expr[[2L]]))
   }
   if (
-    !startsWith(name, "step_") || !name %in% getNamespaceExports("glysmith")
+    !name %in% c("blueprint", "fork", "br") &&
+      !(startsWith(name, "step_") && name %in% getNamespaceExports("glysmith"))
   ) {
     cli::cli_abort("Invalid format. Unknown step: {name}.")
   }
-  literal <- function(x) {
-    if (is.null(x) || is.atomic(x)) {
-      return(x)
+  # R parses native pipes into ordinary calls. Match the same formals used
+  # by hand-written routes before building the allowed route/literal values.
+  ns <- environment(blueprint)
+  constructor <- get(name, envir = ns, inherits = FALSE)
+  args <- as.list(match.call(constructor, expr))[-1L]
+  keys <- rlang::names2(args)
+  values <- lapply(seq_along(args), function(i) {
+    upstream <- keys[i] == ".upstream"
+    if (upstream && is.null(args[[i]])) {
+      return(NULL)
     }
     if (
-      is.call(x) &&
-        is.symbol(x[[1L]]) &&
-        as.character(x[[1L]]) %in% c("c", "list", "-", "+")
+      name %in%
+        c("blueprint", "fork") ||
+        upstream ||
+        (name == "br" && keys[i] == "route")
     ) {
-      return(do.call(
-        get(as.character(x[[1L]]), baseenv()),
-        lapply(as.list(x)[-1L], literal)
-      ))
+      return(.build_ai_route(args[[i]]))
     }
-    cli::cli_abort("Use literal step arguments in generated blueprints.")
+    # Keep validated literal calls intact for the step's displayed signature.
+    .check_ai_literal(args[[i]])
+    args[[i]]
+  })
+  names(values) <- names(args)
+  do.call(name, values, envir = ns)
+}
+
+.check_ai_literal <- function(x) {
+  if (is.null(x) || is.atomic(x)) {
+    return(invisible())
   }
-  do.call(
-    name,
-    lapply(args, literal),
-    quote = FALSE,
-    envir = environment(blueprint)
-  )
+  if (
+    is.call(x) &&
+      is.symbol(x[[1L]]) &&
+      as.character(x[[1L]]) %in% c("c", "list", "-", "+")
+  ) {
+    lapply(as.list(x)[-1L], .check_ai_literal)
+    return(invisible())
+  }
+  cli::cli_abort("Use literal step arguments in generated blueprints.")
 }
 
 .tree_prompt <- function() {
   paste(
-    "Connect steps in one route with %=>%. Commas in blueprint() start independent routes on the original experiment. Use a %=>% fork(b, c %=>% d) to share the output of a.",
-    "Use br('label', route) for a single side route that leaves the outer connection in place. Forks and terminal plots end their route.",
+    "Begin each independent entry with step_start(). Connect steps with the native R pipe |> and name all analysis arguments.",
+    "Use upstream |> fork(a, b |> c) to give both branches the same upstream output. Branch fragments inherit this connection.",
+    "Use upstream |> br(name = 'label', route = a) for a side route and continue piping from the same upstream output. Forks and terminal plots end their route.",
     "DEA produces a fit. Use step_filter_sig_vars() to obtain an experiment for a heatmap."
   )
 }
@@ -455,14 +459,14 @@ inquire_blueprint <- function(
     "\n",
     "If you think all information is provided, return a JSON object with:",
     "- `explanation`: a BRIEF description (1-3 sentences).",
-    "- `steps`: an array of independent entry routes. Within each string use %=>% for sequential steps.",
+    "- `steps`: an array of strings, one complete route beginning with step_start() per entry.",
     "Do not include any extra text outside JSON.",
     "\n",
     "Example output 1:",
-    "{\"explanation\":\"Preprocess, then run PCA and DEA.\",\"steps\":[\"step_preprocess() %=>% fork(step_pca(), step_dea_limma() %=>% step_filter_sig_vars() %=>% step_heatmap())\"]}",
+    "{\"explanation\":\"Preprocess, then run PCA and DEA.\",\"steps\":[\"step_start() |> step_preprocess() |> fork(step_pca(), step_dea_limma() |> step_filter_sig_vars() |> step_heatmap())\"]}",
     "",
     "Example output 2 (Branching):",
-    "{\"explanation\":\"Compare two DEA methods after preprocessing.\",\"steps\":[\"step_preprocess() %=>% br('limma', step_dea_limma() %=>% step_volcano()) %=>% br('ttest', step_dea_ttest() %=>% step_volcano())\"]}",
+    "{\"explanation\":\"Compare two DEA methods after preprocessing.\",\"steps\":[\"step_start() |> step_preprocess() |> br(name = 'limma', route = step_dea_limma() |> step_volcano()) |> br(name = 'ttest', route = step_dea_ttest() |> step_volcano())\"]}",
     "",
     "Example output 3 (Single question):",
     "{\"question\":\"What is your group column?\"}",
@@ -609,7 +613,7 @@ inquire_blueprint <- function(
         # Extract arguments
         args <- .get_rd_arguments(rd)
         # Filter out "..." and arguments that shouldn't be touched by LLM usually
-        args <- args[!names(args) %in% c("...", "signature")]
+        args <- args[!names(args) %in% c(".upstream", "...", "signature")]
         args <- .filter_inquire_blueprint_args(func_name, args)
 
         if (length(args) > 0) {

@@ -29,22 +29,24 @@
 #' @param plot_height Height of the plot in inches. Default is 7.
 #' @param ... Additional arguments passed to [glyfun::enrich_ora_go()].
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_sig_enrich_go()
 #' step_sig_enrich_go(plot_type = "barplot")
 #' @seealso [glyfun::enrich_ora_go()]
 #' @export
 step_sig_enrich_go <- function(
+  .upstream = NULL,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
   ...
 ) {
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   step_sig_enrich(
-    "go",
+    .upstream = .upstream,
+    kind = "go",
     universe = universe,
     plot_type = plot_type,
     plot_width = plot_width,
@@ -81,22 +83,24 @@ step_sig_enrich_go <- function(
 #' @param plot_height Height of the plot in inches. Default is 7.
 #' @param ... Additional arguments passed to [glyfun::enrich_ora_kegg()].
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_sig_enrich_kegg()
 #' step_sig_enrich_kegg(plot_type = "barplot")
 #' @seealso [glyfun::enrich_ora_kegg()]
 #' @export
 step_sig_enrich_kegg <- function(
+  .upstream = NULL,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
   ...
 ) {
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   step_sig_enrich(
-    "kegg",
+    .upstream = .upstream,
+    kind = "kegg",
     universe = universe,
     plot_type = plot_type,
     plot_width = plot_width,
@@ -134,22 +138,24 @@ step_sig_enrich_kegg <- function(
 #' @param plot_height Height of the plot in inches. Default is 7.
 #' @param ... Additional arguments passed to [glyfun::enrich_ora_reactome()].
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_sig_enrich_reactome()
 #' step_sig_enrich_reactome(plot_type = "barplot")
 #' @seealso [glyfun::enrich_ora_reactome()]
 #' @export
 step_sig_enrich_reactome <- function(
+  .upstream = NULL,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
   ...
 ) {
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   step_sig_enrich(
-    "reactome",
+    .upstream = .upstream,
+    kind = "reactome",
     universe = universe,
     plot_type = plot_type,
     plot_width = plot_width,
@@ -187,22 +193,24 @@ step_sig_enrich_reactome <- function(
 #' @param plot_height Height of the plot in inches. Default is 7.
 #' @param ... Additional arguments passed to [glyfun::enrich_ora_ncg()].
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_sig_enrich_ncg()
 #' step_sig_enrich_ncg(plot_type = "barplot")
 #' @seealso [glyfun::enrich_ora_ncg()]
 #' @export
 step_sig_enrich_ncg <- function(
+  .upstream = NULL,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
   ...
 ) {
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   step_sig_enrich(
-    "ncg",
+    .upstream = .upstream,
+    kind = "ncg",
     universe = universe,
     plot_type = plot_type,
     plot_width = plot_width,
@@ -240,22 +248,24 @@ step_sig_enrich_ncg <- function(
 #' @param plot_height Height of the plot in inches. Default is 7.
 #' @param ... Additional arguments passed to [glyfun::enrich_ora_wp()].
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_sig_enrich_wp()
 #' step_sig_enrich_wp(plot_type = "barplot")
 #' @seealso [glyfun::enrich_ora_wp()]
 #' @export
 step_sig_enrich_wp <- function(
+  .upstream = NULL,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
   ...
 ) {
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   step_sig_enrich(
-    "wp",
+    .upstream = .upstream,
+    kind = "wp",
     universe = universe,
     plot_type = plot_type,
     plot_width = plot_width,
@@ -293,22 +303,24 @@ step_sig_enrich_wp <- function(
 #' @param plot_height Height of the plot in inches. Default is 7.
 #' @param ... Additional arguments passed to [glyfun::enrich_ora_do()].
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_sig_enrich_do()
 #' step_sig_enrich_do(plot_type = "barplot")
 #' @seealso [glyfun::enrich_ora_do()]
 #' @export
 step_sig_enrich_do <- function(
+  .upstream = NULL,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
   ...
 ) {
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   step_sig_enrich(
-    "do",
+    .upstream = .upstream,
+    kind = "do",
     universe = universe,
     plot_type = plot_type,
     plot_width = plot_width,
@@ -343,6 +355,7 @@ step_sig_enrich_do <- function(
 #' @param retry Number of retries if the step errors.
 #' @noRd
 step_sig_enrich <- function(
+  .upstream,
   kind = c("go", "kegg", "reactome", "ncg", "wp", "do"),
   universe = c("all", "detected"),
   plot_type = "dotplot",
@@ -359,6 +372,7 @@ step_sig_enrich <- function(
   enrich_args <- rlang::list2(...)
 
   step(
+    .upstream = .upstream,
     id = step_id,
     connected = .fit_port(),
     label = label,

@@ -6,11 +6,16 @@
 #' @param filter_p_adj_cutoff,filter_p_val_cutoff,filter_fc_cutoff Default
 #'   adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.
 #' @param ... Additional arguments passed to [glystats::gly_limma()].
-#' @returns A step producing a fitted differential result.
+#' @template step-route
 #' @examples
-#' blueprint(step_dea_limma() %=>% step_filter_sig_vars())
+#' blueprint(
+#'   step_start() |>
+#'   step_dea_limma() |>
+#'   step_filter_sig_vars()
+#' )
 #' @export
 step_dea_limma <- function(
+  .upstream = NULL,
   p_adj_method = "BH",
   covariate_cols = NULL,
   subject_col = NULL,
@@ -22,7 +27,7 @@ step_dea_limma <- function(
   ...
 ) {
   .check_step_dots(sys.call())
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   dea_args <- rlang::list2(
     p_adj_method = p_adj_method,
     covariate_cols = covariate_cols,
@@ -37,6 +42,7 @@ step_dea_limma <- function(
     fc_cutoff = filter_fc_cutoff
   )
   .step_dea(
+    .upstream = .upstream,
     method = "limma",
     label = "Differential expression analysis (limma)",
     signature = signature,
@@ -53,11 +59,16 @@ step_dea_limma <- function(
 #' @param filter_p_adj_cutoff,filter_p_val_cutoff,filter_fc_cutoff Default
 #'   adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.
 #' @param ... Additional arguments passed to [glystats::gly_ttest()].
-#' @returns A step producing a fitted differential result.
+#' @template step-route
 #' @examples
-#' blueprint(step_dea_ttest() %=>% step_filter_sig_vars())
+#' blueprint(
+#'   step_start() |>
+#'   step_dea_ttest() |>
+#'   step_filter_sig_vars()
+#' )
 #' @export
 step_dea_ttest <- function(
+  .upstream = NULL,
   p_adj_method = "BH",
   ref_group = NULL,
   filter_p_adj_cutoff = 0.05,
@@ -66,7 +77,7 @@ step_dea_ttest <- function(
   ...
 ) {
   .check_step_dots(sys.call())
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   dea_args <- rlang::list2(
     p_adj_method = p_adj_method,
     ref_group = ref_group,
@@ -78,6 +89,7 @@ step_dea_ttest <- function(
     fc_cutoff = filter_fc_cutoff
   )
   .step_dea(
+    .upstream = .upstream,
     method = "ttest",
     label = "Differential expression analysis (t-test)",
     signature = signature,
@@ -97,11 +109,16 @@ step_dea_ttest <- function(
 #' @param filter_on Default test to select in a downstream filter, either
 #'   `"main_test"` or `"post_hoc_test"`.
 #' @param filter_comparison Default comparison for the post-hoc filter.
-#' @returns A step producing a fitted differential result.
+#' @template step-route
 #' @examples
-#' blueprint(step_dea_anova() %=>% step_filter_sig_vars())
+#' blueprint(
+#'   step_start() |>
+#'   step_dea_anova() |>
+#'   step_filter_sig_vars()
+#' )
 #' @export
 step_dea_anova <- function(
+  .upstream = NULL,
   p_adj_method = "BH",
   filter_p_adj_cutoff = 0.05,
   filter_p_val_cutoff = NULL,
@@ -111,7 +128,7 @@ step_dea_anova <- function(
   ...
 ) {
   .check_step_dots(sys.call())
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   dea_args <- rlang::list2(p_adj_method = p_adj_method, ...)
   filter_args <- list(
     p_adj_cutoff = filter_p_adj_cutoff,
@@ -121,6 +138,7 @@ step_dea_anova <- function(
     comparison = filter_comparison
   )
   .step_dea(
+    .upstream = .upstream,
     method = "anova",
     label = "Differential expression analysis (ANOVA)",
     signature = signature,
@@ -137,11 +155,16 @@ step_dea_anova <- function(
 #' @param filter_p_adj_cutoff,filter_p_val_cutoff,filter_fc_cutoff Default
 #'   adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.
 #' @param ... Additional arguments passed to [glystats::gly_wilcox()].
-#' @returns A step producing a fitted differential result.
+#' @template step-route
 #' @examples
-#' blueprint(step_dea_wilcox() %=>% step_filter_sig_vars())
+#' blueprint(
+#'   step_start() |>
+#'   step_dea_wilcox() |>
+#'   step_filter_sig_vars()
+#' )
 #' @export
 step_dea_wilcox <- function(
+  .upstream = NULL,
   p_adj_method = "BH",
   ref_group = NULL,
   filter_p_adj_cutoff = 0.05,
@@ -150,7 +173,7 @@ step_dea_wilcox <- function(
   ...
 ) {
   .check_step_dots(sys.call())
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   dea_args <- rlang::list2(
     p_adj_method = p_adj_method,
     ref_group = ref_group,
@@ -162,6 +185,7 @@ step_dea_wilcox <- function(
     fc_cutoff = filter_fc_cutoff
   )
   .step_dea(
+    .upstream = .upstream,
     method = "wilcox",
     label = "Differential expression analysis (Wilcoxon)",
     signature = signature,
@@ -181,11 +205,16 @@ step_dea_wilcox <- function(
 #' @param filter_on Default test to select in a downstream filter, either
 #'   `"main_test"` or `"post_hoc_test"`.
 #' @param filter_comparison Default comparison for the post-hoc filter.
-#' @returns A step producing a fitted differential result.
+#' @template step-route
 #' @examples
-#' blueprint(step_dea_kruskal() %=>% step_filter_sig_vars())
+#' blueprint(
+#'   step_start() |>
+#'   step_dea_kruskal() |>
+#'   step_filter_sig_vars()
+#' )
 #' @export
 step_dea_kruskal <- function(
+  .upstream = NULL,
   p_adj_method = "BH",
   filter_p_adj_cutoff = 0.05,
   filter_p_val_cutoff = NULL,
@@ -195,7 +224,7 @@ step_dea_kruskal <- function(
   ...
 ) {
   .check_step_dots(sys.call())
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   dea_args <- rlang::list2(p_adj_method = p_adj_method, ...)
   filter_args <- list(
     p_adj_cutoff = filter_p_adj_cutoff,
@@ -205,6 +234,7 @@ step_dea_kruskal <- function(
     comparison = filter_comparison
   )
   .step_dea(
+    .upstream = .upstream,
     method = "kruskal",
     label = "Differential expression analysis (Kruskal-Wallis)",
     signature = signature,
@@ -304,7 +334,14 @@ step_dea_kruskal <- function(
   paste(lines, collapse = "\n")
 }
 
-.step_dea <- function(method, label, signature, dea_args, filter_args) {
+.step_dea <- function(
+  .upstream,
+  method,
+  label,
+  signature,
+  dea_args,
+  filter_args
+) {
   port <- .exp_port("dea_res")
   port$produces <- if (method %in% c("anova", "kruskal")) {
     "omnibus"
@@ -313,6 +350,7 @@ step_dea_kruskal <- function(
   }
   port$filter_args <- filter_args
   step(
+    .upstream = .upstream,
     id = paste0("dea_", method),
     label = label,
     connected = port,

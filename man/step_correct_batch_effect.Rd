@@ -4,9 +4,17 @@
 \alias{step_correct_batch_effect}
 \title{Correct batch effects}
 \usage{
-step_correct_batch_effect(method = c("auto", "combat", "limma"), ...)
+step_correct_batch_effect(
+  .upstream = NULL,
+  method = c("auto", "combat", "limma"),
+  ...
+)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{method}{Batch correction method, one of \code{"auto"}, \code{"combat"} or \code{"limma"}.}
 
 \item{...}{Arguments for the selected method. Automatic correction uses
@@ -15,7 +23,8 @@ step_correct_batch_effect(method = c("auto", "combat", "limma"), ...)
 \code{confounding_threshold}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Apply \code{\link[glyclean:auto_correct_batch_effect]{glyclean::auto_correct_batch_effect()}} to correct batches when the
@@ -23,6 +32,6 @@ proportion of affected features exceeds its threshold. Select ComBat or
 limma to apply \code{\link[glyclean:correct_batch_effect]{glyclean::correct_batch_effect()}} directly.
 }
 \examples{
-step_correct_batch_effect("auto", batch_col = "plate", prop_threshold = 0.2)
-step_correct_batch_effect("limma", batch = "plate", group = "group")
+step_correct_batch_effect(method = "auto", batch_col = "plate", prop_threshold = 0.2)
+step_correct_batch_effect(method = "limma", batch = "plate", group = "group")
 }

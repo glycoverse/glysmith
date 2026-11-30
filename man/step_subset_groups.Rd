@@ -4,13 +4,18 @@
 \alias{step_subset_groups}
 \title{Step: Subset Groups}
 \usage{
-step_subset_groups(groups = NULL)
+step_subset_groups(.upstream = NULL, groups = NULL)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{groups}{Group names to keep. If \code{NULL}, this step will be skipped.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Subset the experiment to specific groups using the \code{group} column in sample information.

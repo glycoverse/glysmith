@@ -5,6 +5,7 @@
 \title{Compositional data transformation}
 \usage{
 step_coda(
+  .upstream = NULL,
   method = "auto",
   by = NULL,
   gamma = 0.1,
@@ -13,6 +14,10 @@ step_coda(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{method}{Use \code{"auto"} (default) for \code{\link[glyclean:auto_coda]{glyclean::auto_coda()}}, \code{"clr"}
 for \code{\link[glyclean:transform_clr]{glyclean::transform_clr()}}, or \code{"alr"} for \code{\link[glyclean:transform_alr]{glyclean::transform_alr()}}.
 Automatic selection uses site-wise CLR for glycoproteomics. For other
@@ -36,15 +41,23 @@ scales and any derived two-group ratio must be finite and strictly positive.}
 \code{123}. The caller's random state is restored, including on errors.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Analyze the experiment supplied by the upstream step.
 }
 \examples{
-blueprint(step_coda(by = "group", gamma = 0) \%=>\% fork(step_pca(), step_dea_limma()))
+blueprint(
+  step_start() |>
+  step_coda(by = "group", gamma = 0) |>
+  fork(step_pca(), step_dea_limma())
+)
 step_coda(method = "clr", gamma = 0)
 blueprint(
-  step_quantify_branch_motifs() \%=>\% step_coda() \%=>\% step_dea_limma()
+  step_start() |>
+  step_quantify_branch_motifs() |>
+  step_coda() |>
+  step_dea_limma()
 )
 }

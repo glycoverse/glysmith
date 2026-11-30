@@ -4,9 +4,13 @@
 \alias{step_ident_overview}
 \title{Step: Identification Overview}
 \usage{
-step_ident_overview(count_struct = NULL)
+step_ident_overview(.upstream = NULL, count_struct = NULL)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{count_struct}{For counting glycopeptides and glycoforms.
 whether to count the number of glycan structures or glycopeptides.
 If \code{TRUE}, glycopeptides or glycoforms bearing different glycan structures
@@ -15,7 +19,8 @@ If not provided (NULL), defaults to \code{TRUE} if \code{glycan_structure} colum
 in the variable information tibble, otherwise \code{FALSE}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Summarize the experiment using \code{glyexp::summarize_experiment()}.

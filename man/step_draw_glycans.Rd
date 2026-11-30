@@ -5,6 +5,7 @@
 \title{Step: Draw Glycan Structures}
 \usage{
 step_draw_glycans(
+  .upstream = NULL,
   max_n = 36L,
   nrow = NULL,
   ncol = NULL,
@@ -14,6 +15,10 @@ step_draw_glycans(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{max_n}{Maximum number of glycan structures drawn per plot page.
 Must be a positive integer. Default is \code{36L}.}
 
@@ -29,7 +34,8 @@ via \code{\link[=quench_result]{quench_result()}}.}
 \code{show_linkage}, \code{orient}, \code{highlight}, \code{style}, or \code{red_end}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Draw SNFG cartoon grids for all unique non-missing glycan structures in an
@@ -50,7 +56,7 @@ plots:
 }
 \examples{
 step_draw_glycans()
-bp <- blueprint(step_draw_glycans())
+bp <- blueprint(step_start() |> step_draw_glycans())
 if (rlang::is_installed("glydraw", version = "0.10.0")) {
   result <- forge_analysis(glyexp::real_experiment2[1:4, ], bp)
   cast_plot(result, "node_1__glycans")

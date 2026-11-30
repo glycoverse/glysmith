@@ -13,12 +13,13 @@
 #'   Default is `TRUE`.
 #' @inheritParams glystats::gly_pca
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_pca()
 #' @seealso [glystats::gly_pca()], [glyvis::plot_pca()]
 #' @export
 step_pca <- function(
+  .upstream = NULL,
   center = TRUE,
   scale = TRUE,
   loadings = FALSE,
@@ -28,10 +29,11 @@ step_pca <- function(
   ...
 ) {
   .check_step_dots(sys.call())
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   pca_args <- rlang::list2(...)
   id <- "pca"
   step(
+    .upstream = .upstream,
     id = id,
     connected = .exp_port(),
     label = "Principal component analysis",
@@ -148,13 +150,14 @@ step_pca <- function(
 #' @param plot_height Height of the plot in inches. Default is 5.
 #' @inheritParams glystats::gly_tsne
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_tsne()
 #' step_tsne(perplexity = 30)
 #' @seealso [glystats::gly_tsne()], [glyvis::plot_tsne()]
 #' @export
 step_tsne <- function(
+  .upstream = NULL,
   dims = 2,
   perplexity = 30,
   plot_width = 5,
@@ -162,11 +165,12 @@ step_tsne <- function(
   ...
 ) {
   .check_step_dots(sys.call())
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   tsne_args <- rlang::list2(...)
   id <- "tsne"
 
   step(
+    .upstream = .upstream,
     id = id,
     connected = .exp_port(),
     label = "t-SNE",
@@ -244,13 +248,14 @@ step_tsne <- function(
 #' @param plot_height Height of the plot in inches. Default is 5.
 #' @inheritParams glystats::gly_umap
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_umap()
 #' step_umap(n_neighbors = 15)
 #' @seealso [glystats::gly_umap()], [glyvis::plot_umap()]
 #' @export
 step_umap <- function(
+  .upstream = NULL,
   n_neighbors = 15,
   n_components = 2,
   plot_width = 5,
@@ -258,11 +263,12 @@ step_umap <- function(
   ...
 ) {
   .check_step_dots(sys.call())
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   umap_args <- rlang::list2(...)
   id <- "umap"
 
   step(
+    .upstream = .upstream,
     id = id,
     connected = .exp_port(),
     label = "UMAP",
@@ -338,13 +344,14 @@ step_umap <- function(
 #' @param plot_height Height of plots in inches. Default is 5.
 #' @param ... Additional arguments passed to `glystats::gly_plsda()`.
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_plsda()
 #' step_plsda(ncomp = 3)
 #' @seealso [glystats::gly_plsda()], [glyvis::plot_plsda()]
 #' @export
 step_plsda <- function(
+  .upstream = NULL,
   ncomp = 2,
   scale = TRUE,
   plot_width = 5,
@@ -352,11 +359,12 @@ step_plsda <- function(
   ...
 ) {
   .check_step_dots(sys.call())
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   plsda_args <- rlang::list2(...)
   id <- "plsda"
 
   step(
+    .upstream = .upstream,
     id = id,
     connected = .exp_port(),
     label = "Partial least squares discriminant analysis",
@@ -545,13 +553,14 @@ step_plsda <- function(
 #' @param plot_height Height of plots in inches. Default is 5.
 #' @param ... Additional arguments passed to `glystats::gly_oplsda()`.
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_oplsda()
 #' step_oplsda(pred_i = 1, ortho_i = 1)
 #' @seealso [glystats::gly_oplsda()], [glyvis::plot_oplsda()]
 #' @export
 step_oplsda <- function(
+  .upstream = NULL,
   pred_i = 1,
   ortho_i = NA,
   scale = TRUE,
@@ -560,11 +569,12 @@ step_oplsda <- function(
   ...
 ) {
   .check_step_dots(sys.call())
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   oplsda_args <- rlang::list2(...)
   id <- "oplsda"
 
   step(
+    .upstream = .upstream,
     id = id,
     connected = .exp_port(),
     label = "Orthogonal partial least squares discriminant analysis",

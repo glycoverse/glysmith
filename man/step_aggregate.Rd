@@ -5,6 +5,7 @@
 \title{Aggregate abundances by glycan or glycopeptide identifier}
 \usage{
 step_aggregate(
+  .upstream = NULL,
   to_level = NULL,
   standardize_variable = TRUE,
   f = sum,
@@ -12,6 +13,10 @@ step_aggregate(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{to_level}{The aggregation level. If \code{NULL} (the default), glycomics data
 uses "gs" when \code{glycan_structure} is present and "g" otherwise;
 glycoproteomics data uses "gfs" when \code{glycan_structure} is present and "gf"
@@ -35,7 +40,8 @@ are missing. For example, use \code{mean}, \code{max}, or \code{function(x) mean
 \code{123}. The caller's random state is restored, including on errors.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Apply \code{\link[glyclean:aggregate]{glyclean::aggregate()}} to the active experiment. With

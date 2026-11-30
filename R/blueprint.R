@@ -1,46 +1,82 @@
 #' Compose a tree of analytical steps
 #'
-#' Connect a producer to its consumer with `%=>%`. Routes separated by
-#' commas in `blueprint()` start independently from the original experiment.
-#' Use [fork()] to share an intermediate output and [br()] for a side route
-#' that leaves the outer connection available. See `vignette("blueprint")`.
+#' Begin each entry route with [step_start()]. Use the native R pipe (`|>`)
+#' to pass a route as the first argument of the next step, and name analysis
+#' options. Comma-separated routes run independently on the input experiment.
+#' Use [fork()] to share one producer among sibling routes and [br()] to
+#' continue the main route after a side analysis. See `vignette("blueprint")`.
 #'
 #' @param ... One or more routes, optionally named. A trailing comma is allowed.
-#' @param lhs,rhs Steps, routes, forks, side branches or reusable blueprints.
 #' @returns `blueprint()` returns a validated blueprint. Printing it draws each
-#'   step beneath its producer and shows its result ID. `%=>%` returns an
-#'   ordered route for use in a blueprint. Neither constructor runs the analysis.
+#'   analysis step beneath its producer and shows its result ID.
 #' @examples
 #' blueprint(
-#'   step_preprocess() %=>% step_dea_limma() %=>% fork(
+#'   step_start() |>
+#'   step_preprocess() |>
+#'   step_dea_limma() |>
+#'   fork(
 #'     step_volcano(),
-#'     step_filter_sig_vars() %=>% step_heatmap()
+#'     step_filter_sig_vars() |> step_heatmap()
 #'   )
 #' )
-#' blueprint(scores = step_pca(), differential = step_dea_limma())
+#' blueprint(
+#'   scores = step_start() |> step_pca(),
+#'   differential = step_start() |> step_dea_limma()
+#' )
 #' @export
 blueprint <- function(...) {
   routes <- rlang::list2(...)
   if (!length(routes)) {
     cli::cli_abort("A blueprint needs at least one route.")
   }
-  bp <- structure(routes, class = "glysmith_blueprint", format_version = 3L)
+  bp <- structure(routes, class = "glysmith_blueprint", format_version = 4L)
   .compile_blueprint(bp)
   bp
 }
 
-#' @rdname blueprint
+#' Mark the start of a blueprint route
+#'
+#' At the top level, the route starts at the input of [forge_analysis()].
+#' When a blueprint is reused as a branch, its start refers to the output
+#' supplied by the enclosing route.
+#'
+#' @returns A virtual entry point. It adds no analysis node or result.
+#' @examples
+#' blueprint(step_start() |> step_pca())
 #' @export
-`%=>%` <- function(lhs, rhs) {
-  items <- function(x) {
-    if (!.connected_route(x)) {
-      cli::cli_abort("Both operands of %=>% must be analytical routes.")
-    }
-    if (inherits(x, "glysmith_sequence")) unclass(x) else list(x)
+step_start <- function() {
+  structure(list(), class = "glysmith_start")
+}
+
+connect_step <- function(.upstream, step) {
+  if (is.null(.upstream)) {
+    return(step)
   }
-  route <- structure(c(items(lhs), items(rhs)), class = "glysmith_sequence")
+  if (!.connected_route(.upstream)) {
+    cli::cli_abort(
+      "{.arg .upstream} must be an analytical route. Name the analysis arguments."
+    )
+  }
+  # A step's analysis closures can retain the route passed to its constructor.
+  # Store the link by reference so saving a blueprint writes each prefix once.
+  route <- list2env(
+    list(upstream = .upstream, step = step),
+    parent = emptyenv()
+  )
+  class(route) <- "glysmith_sequence"
+  lockEnvironment(route, bindings = TRUE)
   .compile_route(route, c("exp", "filtered_exp", "contrast", "omnibus"))
   route
+}
+
+# Read a chain from its inlet to its outlet without recursing per step.
+.sequence_items <- function(route) {
+  items <- list()
+  while (inherits(route, "glysmith_sequence")) {
+    items[[length(items) + 1L]] <- route$step
+    route <- route$upstream
+  }
+  rev(c(items, list(route)))
 }
 
 #' Save or Load a Blueprint
@@ -54,8 +90,9 @@ blueprint <- function(...) {
 #' @returns Invisibly returns the blueprint object.
 #' @examples
 #' bp <- blueprint(
-#'   step_preprocess() %=>%
-#'     fork(step_pca(), step_dea_limma()),
+#'   step_start() |>
+#'   step_preprocess() |>
+#'   fork(step_pca(), step_dea_limma())
 #' )
 #' write_blueprint(bp, tempfile(fileext = ".rds"))
 #' @export
@@ -75,10 +112,10 @@ read_blueprint <- function(file) {
 .assert_blueprint <- function(x) {
   if (
     !inherits(x, "glysmith_blueprint") ||
-      !identical(attr(x, "format_version"), 3L)
+      !identical(attr(x, "format_version"), 4L)
   ) {
     cli::cli_abort(
-      "Incompatible blueprint. Rebuild it with blueprint() and %=>%."
+      "Incompatible blueprint. Rebuild it with blueprint() and step_start()."
     )
   }
 }
@@ -124,13 +161,19 @@ read_blueprint <- function(file) {
 
 #' Fan out from the current blueprint output
 #'
-#' Each argument is a sibling route that receives the same input. Pass a step
-#' for a one-step route, a `%=>%` sequence or a reusable blueprint.
+#' Each branch receives the output of the same upstream route. A fork ends
+#' the main route. Use [br()] to continue from the producer after a side route.
 #'
-#' @param ... One or more routes. Argument names can label routes.
+#' @param .upstream The route supplying all branches. Use `NULL` to create
+#'   a fork fragment to attach inside another branch.
+#' @param ... One or more steps, route fragments or reusable blueprints.
+#'   Argument names label the corresponding branches.
 #' @returns A fork specification to use in a blueprint.
+#' @examples
+#' summaries <- fork(NULL, scores = step_pca(), qc = step_plot_qc())
+#' blueprint(step_start() |> step_preprocess() |> fork(summaries, step_dea_limma()))
 #' @export
-fork <- function(...) {
+fork <- function(.upstream = NULL, ...) {
   routes <- rlang::list2(...)
   if (
     !length(routes) ||
@@ -141,13 +184,14 @@ fork <- function(...) {
       call. = FALSE
     )
   }
-  structure(routes, class = "glysmith_fork")
+  connect_step(.upstream, structure(routes, class = "glysmith_fork"))
 }
 
 .connected_route <- function(x) {
   inherits(
     x,
     c(
+      "glysmith_start",
       "glysmith_step",
       "glysmith_sequence",
       "glysmith_blueprint",
@@ -159,12 +203,12 @@ fork <- function(...) {
 
 .compile_blueprint <- function(blueprint) {
   .assert_blueprint(blueprint)
-  .compile_route(blueprint, "exp")
+  .compile_route(blueprint, "exp", require_start = TRUE)
 }
 
 # A reusable sequence can start at a fit. Its siblings must all accept the
 # same inlet. A complete blueprint binds that inlet to the original experiment.
-.compile_route <- function(route, inlet) {
+.compile_route <- function(route, inlet, require_start = FALSE) {
   nodes <- list()
   visit <- function(item, wire, labels) {
     if (!length(wire$type)) {
@@ -172,11 +216,18 @@ fork <- function(...) {
         "No output follows a terminal step or fork at this position."
       )
     }
+    if (inherits(item, "glysmith_start")) {
+      wire$started <- TRUE
+      return(wire)
+    }
     if (inherits(item, "glysmith_sequence")) {
-      for (child in item) {
+      for (child in .sequence_items(item)) {
         wire <- visit(child, wire, labels)
       }
       return(wire)
+    }
+    if (!wire$started && !inherits(item, "glysmith_blueprint")) {
+      cli::cli_abort("Each blueprint entry route must begin with step_start().")
     }
     if (inherits(item, "glysmith_branch")) {
       visit(item$route, wire, c(labels, item$name))
@@ -227,7 +278,12 @@ fork <- function(...) {
     }
     wire
   }
-  root <- list(parent = "root", type = inlet, main_exp = "root")
+  root <- list(
+    parent = "root",
+    type = inlet,
+    main_exp = "root",
+    started = !require_start
+  )
   tail <- visit(route, root, character())
   list(nodes = nodes, accepts = inlet, main_exp = tail$main_exp)
 }
@@ -266,7 +322,10 @@ print.glysmith_blueprint <- function(x, ...) {
   })
   tree <- tibble::tibble(
     id = ids,
-    children = split(names(plan$nodes), factor(parents, levels = ids)),
+    children = split(
+      names(plan$nodes) %||% character(),
+      factor(parents, levels = ids)
+    ),
     label = c(root_label, labels)
   )
   print(cli::tree(tree, width = .Machine$integer.max))

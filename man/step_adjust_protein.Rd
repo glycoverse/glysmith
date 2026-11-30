@@ -4,9 +4,18 @@
 \alias{step_adjust_protein}
 \title{Step: Adjust Protein Abundance}
 \usage{
-step_adjust_protein(pro_expr_path = NULL, method = "ratio", pro_scale = "raw")
+step_adjust_protein(
+  .upstream = NULL,
+  pro_expr_path = NULL,
+  method = "ratio",
+  pro_scale = "raw"
+)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{pro_expr_path}{Path to the protein expression matrix file.
 If \code{NULL}, this step will be skipped.
 Can be:
@@ -26,7 +35,8 @@ The adjusted experiment retains its original scale. \code{"logx"} and unknown
 scales are rejected because they cannot be decoded unambiguously.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Adjust glycoform quantification values by correcting for protein abundance
@@ -57,7 +67,7 @@ rownames(fake_pro_expr_mat) <- paste0("P", seq_len(10))
 colnames(fake_pro_expr_mat) <- paste0("S", seq_len(10))
 fake_pro_expr_path <- tempfile(fileext = ".rds")
 saveRDS(fake_pro_expr_mat, fake_pro_expr_path)
-step_adjust_protein(fake_pro_expr_path)
+step_adjust_protein(pro_expr_path = fake_pro_expr_path)
 
 }
 \seealso{

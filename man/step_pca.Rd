@@ -5,6 +5,7 @@
 \title{Step: Principal Component Analysis (PCA)}
 \usage{
 step_pca(
+  .upstream = NULL,
   center = TRUE,
   scale = TRUE,
   loadings = FALSE,
@@ -15,6 +16,10 @@ step_pca(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{center}{A logical indicating whether to center the data. Default is TRUE.}
 
 \item{scale}{A logical indicating whether to scale the data. Default is TRUE.}
@@ -32,7 +37,8 @@ Default is \code{TRUE}.}
 \item{...}{Additional arguments passed to \code{prcomp()}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Run PCA using \code{glystats::gly_pca()} and plot it with \code{glyvis::plot_pca()}.

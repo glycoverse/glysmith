@@ -4,9 +4,19 @@
 \alias{step_cox}
 \title{Step: Cox Proportional Hazards Model}
 \usage{
-step_cox(time_col = "time", event_col = "event", p_adj_method = "BH", ...)
+step_cox(
+  .upstream = NULL,
+  time_col = "time",
+  event_col = "event",
+  p_adj_method = "BH",
+  ...
+)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{time_col}{Column name in sample information containing survival time.
 Default is "time".}
 
@@ -19,7 +29,8 @@ Default is "BH". If NULL, no adjustment is performed.}
 \item{...}{Additional arguments passed to \code{glystats::gly_cox()}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Perform survival analysis by fitting a Cox proportional hazards model

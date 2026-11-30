@@ -5,6 +5,7 @@
 \title{Step: Orthogonal Partial Least Squares Discriminant Analysis (OPLS-DA)}
 \usage{
 step_oplsda(
+  .upstream = NULL,
   pred_i = 1,
   ortho_i = NA,
   scale = TRUE,
@@ -14,6 +15,10 @@ step_oplsda(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{pred_i}{Number of predictive components to include. Default is 1.}
 
 \item{ortho_i}{Number of orthogonal components to include. Default is NA (automatic).}
@@ -27,7 +32,8 @@ step_oplsda(
 \item{...}{Additional arguments passed to \code{glystats::gly_oplsda()}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Perform OPLS-DA using \code{glystats::gly_oplsda()} and plot it with \code{glyvis::plot_oplsda()}.

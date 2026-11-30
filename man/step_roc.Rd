@@ -4,9 +4,13 @@
 \alias{step_roc}
 \title{Step: ROC Analysis}
 \usage{
-step_roc(pos_class = NULL, plot_width = 5, plot_height = 5)
+step_roc(.upstream = NULL, pos_class = NULL, plot_width = 5, plot_height = 5)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{pos_class}{A character string specifying which group level should be treated as
 the positive class. If \code{NULL} (default), the second level (alphabetically) will be
 used as the positive class.}
@@ -16,7 +20,8 @@ used as the positive class.}
 \item{plot_height}{Height of the plot in inches. Default is 5.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Perform ROC analysis using \code{glystats::gly_roc()},

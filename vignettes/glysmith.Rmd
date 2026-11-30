@@ -133,13 +133,16 @@ You can inspect it via `blueprint_default()`.
 blueprint_default()
 ```
 
-The `%=>%` operator connects steps through their main outputs. Use `fork()` when several analyses share one input.
-You can use `blueprint()` with `step_` functions to create your own custom blueprint.
+Start a custom blueprint with `step_start()` and connect subsequent steps
+with R's native pipe `|>`. Use `fork()` when several analyses share one input.
 For instance, if you'd just like to perform differential expression analysis and plot the volcano plot, you could do:
 
 ```{r, eval = has_glysmith_deps, message = FALSE}
 bp <- blueprint(
-  step_preprocess() %=>% step_dea_limma() %=>% step_volcano()
+  step_start() |>
+  step_preprocess() |>
+  step_dea_limma() |>
+  step_volcano()
 )
 result <- forge_analysis(real_experiment, bp)
 result

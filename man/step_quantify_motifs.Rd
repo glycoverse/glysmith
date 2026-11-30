@@ -5,6 +5,7 @@
 \title{Step: Quantify Motifs}
 \usage{
 step_quantify_motifs(
+  .upstream = NULL,
   motifs = NULL,
   method = "relative",
   alignments = NULL,
@@ -12,6 +13,10 @@ step_quantify_motifs(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{motifs}{Custom motif set passed to \code{\link[glydet:quantify_motifs]{glydet::quantify_motifs()}}. Can be
 a character vector of known motif names or glycan structure strings
 (optionally named), a \code{glyrepr_structure} object, or a motif specification
@@ -30,7 +35,8 @@ for each motif. Values can be \code{"terminal"}, \code{"substructure"}, \code{"c
 when matching motifs. Default is \code{FALSE}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Quantify a custom set of glycan motifs using \code{glydet::quantify_motifs()}.

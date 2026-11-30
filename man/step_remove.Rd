@@ -5,11 +5,16 @@
 \title{Filter features by abundance or missingness}
 \usage{
 step_remove(
+  .upstream = NULL,
   method = c("auto", "rare", "constant", "low_var", "low_cv", "low_expr"),
   ...
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{method}{Filtering method. Use \code{"auto"} for a preset, \code{"rare"} for
 missingness, \code{"constant"} for invariant features, or \code{"low_var"},
 \code{"low_cv"} and \code{"low_expr"} for variance, coefficient of variation
@@ -20,12 +25,17 @@ and abundance thresholds.}
 \code{strict}. \code{\link[glyclean:auto_remove]{glyclean::auto_remove()}} takes \code{preset} and \code{group_col}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Use \code{\link[glyclean:auto_remove]{glyclean::auto_remove()}} or select a \verb{remove_*} function by its
 suffix. Chain filters in the order in which their criteria should apply.
 }
 \examples{
-blueprint(step_remove("rare", prop = 0.4) \%=>\% step_remove("constant"))
+blueprint(
+  step_start() |>
+  step_remove(method = "rare", prop = 0.4) |>
+  step_remove(method = "constant")
+)
 }

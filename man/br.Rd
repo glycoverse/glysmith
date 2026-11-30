@@ -4,9 +4,12 @@
 \alias{br}
 \title{Run a single side route}
 \usage{
-br(name, route)
+br(.upstream = NULL, name, route)
 }
 \arguments{
+\item{.upstream}{The route supplying both the side route and the next
+main-route step. Use \code{NULL} to create a reusable branch fragment.}
+
 \item{name}{A label for the branch.}
 
 \item{route}{One step, sequence, fork or reusable blueprint.}
@@ -19,5 +22,9 @@ The branch starts at the current output. The next outer step also receives
 that output. Use \code{\link[=fork]{fork()}} to end a route with multiple siblings.
 }
 \examples{
-blueprint(br("scores", step_pca()) \%=>\% step_dea_limma())
+blueprint(
+  step_start() |>
+  br(name = "scores", route = step_pca()) |>
+  step_dea_limma()
+)
 }

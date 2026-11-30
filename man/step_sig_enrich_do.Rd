@@ -5,6 +5,7 @@
 \title{Step: DO Enrichment Analysis on Differentially Expressed Variables}
 \usage{
 step_sig_enrich_do(
+  .upstream = NULL,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
@@ -13,6 +14,10 @@ step_sig_enrich_do(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{universe}{The universe (background) to use for enrichment analysis.
 One of "all" (all genes in OrgDb), "detected" (detected variables in \code{exp}).}
 
@@ -25,7 +30,8 @@ One of "all" (all genes in OrgDb), "detected" (detected variables in \code{exp})
 \item{...}{Additional arguments passed to \code{\link[glyfun:enrich_ora_do]{glyfun::enrich_ora_do()}}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Perform Disease Ontology enrichment analysis on differentially expressed variables using \code{glyfun::enrich_ora_do()}.

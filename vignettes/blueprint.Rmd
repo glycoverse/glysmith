@@ -34,54 +34,77 @@ for the details.
 
 ## Connect steps by their outputs
 
-Use `%=>%` to pass the output of one step to the next. Each comma-separated
-argument to `blueprint()` starts a route on the original experiment.
-Glysmith reserves `%=>%` for blueprint composition. Ordinary R and magrittr data pipelines keep their own operators.
-The following routes each fit one model and give its result to two consumers.
-Use a two-group experiment for the t-test.
+Begin a blueprint with `step_start()`. When you run it with
+`forge_analysis(exp, bp)`, the first analysis receives the supplied experiment.
+The native R pipe `|>` passes a route to the first argument of the next call.
+Use named arguments for analysis options. In this blueprint, preprocessing
+runs once, and both branches receive the same limma fit.
 
 ```{r}
-dea_bp1 <- blueprint(
-  step_dea_limma() %=>% fork(
+bp <- blueprint(
+  step_start() |>
+  step_preprocess() |>
+  step_dea_limma() |>
+  fork(
     step_volcano(),
-    step_filter_sig_vars() %=>% step_heatmap()
+    step_filter_sig_vars() |> step_heatmap()
   )
 )
-dea_bp2 <- blueprint(
-  step_dea_ttest() %=>% fork(
-    step_volcano(),
-    step_filter_sig_vars() %=>% step_heatmap()
-  )
-)
+print(bp)
+```
 
-# Two independent entry routes run preprocessing twice.
+The first argument to `fork()` supplies every branch. Give a branch a name to
+identify it in the printed tree and in the result. You can also save an
+unbound route and use it wherever a branch accepts that input.
+
+```{r}
+selected <- step_filter_sig_vars() |> step_heatmap()
 independent <- blueprint(
-  limma = step_preprocess() %=>% dea_bp1,
-  ttest = step_preprocess() %=>% dea_bp2,
+  limma = step_start() |> step_preprocess() |> step_dea_limma(),
+  ttest = step_start() |> step_preprocess() |> step_dea_ttest()
 )
-
-# One preprocessing step supplies both saved analysis routes.
-shared <- blueprint(step_preprocess() %=>% fork(limma = dea_bp1, ttest = dea_bp2))
+shared <- blueprint(
+  step_start() |>
+  step_preprocess() |>
+  fork(
+    limma = step_dea_limma() |> fork(step_volcano(), selected),
+    ttest = step_dea_ttest() |> fork(step_volcano(), selected)
+  )
+)
 print(shared)
 ```
 
-Each argument of `fork()` receives the current output. A fork can be nested or
-start at the inlet, and ends its route. A side route preserves that output for
-the next step. For example, `br("scores", step_pca()) %=>% step_dea_limma()`
-supplies the same experiment to PCA and limma.
+The two top-level routes in `independent` each preprocess the input experiment.
+In `shared`, both models receive the output of one preprocessing step. Use a
+two-group experiment for the t-test. The unbound `selected` route filters
+the fit from each model and sends the selected experiment to its own heatmap.
 
-This blueprint derives traits once and fits ANOVA to both the abundance and
-trait experiments. PCA receives the same traits as the second ANOVA.
+A fork ends its route. Use `br()` to attach a single side analysis and continue
+from the same output. The following example reuses a complete ANOVA blueprint
+for both abundances and derived traits. Its `step_start()` receives the
+experiment at each point of use. The PCA side branch leaves the traits
+available to the second ANOVA.
 
 ```{r}
 inspect_fit <- blueprint(
-  step_dea_anova() %=>% fork(
-    strict = step_filter_sig_vars(0.01),
-    selected = step_filter_sig_vars() %=>% step_heatmap()
+  step_start() |>
+  step_dea_anova() |>
+  fork(
+    strict = step_filter_sig_vars(p_adj_cutoff = 0.01),
+    selected = step_filter_sig_vars() |> step_heatmap()
   )
 )
-traits <- step_derive_traits() %=>% fork(step_pca(), inspect_fit)
-bp <- blueprint(step_preprocess() %=>% fork(abundances = inspect_fit, traits = traits))
+bp <- blueprint(
+  step_start() |>
+  step_preprocess() |>
+  fork(
+    abundances = inspect_fit,
+    traits =
+      step_derive_traits() |>
+      br(name = "scores", route = step_pca()) |>
+      fork(inspect_fit)
+  )
+)
 print(bp)
 ```
 
@@ -97,8 +120,8 @@ print(bp)
 | QC, PCA and other dimension reduction, heatmap, ROC, correlation, Cox and other summaries | Experiment (including filtered) | Terminal analysis |
 
 DEA steps fit the experiment on their incoming wire. Set cutoffs on
-`step_filter_sig_vars()`. A fit's `filter_*` arguments supply defaults that each filter can override. To compare thresholds, use
-`blueprint(step_dea_anova() %=>% fork(step_filter_sig_vars(0.01), step_filter_sig_vars(0.05)))`.
+`step_filter_sig_vars()`. A fit's `filter_*` arguments supply defaults that each
+filter can override, as the `strict` branch does above.
 Each filter uses the exact experiment that produced the fit. A filter that
 selects zero variables succeeds and returns a zero-row experiment.
 Downstream analyses skip an empty input. A skipped or failed step blocks
@@ -195,10 +218,11 @@ each sample to its total abundance.
 
 ```{r}
 bp <- blueprint(
-  step_zero_to_na() %=>%
-  step_remove("rare", prop = 0.5, by = "group") %=>%
-  step_impute("min_prob", seed = 42) %=>%
-  step_normalize("total_area") %=>%
+  step_start() |>
+  step_zero_to_na() |>
+  step_remove(method = "rare", prop = 0.5, by = "group") |>
+  step_impute(method = "min_prob", seed = 42) |>
+  step_normalize(method = "total_area") |>
   step_plot_qc(when = "post", method = "rle", by = "group")
 )
 ```
@@ -206,5 +230,5 @@ bp <- blueprint(
 Each cleaning step reads the experiment on its incoming connection. The root input and intermediate experiments are available through `cast_data()`. Use
 `method = "auto"` for automatic selection within a single operation, such
 as imputation. For an explicit method, supply the arguments of the matching
-glyclean function. For example, `step_impute("fw_knn", k = 3)` calls
+glyclean function. For example, `step_impute(method = "fw_knn", k = 3)` calls
 `glyclean::impute_fw_knn()` with three neighbors.

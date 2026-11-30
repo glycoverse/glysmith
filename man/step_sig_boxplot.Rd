@@ -5,6 +5,7 @@
 \title{Step: Significant Variables Boxplot}
 \usage{
 step_sig_boxplot(
+  .upstream = NULL,
   n_top = 25,
   panel_width = 1.5,
   panel_height = 1.2,
@@ -16,6 +17,10 @@ step_sig_boxplot(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{n_top}{Number of top significant variables to plot.
 Must be between 1 and 25 (inclusive).
 Default is 25.}
@@ -35,7 +40,8 @@ Default is 25.}
 \item{...}{Additional arguments passed to \code{\link[glyvis:plot_boxplot]{glyvis::plot_boxplot()}}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Create boxplots for the most significant variables from DEA analysis using

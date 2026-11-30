@@ -5,6 +5,7 @@
 \title{Step: Plot QC}
 \usage{
 step_plot_qc(
+  .upstream = NULL,
   when = "post",
   batch_col = "batch",
   rep_col = NULL,
@@ -15,6 +16,10 @@ step_plot_qc(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{when}{Character string indicating when this QC step is run.
 Use \code{"pre"} for pre-preprocessing QC, \code{"post"} for post-preprocessing QC,
 or \code{"generic"} (also \code{NULL}) for generic QC. This is appended to the step ID.
@@ -37,7 +42,8 @@ for \code{"missing_bar"}, \code{by} for \code{"rle"}, or \code{n_pairs} and \cod
 \code{"rep_scatter"}. An individual plot uses its glyclean defaults.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Generate quality control plots for the experiment using \code{glyclean} plotting functions.

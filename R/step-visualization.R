@@ -8,19 +8,25 @@
 #' @param plot_height Height of the plot in inches. Default is 7.
 #' @param ... Additional arguments passed to [glyvis::plot_heatmap()].
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_heatmap()
 #' @seealso [glyvis::plot_heatmap()]
 #' @export
-step_heatmap <- function(plot_width = 7, plot_height = 7, ...) {
+step_heatmap <- function(
+  .upstream = NULL,
+  plot_width = 7,
+  plot_height = 7,
+  ...
+) {
   .check_step_dots(sys.call())
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
 
   plot_name <- "heatmap"
   label <- "Heatmap"
 
   step(
+    .upstream = .upstream,
     id = "heatmap",
     connected = .exp_port(),
     label = label,
@@ -74,9 +80,9 @@ step_heatmap <- function(plot_width = 7, plot_height = 7, ...) {
 #'
 #' @inheritParams glyvis::plot_glycans_per_site
 #' @param plot_width,plot_height Export width and height of each plot in inches.
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
-#' bp <- blueprint(step_plot_glycosite_profile())
+#' bp <- blueprint(step_start() |> step_plot_glycosite_profile())
 #' if (requireNamespace("glyvis", quietly = TRUE)) {
 #'   result <- forge_analysis(glyexp::real_experiment, bp)
 #'   cast_plot(result, "node_1__glycans_per_site")
@@ -84,11 +90,13 @@ step_heatmap <- function(plot_width = 7, plot_height = 7, ...) {
 #' }
 #' @export
 step_plot_glycosite_profile <- function(
+  .upstream = NULL,
   glycan_col = NULL,
   plot_width = 4,
   plot_height = 4
 ) {
   step(
+    .upstream = .upstream,
     id = "plot_glycosite_profile",
     connected = .exp_port(),
     label = "Glycosite profile",
@@ -117,7 +125,7 @@ step_plot_glycosite_profile <- function(
           height = plot_height
         )
     },
-    signature = rlang::expr_deparse(match.call())
+    signature = .step_signature(match.call())
   )
 }
 
@@ -132,13 +140,14 @@ step_plot_glycosite_profile <- function(
 #' @param plot_height Height of the plot in inches. Default is 3.
 #' @inheritParams glyvis::plot_logo
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_logo()
 #' step_logo(fasta = "proteins.fasta")
 #' @seealso [glyvis::plot_logo()]
 #' @export
 step_logo <- function(
+  .upstream = NULL,
   n_aa = 5L,
   fasta = NULL,
   plot_width = 5,
@@ -146,12 +155,13 @@ step_logo <- function(
   ...
 ) {
   .check_step_dots(sys.call())
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
 
   plot_name <- "logo"
   label <- "Logo plot"
 
   step(
+    .upstream = .upstream,
     id = "logo",
     connected = .exp_port(),
     label = label,
@@ -239,13 +249,14 @@ step_logo <- function(
 #' @param max_height Maximum plot height in inches. Default is 12.
 #' @param ... Additional arguments passed to [glyvis::plot_boxplot()].
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_sig_boxplot()
 #' step_sig_boxplot(n_top = 12)
 #' @seealso [glyvis::plot_boxplot()]
 #' @export
 step_sig_boxplot <- function(
+  .upstream = NULL,
   n_top = 25,
   panel_width = 1.5,
   panel_height = 1.2,
@@ -263,12 +274,13 @@ step_sig_boxplot <- function(
   checkmate::assert_number(min_height, lower = 1)
   checkmate::assert_number(max_width, lower = 1)
   checkmate::assert_number(max_height, lower = 1)
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
 
   plot_name <- "sig_boxplot"
   label <- "Significant variables boxplot"
 
   step(
+    .upstream = .upstream,
     id = "sig_boxplot",
     connected = list(accepts = "filtered_exp"),
     label = label,
@@ -434,10 +446,10 @@ step_sig_boxplot <- function(
 #' @param ... Additional arguments passed to [glydraw::draw_cartoons()], such as
 #'   `show_linkage`, `orient`, `highlight`, `style`, or `red_end`.
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_draw_glycans()
-#' bp <- blueprint(step_draw_glycans())
+#' bp <- blueprint(step_start() |> step_draw_glycans())
 #' if (rlang::is_installed("glydraw", version = "0.10.0")) {
 #'   result <- forge_analysis(glyexp::real_experiment2[1:4, ], bp)
 #'   cast_plot(result, "node_1__glycans")
@@ -445,6 +457,7 @@ step_sig_boxplot <- function(
 #' @seealso [glydraw::draw_cartoons()]
 #' @export
 step_draw_glycans <- function(
+  .upstream = NULL,
   max_n = 36L,
   nrow = NULL,
   ncol = NULL,
@@ -468,9 +481,10 @@ step_draw_glycans <- function(
     finite = TRUE,
     null.ok = TRUE
   )
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
 
   step(
+    .upstream = .upstream,
     id = "draw_glycans",
     connected = .exp_port(),
     label = "Draw glycan structures",

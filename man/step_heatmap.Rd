@@ -4,9 +4,13 @@
 \alias{step_heatmap}
 \title{Step: Heatmap}
 \usage{
-step_heatmap(plot_width = 7, plot_height = 7, ...)
+step_heatmap(.upstream = NULL, plot_width = 7, plot_height = 7, ...)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
+build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+
 \item{plot_width}{Width of the plot in inches. Default is 7.}
 
 \item{plot_height}{Height of the plot in inches. Default is 7.}
@@ -14,7 +18,8 @@ step_heatmap(plot_width = 7, plot_height = 7, ...)
 \item{...}{Additional arguments passed to \code{\link[glyvis:plot_heatmap]{glyvis::plot_heatmap()}}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Create a heatmap plot using \code{glyvis::plot_heatmap()}.
