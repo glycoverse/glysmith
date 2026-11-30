@@ -132,8 +132,8 @@ test_that("step_plot_qc can appear twice in a blueprint", {
   exp <- as_test_glyco_se(exp)
 
   bp <- blueprint(
-    br("before", step_plot_qc(when = "pre")) %=>%
-      step_preprocess() %=>%
+    br(NULL, name = "before", route = step_plot_qc(when = "pre")) |>
+      step_preprocess() |>
       step_plot_qc(when = "post")
   )
   nodes <- .compile_blueprint(bp)$nodes
@@ -229,7 +229,7 @@ test_that("step_adjust_protein adjusts exp from csv/tsv/rds", {
   readr::write_rds(pro_expr$mat, rds_path)
 
   run_adjust <- function(path) {
-    bp <- blueprint(step_adjust_protein(path))
+    bp <- blueprint(step_adjust_protein(pro_expr_path = path))
     suppressMessages(forge_analysis_se(exp, bp))
   }
 
@@ -256,6 +256,6 @@ test_that("step_plot_qc accepts NULL as the generic QC stage", {
   expect_s3_class(qc, "glysmith_step")
   expect_identical(qc$id, "plot_qc_generic")
   expect_identical(qc$label, "QC")
-  expect_no_error(blueprint(fork(qc, qc)))
+  expect_no_error(blueprint(qc, qc))
   expect_no_error(blueprint(qc))
 })

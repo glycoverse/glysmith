@@ -5,6 +5,7 @@
 \title{Step: UMAP}
 \usage{
 step_umap(
+  .upstream = NULL,
   n_neighbors = 15,
   n_components = 2,
   plot_width = 5,
@@ -13,6 +14,11 @@ step_umap(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{n_neighbors}{Number of neighbors to consider for each point. Default is 15.}
 
 \item{n_components}{Number of output dimensions. Default is 2.}
@@ -24,7 +30,8 @@ step_umap(
 \item{...}{Additional arguments passed to \code{uwot::umap()}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Perform UMAP analysis using \code{glystats::gly_umap()} and

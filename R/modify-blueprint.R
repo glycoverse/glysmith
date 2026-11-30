@@ -204,10 +204,10 @@ modify_blueprint <- function(
     "Return format:",
     "Return ONLY a JSON object with:",
     "- `explanation`: a BRIEF description (1-3 sentences) of the updated blueprint.",
-    "- `steps`: an array of independent entry routes. Within each string use %=>% for sequential steps.",
+    "- `steps`: an array of strings, one independent entry route per string.",
     "Do not include any extra text outside JSON.",
     "Example output:",
-    "{\"explanation\":\"Plot PCA and a heatmap after preprocessing.\",\"steps\":[\"step_preprocess() %=>% fork(step_pca(), step_heatmap())\"]}",
+    "{\"explanation\":\"Plot PCA and a heatmap after preprocessing.\",\"steps\":[\"step_preprocess() |> fork(step_pca(), step_heatmap())\"]}",
     sep = "\n"
   )
   prompt
@@ -215,23 +215,29 @@ modify_blueprint <- function(
 
 .format_blueprint_for_prompt <- function(bp) {
   .assert_blueprint(bp)
-  render <- function(x) {
+  render <- function(x, piped = FALSE) {
     if (inherits(x, "glysmith_step")) {
       return(paste(x$signature, collapse = " "))
     }
+    if (inherits(x, "glysmith_sequence")) {
+      steps <- .sequence_items(x)
+      parts <- vapply(
+        seq_along(steps),
+        function(i) render(steps[[i]], piped = i > 1L),
+        ""
+      )
+      return(paste(parts, collapse = " |> "))
+    }
     if (inherits(x, "glysmith_branch")) {
       return(paste0(
-        "br(",
+        "br(name = ",
         encodeString(x$name, quote = '"'),
-        ", ",
+        ", route = ",
         render(x$route),
         ")"
       ))
     }
     children <- vapply(x, render, "")
-    if (inherits(x, "glysmith_sequence")) {
-      return(paste(children, collapse = " %=>% "))
-    }
     labels <- names(x)
     if (!is.null(labels)) {
       labelled <- nzchar(labels)
@@ -241,8 +247,13 @@ modify_blueprint <- function(
         children[labelled]
       )
     }
-    name <- if (inherits(x, "glysmith_fork")) "fork" else "blueprint"
-    paste0(name, "(", paste(children, collapse = ", "), ")")
+    if (inherits(x, "glysmith_fork")) {
+      if (!piped) {
+        children <- c("NULL", children)
+      }
+      return(paste0("fork(", paste(children, collapse = ", "), ")"))
+    }
+    paste0("blueprint(", paste(children, collapse = ", "), ")")
   }
   render(bp)
 }

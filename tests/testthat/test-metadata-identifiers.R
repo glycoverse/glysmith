@@ -108,7 +108,7 @@ test_that("side routes preserve ordinary sample and variable annotations", {
     before <- exp
     result <- forge_analysis(
       exp,
-      blueprint(br("summary", step_ident_overview()))
+      blueprint(br(NULL, name = "summary", route = step_ident_overview()))
     )
     expect_identical(dimnames(result$exp), dimnames(before))
     expect_identical(
@@ -125,7 +125,7 @@ test_that("side routes preserve ordinary sample and variable annotations", {
     )
     result <- forge_analysis(
       exp,
-      blueprint(br("summary", step_ident_overview())),
+      blueprint(br(NULL, name = "summary", route = step_ident_overview())),
       group_col = "sample"
     )
     expect_identical(colnames(result$exp), colnames(before))

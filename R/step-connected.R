@@ -7,11 +7,12 @@
 #' @inheritParams glystats::filter_sig_vars
 #' @param ... Method-specific arguments for [glystats::filter_sig_vars()],
 #'   such as `on = "post_hoc_test"` and `comparison` for ANOVA.
-#' @return A connected step with a filtered experiment as its main output.
+#' @template step-route
 #' @examples
-#' blueprint(step_dea_anova() %=>% step_filter_sig_vars())
+#' blueprint(step_dea_anova() |> step_filter_sig_vars())
 #' @export
 step_filter_sig_vars <- function(
+  .upstream = NULL,
   p_adj_cutoff = 0.05,
   p_val_cutoff = NULL,
   fc_cutoff = NULL,
@@ -26,6 +27,7 @@ step_filter_sig_vars <- function(
   supplied <- names(as.list(match.call(expand.dots = TRUE))[-1L])
   args <- args[intersect(names(args), supplied)]
   step(
+    .upstream = .upstream,
     id = "filter_sig_vars",
     label = "Filter significant variables",
     packages = "glystats",
@@ -47,6 +49,6 @@ step_filter_sig_vars <- function(
         nrow(x$exp)
       )
     },
-    signature = rlang::expr_deparse(match.call())
+    signature = .step_signature(match.call())
   )
 }

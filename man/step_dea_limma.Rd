@@ -5,6 +5,7 @@
 \title{Differential analysis using limma}
 \usage{
 step_dea_limma(
+  .upstream = NULL,
   p_adj_method = "BH",
   covariate_cols = NULL,
   subject_col = NULL,
@@ -17,6 +18,11 @@ step_dea_limma(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{p_adj_method}{A character string specifying the method for multiple testing correction.
 Must be one of the methods supported by \code{stats::p.adjust()}. Default is "BH" (Benjamini-Hochberg).
 Set to NULL to skip p-value adjustment.}
@@ -44,12 +50,16 @@ adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.}
 \item{...}{Additional arguments passed to \code{\link[glystats:gly_limma]{glystats::gly_limma()}}.}
 }
 \value{
-A step producing a fitted differential result.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Fit \code{\link[glystats:gly_limma]{glystats::gly_limma()}} to the incoming experiment. Connect
 \code{\link[=step_filter_sig_vars]{step_filter_sig_vars()}} to select variables or attach a compatible plot.
 }
 \examples{
-blueprint(step_dea_limma() \%=>\% step_filter_sig_vars())
+blueprint(
+  step_dea_limma() |>
+  step_filter_sig_vars()
+)
 }

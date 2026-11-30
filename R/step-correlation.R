@@ -17,13 +17,14 @@
 #' @param plot_height Height of the plot in inches. Default is 7.
 #' @param ... Additional arguments passed to `glystats::gly_cor()`.
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_correlation()
 #' step_correlation(on_cor = "sample", method = "spearman")
 #' @seealso [glystats::gly_cor()], [glyvis::plot_corrplot()]
 #' @export
 step_correlation <- function(
+  .upstream = NULL,
   on_cor = c("variable", "sample"),
   method = c("pearson", "spearman"),
   p_adj_method = "BH",
@@ -34,11 +35,12 @@ step_correlation <- function(
   .check_step_dots(sys.call())
   on_cor <- rlang::arg_match(on_cor)
   method <- rlang::arg_match(method)
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   cor_args <- rlang::list2(...)
   id <- "correlation"
 
   step(
+    .upstream = .upstream,
     id = id,
     connected = .exp_port(),
     label = "Correlation analysis",

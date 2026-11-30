@@ -40,7 +40,7 @@
 #'   for `"missing_bar"`, `by` for `"rle"`, or `n_pairs` and `seed` for
 #'   `"rep_scatter"`. An individual plot uses its glyclean defaults.
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_plot_qc(when = "pre")
 #' step_plot_qc(when = "post")
@@ -48,6 +48,7 @@
 #' @seealso [glyclean::plot_missing_heatmap()], [glyclean::plot_tic_bar()], and other glyclean plotting functions.
 #' @export
 step_plot_qc <- function(
+  .upstream = NULL,
   when = "post",
   batch_col = "batch",
   rep_col = NULL,
@@ -85,6 +86,7 @@ step_plot_qc <- function(
   }
 
   step(
+    .upstream = .upstream,
     id = id,
     connected = .exp_port(),
     label = label,
@@ -108,7 +110,7 @@ step_plot_qc <- function(
         rep_scatter = "patchwork"
       )
     ),
-    signature = rlang::expr_deparse(match.call())
+    signature = .step_signature(match.call())
   )
 }
 
@@ -254,7 +256,7 @@ step_plot_qc <- function(
 #' @param rep_col Column name for replicate information (for QC plots).
 #' @inheritParams glyclean::auto_clean
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_preprocess()
 #' step_preprocess(remove_preset = "discovery")
@@ -262,6 +264,7 @@ step_plot_qc <- function(
 #'   [step_impute()], [step_aggregate()], [step_correct_batch_effect()]
 #' @export
 step_preprocess <- function(
+  .upstream = NULL,
   batch_col = "batch",
   normalize_to_try = NULL,
   impute_to_try = NULL,
@@ -274,9 +277,10 @@ step_preprocess <- function(
   standardize_variable = TRUE,
   seed = 123
 ) {
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
 
   step(
+    .upstream = .upstream,
     id = "preprocess",
     connected = .exp_port("exp"),
     label = "Preprocessing",
@@ -378,11 +382,15 @@ step_preprocess <- function(
 #' @param ... Arguments for the selected glyclean function. For example,
 #'   [glyclean::normalize_median_quotient()] accepts `by` to normalize
 #'   within groups, and [glyclean::normalize_rlrmacyc()] accepts `n_iter`.
-#' @returns A `glysmith_step` object.
+#' @template step-route
 #' @examples
-#' blueprint(step_normalize("median_quotient", by = "group") %=>% step_pca())
+#' blueprint(
+#'   step_normalize(method = "median_quotient", by = "group") |>
+#'   step_pca()
+#' )
 #' @export
 step_normalize <- function(
+  .upstream = NULL,
   method = c(
     "auto",
     "median",
@@ -401,9 +409,11 @@ step_normalize <- function(
 ) {
   method <- rlang::arg_match(method)
   .clean_step(
-    .glyclean_method("normalize", method),
-    paste0("Normalize abundances (", method, ")"),
-    rlang::list2(...),
+    .upstream = .upstream,
+    signature = .step_signature(match.call()),
+    operation = .glyclean_method("normalize", method),
+    label = paste0("Normalize abundances (", method, ")"),
+    args = rlang::list2(...),
     packages = switch(method, vsn = "vsn", rlr = , rlrma = , rlrmacyc = "MASS")
   )
 }
@@ -423,12 +433,13 @@ step_normalize <- function(
 #'   for [glyclean::impute_min_prob()].
 #' @param dreamai_methods Components passed to the DreamAI ensemble's
 #'   `method` argument. The default uses glyclean's choice of components.
-#' @returns A `glysmith_step` object.
+#' @template step-route
 #' @examples
-#' step_impute("half_sample_min")
-#' step_impute("min_prob", by = "group", q = 0.02, seed = 42)
+#' step_impute(method = "half_sample_min")
+#' step_impute(method = "min_prob", by = "group", q = 0.02, seed = 42)
 #' @export
 step_impute <- function(
+  .upstream = NULL,
   method = c(
     "auto",
     "zero",
@@ -457,9 +468,11 @@ step_impute <- function(
     args$method <- dreamai_methods
   }
   .clean_step(
-    .glyclean_method("impute", method),
-    paste0("Impute missing abundances (", method, ")"),
-    args,
+    .upstream = .upstream,
+    signature = .step_signature(match.call()),
+    operation = .glyclean_method("impute", method),
+    label = paste0("Impute missing abundances (", method, ")"),
+    args = args,
     packages = switch(method, sw_knn = , fw_knn = "impute", dreamai = "callr")
   )
 }
@@ -476,19 +489,25 @@ step_impute <- function(
 #' @param ... Arguments for the selected filter. For example,
 #'   [glyclean::remove_rare()] takes `prop`, `n`, `min_n`, `by` and
 #'   `strict`. [glyclean::auto_remove()] takes `preset` and `group_col`.
-#' @returns A `glysmith_step` object.
+#' @template step-route
 #' @examples
-#' blueprint(step_remove("rare", prop = 0.4) %=>% step_remove("constant"))
+#' blueprint(
+#'   step_remove(method = "rare", prop = 0.4) |>
+#'   step_remove(method = "constant")
+#' )
 #' @export
 step_remove <- function(
+  .upstream = NULL,
   method = c("auto", "rare", "constant", "low_var", "low_cv", "low_expr"),
   ...
 ) {
   method <- rlang::arg_match(method)
   .clean_step(
-    .glyclean_method("remove", method),
-    paste0("Filter features (", method, ")"),
-    rlang::list2(...)
+    .upstream = .upstream,
+    signature = .step_signature(match.call()),
+    operation = .glyclean_method("remove", method),
+    label = paste0("Filter features (", method, ")"),
+    args = rlang::list2(...)
   )
 }
 
@@ -497,12 +516,21 @@ step_remove <- function(
 #' Apply [glyclean::zero_to_na()] to the active experiment before filtering
 #' or imputing measurements encoded as zero.
 #'
-#' @returns A `glysmith_step` object.
+#' @template step-route
 #' @examples
-#' blueprint(step_zero_to_na() %=>% step_remove("rare") %=>% step_impute("min_prob"))
+#' blueprint(
+#'   step_zero_to_na() |>
+#'   step_remove(method = "rare") |>
+#'   step_impute(method = "min_prob")
+#' )
 #' @export
-step_zero_to_na <- function() {
-  .clean_step("zero_to_na", "Convert zeros to missing values")
+step_zero_to_na <- function(.upstream = NULL) {
+  .clean_step(
+    .upstream = .upstream,
+    signature = .step_signature(match.call()),
+    operation = "zero_to_na",
+    label = "Convert zeros to missing values"
+  )
 }
 
 #' Aggregate abundances by glycan or glycopeptide identifier
@@ -512,21 +540,24 @@ step_zero_to_na <- function() {
 #' and available structural annotations, as in its former `auto_aggregate()`.
 #'
 #' @inheritParams glyclean::aggregate
-#' @returns A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_aggregate()
 #' step_aggregate(to_level = "gf", f = mean, standardize_variable = FALSE)
 #' @export
 step_aggregate <- function(
+  .upstream = NULL,
   to_level = NULL,
   standardize_variable = TRUE,
   f = sum,
   seed = 123
 ) {
   .clean_step(
-    "aggregate",
-    "Aggregate abundances",
-    list(
+    .upstream = .upstream,
+    signature = .step_signature(match.call()),
+    operation = "aggregate",
+    label = "Aggregate abundances",
+    args = list(
       to_level = to_level,
       standardize_variable = standardize_variable,
       f = f,
@@ -546,12 +577,13 @@ step_aggregate <- function(
 #'   `batch_col`, `group_col` and `prop_threshold`. ComBat and limma use
 #'   `batch` and `group`. Both functions accept `check_confounding` and
 #'   `confounding_threshold`.
-#' @returns A `glysmith_step` object.
+#' @template step-route
 #' @examples
-#' step_correct_batch_effect("auto", batch_col = "plate", prop_threshold = 0.2)
-#' step_correct_batch_effect("limma", batch = "plate", group = "group")
+#' step_correct_batch_effect(method = "auto", batch_col = "plate", prop_threshold = 0.2)
+#' step_correct_batch_effect(method = "limma", batch = "plate", group = "group")
 #' @export
 step_correct_batch_effect <- function(
+  .upstream = NULL,
   method = c("auto", "combat", "limma"),
   ...
 ) {
@@ -563,9 +595,11 @@ step_correct_batch_effect <- function(
     args$method <- method
   }
   .clean_step(
-    operation,
-    paste0("Correct batch effects (", method, ")"),
-    args,
+    .upstream = .upstream,
+    signature = .step_signature(match.call()),
+    operation = operation,
+    label = paste0("Correct batch effects (", method, ")"),
+    args = args,
     id = paste0("correct_batch_effect_", method)
   )
 }
@@ -577,12 +611,17 @@ step_correct_batch_effect <- function(
 #' the `batch_effect` result table.
 #'
 #' @inheritParams glyclean::detect_batch_effect
-#' @returns A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_detect_batch_effect(batch = "plate", group = "group")
 #' @export
-step_detect_batch_effect <- function(batch = "batch", group = NULL) {
+step_detect_batch_effect <- function(
+  .upstream = NULL,
+  batch = "batch",
+  group = NULL
+) {
   step(
+    .upstream = .upstream,
     id = "detect_batch_effect",
     connected = .exp_port(),
     label = "Detect batch effects",
@@ -594,7 +633,7 @@ step_detect_batch_effect <- function(batch = "batch", group = NULL) {
       ctx_add_table(ctx, "batch_effect", tbl, "Batch effect ANOVA by feature.")
     },
     packages = "glyclean",
-    signature = rlang::expr_deparse(match.call())
+    signature = .step_signature(match.call())
   )
 }
 
@@ -605,12 +644,18 @@ step_detect_batch_effect <- function(batch = "batch", group = NULL) {
 #' For log-ratio coordinates use [step_coda()].
 #'
 #' @inheritParams glyclean::transform_log
-#' @returns A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_transform_log(base = 10)
 #' @export
-step_transform_log <- function(base = 2) {
-  .clean_step("transform_log", "Log-transform abundances", list(base = base))
+step_transform_log <- function(.upstream = NULL, base = 2) {
+  .clean_step(
+    .upstream = .upstream,
+    signature = .step_signature(match.call()),
+    operation = "transform_log",
+    label = "Log-transform abundances",
+    args = list(base = base)
+  )
 }
 
 .glyclean_method <- function(family, method) {
@@ -620,15 +665,17 @@ step_transform_log <- function(base = 2) {
 # Resolve the optional package at execution time so blueprints can be
 # constructed and inspected without loading glyclean.
 .clean_step <- function(
+  .upstream,
+  signature,
   operation,
   label,
   args = list(),
   id = operation,
-  packages = character(),
-  call = rlang::caller_call()
+  packages = character()
 ) {
   force(args)
   step(
+    .upstream = .upstream,
     id = id,
     connected = .exp_port("exp"),
     label = label,
@@ -647,7 +694,7 @@ step_transform_log <- function(base = 2) {
       .store_preprocessed_exp(ctx, result)
     },
     packages = c("glyclean", packages),
-    signature = rlang::expr_deparse(call)
+    signature = signature
   )
 }
 
@@ -669,27 +716,34 @@ step_transform_log <- function(base = 2) {
 #'   experiments, it uses CLR for up to 50 features and attempts ALR above 50.
 #'   The ALR method falls back to CLR if no suitable reference is available.
 #'   Glycoproteomics supports `"auto"` and `"clr"`.
-#' @returns A `glysmith_step` object.
+#' @template step-route
 #' @examples
-#' blueprint(step_coda(by = "group", gamma = 0) %=>% fork(step_pca(), step_dea_limma()))
+#' blueprint(
+#'   step_coda(by = "group", gamma = 0) |>
+#'   fork(step_pca(), step_dea_limma())
+#' )
 #' step_coda(method = "clr", gamma = 0)
 #' blueprint(
-#'   step_quantify_branch_motifs() %=>% step_coda() %=>% step_dea_limma()
+#'   step_quantify_branch_motifs() |>
+#'   step_coda() |>
+#'   step_dea_limma()
 #' )
 #' @export
 step_coda <- function(
+  .upstream = NULL,
   method = "auto",
   by = NULL,
   gamma = 0.1,
   group_scales = NULL,
   seed = 123
 ) {
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   method <- rlang::arg_match(method, c("auto", "clr", "alr"))
   backup <- "pre_coda_exp"
   args <- list(by = by, gamma = gamma, group_scales = group_scales, seed = seed)
 
   step(
+    .upstream = .upstream,
     id = "coda",
     connected = .exp_port("exp"),
     label = "Compositional data transformation",
@@ -737,20 +791,21 @@ step_coda <- function(
 #'
 #' @param groups Group names to keep. If `NULL`, this step will be skipped.
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_subset_groups(groups = c("H", "C"))
 #' @export
-step_subset_groups <- function(groups = NULL) {
+step_subset_groups <- function(.upstream = NULL, groups = NULL) {
   checkmate::assert_character(
     groups,
     min.len = 1,
     unique = TRUE,
     null.ok = TRUE
   )
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
 
   step(
+    .upstream = .upstream,
     id = "subset_groups",
     connected = .exp_port("exp"),
     label = "Subset groups",
@@ -907,18 +962,19 @@ step_subset_groups <- function(groups = NULL) {
 #'   scales are rejected because they cannot be decoded unambiguously.
 #' @inheritParams glyclean::adjust_protein
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' fake_pro_expr_mat <- matrix(rnorm(100), nrow = 10, ncol = 10)
 #' rownames(fake_pro_expr_mat) <- paste0("P", seq_len(10))
 #' colnames(fake_pro_expr_mat) <- paste0("S", seq_len(10))
 #' fake_pro_expr_path <- tempfile(fileext = ".rds")
 #' saveRDS(fake_pro_expr_mat, fake_pro_expr_path)
-#' step_adjust_protein(fake_pro_expr_path)
+#' step_adjust_protein(pro_expr_path = fake_pro_expr_path)
 #'
 #' @seealso [glyclean::adjust_protein()]
 #' @export
 step_adjust_protein <- function(
+  .upstream = NULL,
   pro_expr_path = NULL,
   method = "ratio",
   pro_scale = "raw"
@@ -932,9 +988,10 @@ step_adjust_protein <- function(
   }
   checkmate::assert_choice(method, c("ratio", "reg"))
   checkmate::assert_choice(pro_scale, c("raw", "log", "log2", "log10"))
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
 
   step(
+    .upstream = .upstream,
     id = "adjust_protein",
     connected = .exp_port("exp"),
     label = "Protein adjustment",
@@ -1037,14 +1094,15 @@ step_adjust_protein <- function(
 #'
 #' @inheritParams glyexp::summarize_experiment
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_ident_overview()
 #' @seealso [glyexp::summarize_experiment()]
 #' @export
-step_ident_overview <- function(count_struct = NULL) {
-  signature <- rlang::expr_deparse(match.call())
+step_ident_overview <- function(.upstream = NULL, count_struct = NULL) {
+  signature <- .step_signature(match.call())
   step(
+    .upstream = .upstream,
     id = "ident_overview",
     connected = .exp_port(),
     label = "Identification overview",

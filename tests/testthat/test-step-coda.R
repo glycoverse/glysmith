@@ -16,7 +16,7 @@ coda_input <- function(n = 7L) {
 test_that("step_coda dispatches each method and forwards its parameters", {
   skip_if_not_installed("glyclean")
   expect_identical(formals(step_coda)$method, "auto")
-  expect_error(step_coda("unknown"), "method")
+  expect_error(step_coda(method = "unknown"), "method")
 
   for (n in c(7L, 51L)) {
     exp <- coda_input(n)
@@ -36,7 +36,7 @@ test_that("step_coda dispatches each method and forwards its parameters", {
         seed = 47
       ))
       s <- step_coda(
-        method,
+        method = method,
         by = "group",
         gamma = 0.2,
         group_scales = c(1, 1.2),
@@ -55,12 +55,12 @@ test_that("step_coda dispatches each method and forwards its parameters", {
 test_that("PCA and DEA analyze CoDA coordinates and preserve native effects", {
   exp <- coda_input()
   bp <- blueprint(
-    step_coda(gamma = 0) %=>%
+    step_coda(gamma = 0) |>
       fork(
         step_pca(),
         blueprint(
-          step_dea_limma(filter_fc_cutoff = 100) %=>%
-            fork(step_volcano(), step_filter_sig_vars() %=>% step_heatmap())
+          step_dea_limma(filter_fc_cutoff = 100) |>
+            fork(step_volcano(), step_filter_sig_vars() |> step_heatmap())
         )
       )
   )
@@ -93,7 +93,7 @@ test_that("PCA and DEA analyze CoDA coordinates and preserve native effects", {
 
 test_that("ALR differential tests only use the retained coordinates", {
   exp <- coda_input(51)
-  bp <- blueprint(step_coda(by = "group", gamma = 0) %=>% step_dea_ttest())
+  bp <- blueprint(step_coda(by = "group", gamma = 0) |> step_dea_ttest())
   res <- suppressMessages(forge_analysis_se(exp, bp))
   expect_identical(rownames(res$exp), rownames(exp)[-1])
   expect_setequal(
@@ -109,10 +109,10 @@ test_that("ALR differential tests only use the retained coordinates", {
 test_that("a motif branch transforms quantified motifs independently", {
   exp <- coda_input()
   bp <- blueprint(
-    step_quantify_branch_motifs() %=>%
+    step_quantify_branch_motifs() |>
       br(
-        "motifs",
-        step_coda("clr", gamma = 0) %=>%
+        name = "motifs",
+        route = step_coda(method = "clr", gamma = 0) |>
           step_dea_limma()
       )
   )
@@ -158,17 +158,24 @@ test_that("site-wise CoDA runs downstream tests and skips fold-change consumers"
   expect_false(step_quantify_motifs(motifs = "HexNAc(??-")$condition(ctx)$check)
   expect_false(step_quantify_dynamic_motifs()$condition(ctx)$check)
   expect_false(step_quantify_branch_motifs()$condition(ctx)$check)
-  expect_error(step_coda("alr")$run(new_ctx(exp, "group")), "glycoproteomics")
+  expect_error(
+    step_coda(method = "alr")$run(new_ctx(exp, "group")),
+    "glycoproteomics"
+  )
 })
 
 test_that("a failed CoDA step stops downstream tests on the original scale", {
   exp <- coda_input()
   SummarizedExperiment::assay(exp)[1, 1] <- 0
-  bp <- blueprint(step_coda() %=>% step_dea_limma())
+  bp <- blueprint(step_coda() |> step_dea_limma())
   x <- suppressMessages(forge_analysis_se(exp, bp))
   expect_match(x$meta$nodes$node_1$reason, "Zero values")
   expect_identical(x$meta$nodes$node_2$status, "blocked")
-  bp <- blueprint(br("ratios", step_coda() %=>% step_dea_limma()))
+  bp <- blueprint(br(
+    NULL,
+    name = "ratios",
+    route = step_coda() |> step_dea_limma()
+  ))
   x <- suppressMessages(forge_analysis_se(exp, bp))
   expect_match(x$meta$nodes$node_1$reason, "Zero values")
   expect_identical(x$meta$nodes$node_2$status, "blocked")
@@ -180,7 +187,7 @@ test_that("legacy CoDA input and output retain their container and scale", {
   exp <- glyexp::from_se(coda_input(), exp_type = "glycomics")
   res <- suppressMessages(forge_analysis(
     exp,
-    blueprint(step_coda("clr", gamma = 0))
+    blueprint(step_coda(method = "clr", gamma = 0))
   ))
   expect_s3_class(res$exp, "glyexp_experiment")
   expect_s3_class(res$data$node_1__pre_coda_exp, "glyexp_experiment")

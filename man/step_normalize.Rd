@@ -5,12 +5,18 @@
 \title{Normalize sample abundances}
 \usage{
 step_normalize(
+  .upstream = NULL,
   method = c("auto", "median", "median_abs", "median_quotient", "total_area", "quantile",
     "loessf", "loesscyc", "rlr", "rlrma", "rlrmacyc", "vsn"),
   ...
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{method}{Use \code{"auto"} to choose by experiment type, or select
 \code{"median"}, \code{"median_abs"}, \code{"median_quotient"}, \code{"total_area"},
 \code{"quantile"}, \code{"loessf"}, \code{"loesscyc"}, \code{"rlr"}, \code{"rlrma"},
@@ -21,7 +27,8 @@ step_normalize(
 within groups, and \code{\link[glyclean:normalize_rlrmacyc]{glyclean::normalize_rlrmacyc()}} accepts \code{n_iter}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Use \code{\link[glyclean:auto_normalize]{glyclean::auto_normalize()}} or select a \verb{normalize_*} function by
@@ -29,5 +36,8 @@ its suffix. The step updates the active experiment (\code{exp}). Each
 cleaning step saves its input with its node ID and the suffix \verb{__raw_exp}.
 }
 \examples{
-blueprint(step_normalize("median_quotient", by = "group") \%=>\% step_pca())
+blueprint(
+  step_normalize(method = "median_quotient", by = "group") |>
+  step_pca()
+)
 }

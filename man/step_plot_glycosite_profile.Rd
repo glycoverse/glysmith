@@ -4,9 +4,19 @@
 \alias{step_plot_glycosite_profile}
 \title{Step: Plot the glycosite profile}
 \usage{
-step_plot_glycosite_profile(glycan_col = NULL, plot_width = 4, plot_height = 4)
+step_plot_glycosite_profile(
+  .upstream = NULL,
+  glycan_col = NULL,
+  plot_width = 4,
+  plot_height = 4
+)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{glycan_col}{Row-annotation column identifying glycans. With \code{NULL}
 (default), complete \code{glycan_structure} annotations are used. If structures
 are absent or incomplete, a message is printed and \code{glycan_composition}
@@ -16,7 +26,8 @@ are never mixed. Supply a column name to select it explicitly.}
 \item{plot_width, plot_height}{Export width and height of each plot in inches.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Plot two count distributions for the current glycoproteomics experiment

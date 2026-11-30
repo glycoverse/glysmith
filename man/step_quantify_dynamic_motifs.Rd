@@ -4,15 +4,25 @@
 \alias{step_quantify_dynamic_motifs}
 \title{Step: Quantify Dynamic Motifs}
 \usage{
-step_quantify_dynamic_motifs(max_size = 3, method = "relative")
+step_quantify_dynamic_motifs(
+  .upstream = NULL,
+  max_size = 3,
+  method = "relative"
+)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{max_size}{Maximum size of motifs to extract. Default is 3.}
 
 \item{method}{Method for motif quantification ("relative" or "absolute"). Default is "relative".}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Quantify glycan motifs using \code{glydet::quantify_motifs()} with \code{glymotif::dynamic_motifs()}.

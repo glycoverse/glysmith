@@ -5,6 +5,7 @@
 \title{Step: GO Enrichment Analysis on Differentially Expressed Variables}
 \usage{
 step_sig_enrich_go(
+  .upstream = NULL,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
@@ -13,6 +14,11 @@ step_sig_enrich_go(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{universe}{The universe (background) to use for enrichment analysis.
 One of "all" (all genes in OrgDb), "detected" (detected variables in \code{exp}).}
 
@@ -25,7 +31,8 @@ One of "all" (all genes in OrgDb), "detected" (detected variables in \code{exp})
 \item{...}{Additional arguments passed to \code{\link[glyfun:enrich_ora_go]{glyfun::enrich_ora_go()}}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Perform GO enrichment analysis on differentially expressed variables using \code{glyfun::enrich_ora_go()}.

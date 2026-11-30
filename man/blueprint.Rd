@@ -2,35 +2,36 @@
 % Please edit documentation in R/blueprint.R
 \name{blueprint}
 \alias{blueprint}
-\alias{\%=>\%}
 \title{Compose a tree of analytical steps}
 \usage{
 blueprint(...)
-
-lhs \%=>\% rhs
 }
 \arguments{
 \item{...}{One or more routes, optionally named. A trailing comma is allowed.}
-
-\item{lhs, rhs}{Steps, routes, forks, side branches or reusable blueprints.}
 }
 \value{
 \code{blueprint()} returns a validated blueprint. Printing it draws each
-step beneath its producer and shows its result ID. \verb{\%=>\%} returns an
-ordered route for use in a blueprint. Neither constructor runs the analysis.
+analysis step beneath its producer and shows its result ID.
 }
 \description{
-Connect a producer to its consumer with \verb{\%=>\%}. Routes separated by
-commas in \code{blueprint()} start independently from the original experiment.
-Use \code{\link[=fork]{fork()}} to share an intermediate output and \code{\link[=br]{br()}} for a side route
-that leaves the outer connection available. See \code{vignette("blueprint")}.
+Use the native R pipe (\verb{|>}) to pass a route as the first argument of the
+next step, and name analysis options. Each top-level route starts on the
+experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. A branch starts on its producer's
+output. Comma-separated routes in \code{blueprint()} run independently.
+Use \code{\link[=fork]{fork()}} to share one producer among sibling routes and \code{\link[=br]{br()}} to
+continue the main route after a side analysis. See \code{vignette("blueprint")}.
 }
 \examples{
 blueprint(
-  step_preprocess() \%=>\% step_dea_limma() \%=>\% fork(
+  step_preprocess() |>
+  step_dea_limma() |>
+  fork(
     step_volcano(),
-    step_filter_sig_vars() \%=>\% step_heatmap()
+    step_filter_sig_vars() |> step_heatmap()
   )
 )
-blueprint(scores = step_pca(), differential = step_dea_limma())
+blueprint(
+  scores = step_pca(),
+  differential = step_dea_limma()
+)
 }

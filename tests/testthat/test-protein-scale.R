@@ -52,7 +52,11 @@ test_that("protein scales match direct adjustment including records and replay",
       )
       saveRDS(pro, path)
       for (method in c("ratio", "reg")) {
-        step <- step_adjust_protein(path, method, pro_scale)
+        step <- step_adjust_protein(
+          pro_expr_path = path,
+          method = method,
+          pro_scale = pro_scale
+        )
         actual <- step$run(new_ctx(d$exp, "group"))
         expected <- glyclean::adjust_protein(d$exp, pro, method, pro_scale)
         expect_identical(actual$data$exp, expected)
@@ -73,7 +77,7 @@ test_that("literal step signatures and serialized blueprints retain pro_scale", 
   on.exit(unlink(path))
   saveRDS(log2(d$pro), path)
   call <- substitute(
-    step_adjust_protein(PATH, pro_scale = "log2"),
+    step_adjust_protein(pro_expr_path = PATH, pro_scale = "log2"),
     list(PATH = path)
   )
   original <- eval(call)
@@ -90,7 +94,10 @@ test_that("literal step signatures and serialized blueprints retain pro_scale", 
   expect_identical(actual$data$exp, expected)
   saveRDS(d$pro, path)
   expect_identical(
-    step_adjust_protein(path)$run(new_ctx(d$exp, "group"))$data$exp,
+    step_adjust_protein(pro_expr_path = path)$run(new_ctx(
+      d$exp,
+      "group"
+    ))$data$exp,
     glyclean::adjust_protein(d$exp, d$pro)
   )
 })
@@ -101,7 +108,10 @@ test_that("execution retains downstream rejection of noninvertible experiment sc
   path <- tempfile(fileext = ".rds")
   on.exit(unlink(path))
   saveRDS(d$pro, path)
-  expect_error(step_adjust_protein(path)$run(new_ctx(d$exp, "group")), "logx")
+  expect_error(
+    step_adjust_protein(pro_expr_path = path)$run(new_ctx(d$exp, "group")),
+    "logx"
+  )
 })
 
 test_that("DEA and plotting preserve the actual analysis scale", {
@@ -175,7 +185,7 @@ test_that("transformed protein files use the same scale for CSV TSV and RDS", {
   for (path in paths) {
     actual <- suppressMessages(forge_analysis_se(
       d$exp,
-      blueprint(step_adjust_protein(path, pro_scale = "log2"))
+      blueprint(step_adjust_protein(pro_expr_path = path, pro_scale = "log2"))
     ))
     expect_equal(
       SummarizedExperiment::assay(actual$data$exp),

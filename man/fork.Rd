@@ -4,15 +4,24 @@
 \alias{fork}
 \title{Fan out from the current blueprint output}
 \usage{
-fork(...)
+fork(.upstream, ...)
 }
 \arguments{
-\item{...}{One or more routes. Argument names can label routes.}
+\item{.upstream}{The route supplying all branches. Use \code{NULL} to create
+a fork fragment to attach inside another branch. Supply independent
+top-level routes directly to \code{\link[=blueprint]{blueprint()}}.}
+
+\item{...}{One or more steps, route fragments or reusable blueprints.
+Argument names label the corresponding branches.}
 }
 \value{
 A fork specification to use in a blueprint.
 }
 \description{
-Each argument is a sibling route that receives the same input. Pass a step
-for a one-step route, a \verb{\%=>\%} sequence or a reusable blueprint.
+Each branch receives the output of the same upstream route. A fork ends
+the main route. Use \code{\link[=br]{br()}} to continue from the producer after a side route.
+}
+\examples{
+summaries <- fork(NULL, scores = step_pca(), qc = step_plot_qc())
+blueprint(step_preprocess() |> fork(summaries, step_dea_limma()))
 }

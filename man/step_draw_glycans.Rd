@@ -5,6 +5,7 @@
 \title{Step: Draw Glycan Structures}
 \usage{
 step_draw_glycans(
+  .upstream = NULL,
   max_n = 36L,
   nrow = NULL,
   ncol = NULL,
@@ -14,6 +15,11 @@ step_draw_glycans(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{max_n}{Maximum number of glycan structures drawn per plot page.
 Must be a positive integer. Default is \code{36L}.}
 
@@ -29,7 +35,8 @@ via \code{\link[=quench_result]{quench_result()}}.}
 \code{show_linkage}, \code{orient}, \code{highlight}, \code{style}, or \code{red_end}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Draw SNFG cartoon grids for all unique non-missing glycan structures in an

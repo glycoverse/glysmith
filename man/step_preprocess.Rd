@@ -5,6 +5,7 @@
 \title{Step: Preprocessing}
 \usage{
 step_preprocess(
+  .upstream = NULL,
   batch_col = "batch",
   normalize_to_try = NULL,
   impute_to_try = NULL,
@@ -19,6 +20,11 @@ step_preprocess(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{batch_col}{Column name for batch information (for QC plots and batch effect handling).}
 
 \item{normalize_to_try}{Legacy argument for versions of \code{auto_clean()} that
@@ -48,7 +54,8 @@ Default is \code{TRUE}.}
 \code{123}. The caller's random state is restored, including on errors.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Preprocess the experiment using \code{glyclean::auto_clean()}.

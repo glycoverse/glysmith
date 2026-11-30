@@ -17,7 +17,7 @@
 blueprint_default <- function(preprocess = TRUE, enrich = TRUE, traits = TRUE) {
   consumers <- list(
     step_volcano(),
-    step_filter_sig_vars() %=>% step_heatmap()
+    step_filter_sig_vars() |> step_heatmap()
   )
   if (enrich) {
     consumers <- c(
@@ -32,17 +32,19 @@ blueprint_default <- function(preprocess = TRUE, enrich = TRUE, traits = TRUE) {
   routes <- list(
     qc = step_plot_qc(when = "post"),
     scores = step_pca(),
-    abundances = step_dea_limma() %=>% fork(!!!consumers)
+    abundances = step_dea_limma() |> fork(!!!consumers)
   )
   if (traits) {
-    routes$traits <- step_derive_traits() %=>%
-      step_dea_limma() %=>%
-      step_filter_sig_vars() %=>%
+    routes$traits <-
+      step_derive_traits() |>
+      step_dea_limma() |>
+      step_filter_sig_vars() |>
       step_heatmap()
   }
-  main <- br("overview", step_ident_overview())
-  if (preprocess) {
-    main <- main %=>% step_preprocess()
+  overview <- step_ident_overview()
+  if (!preprocess) {
+    return(blueprint(overview = overview, !!!routes))
   }
-  blueprint(main %=>% fork(!!!routes))
+  main <- br(NULL, name = "overview", route = overview) |> step_preprocess()
+  blueprint(main |> fork(!!!routes))
 }

@@ -5,6 +5,7 @@
 \title{Differential analysis using the Wilcoxon test}
 \usage{
 step_dea_wilcox(
+  .upstream = NULL,
   p_adj_method = "BH",
   ref_group = NULL,
   filter_p_adj_cutoff = 0.05,
@@ -14,6 +15,11 @@ step_dea_wilcox(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{p_adj_method}{A character string specifying the method to adjust p-values.
 See \code{p.adjust.methods} for available methods. Default is "BH".
 If NULL, no adjustment is performed.}
@@ -27,12 +33,16 @@ adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.}
 \item{...}{Additional arguments passed to \code{\link[glystats:gly_wilcox]{glystats::gly_wilcox()}}.}
 }
 \value{
-A step producing a fitted differential result.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Fit \code{\link[glystats:gly_wilcox]{glystats::gly_wilcox()}} to the incoming experiment. Connect
 \code{\link[=step_filter_sig_vars]{step_filter_sig_vars()}} to select variables or attach a compatible plot.
 }
 \examples{
-blueprint(step_dea_wilcox() \%=>\% step_filter_sig_vars())
+blueprint(
+  step_dea_wilcox() |>
+  step_filter_sig_vars()
+)
 }

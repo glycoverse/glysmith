@@ -5,6 +5,7 @@
 \title{Impute missing abundances}
 \usage{
 step_impute(
+  .upstream = NULL,
   method = c("auto", "zero", "sample_min", "half_sample_min", "sw_knn", "fw_knn", "bpca",
     "ppca", "svd", "min_prob", "miss_forest", "dreamai"),
   ...,
@@ -12,6 +13,11 @@ step_impute(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{method}{Imputation method. \code{"auto"} selects by experiment type and
 sample count. Explicit methods are \code{"zero"}, \code{"sample_min"},
 \code{"half_sample_min"}, \code{"sw_knn"}, \code{"fw_knn"}, \code{"bpca"}, \code{"ppca"},
@@ -26,13 +32,14 @@ for \code{\link[glyclean:impute_min_prob]{glyclean::impute_min_prob()}}.}
 \code{method} argument. The default uses glyclean's choice of components.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Use \code{\link[glyclean:auto_impute]{glyclean::auto_impute()}} or select an \verb{impute_*} function by its
 suffix. The imputed experiment becomes the input to the next step.
 }
 \examples{
-step_impute("half_sample_min")
-step_impute("min_prob", by = "group", q = 0.02, seed = 42)
+step_impute(method = "half_sample_min")
+step_impute(method = "min_prob", by = "group", q = 0.02, seed = 42)
 }

@@ -5,6 +5,7 @@
 \title{Filter the experiment used for a differential fit}
 \usage{
 step_filter_sig_vars(
+  .upstream = NULL,
   p_adj_cutoff = 0.05,
   p_val_cutoff = NULL,
   fc_cutoff = NULL,
@@ -12,6 +13,11 @@ step_filter_sig_vars(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{p_adj_cutoff}{The threshold for p-adjusted values. Default is 0.05.}
 
 \item{p_val_cutoff}{The threshold for p-values. We don't recommend using this. Default is NULL.
@@ -30,7 +36,8 @@ and other \code{\link[glystats:gly_linear_model]{gly_linear_model()}} results re
 such as \code{on = "post_hoc_test"} and \code{comparison} for ANOVA.}
 }
 \value{
-A connected step with a filtered experiment as its main output.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 In a connected blueprint, attach this step to a differential analysis.
@@ -38,5 +45,5 @@ Multiple filters can consume one fit with different cutoffs. A successful
 filter can return an experiment with zero rows.
 }
 \examples{
-blueprint(step_dea_anova() \%=>\% step_filter_sig_vars())
+blueprint(step_dea_anova() |> step_filter_sig_vars())
 }

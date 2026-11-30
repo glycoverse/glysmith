@@ -23,13 +23,14 @@
 #' @param ... Additional named plotting options passed to [glyvis::plot_volcano()].
 #' @inheritParams glyvis::plot_volcano
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_volcano()
 #' step_volcano(log2fc_cutoff = 2)
 #' @seealso [glyvis::plot_volcano()]
 #' @export
 step_volcano <- function(
+  .upstream = NULL,
   log2fc_cutoff = 1,
   p_cutoff = 0.05,
   p_col = "p_adj",
@@ -37,8 +38,9 @@ step_volcano <- function(
   plot_height = 6,
   ...
 ) {
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   step(
+    .upstream = .upstream,
     id = "volcano",
     connected = .fit_port(accepts = "contrast"),
     label = "Volcano plot",

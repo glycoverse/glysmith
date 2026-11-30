@@ -1,25 +1,27 @@
 test_that("construction checks every link, including independent sub-blueprints", {
-  selected <- step_filter_sig_vars() %=>% step_heatmap()
+  selected <- step_filter_sig_vars() |> step_heatmap()
   expect_identical(
     collect_blueprint_packages(blueprint(step_dea_anova())),
     "glystats"
   )
-  expect_error(blueprint(step_derive_traits() %=>% selected), "requires")
-  expect_error(blueprint(step_pca() %=>% step_heatmap()), "terminal")
+  expect_error(blueprint(step_derive_traits() |> fork(selected)), "requires")
+  expect_error(blueprint(step_pca() |> step_heatmap()), "terminal")
   expect_error(
-    blueprint(fork(step_pca(), step_heatmap()) %=>% step_heatmap()),
+    blueprint(
+      step_zero_to_na() |> fork(step_pca(), step_heatmap()) |> step_heatmap()
+    ),
     "fork"
   )
-  expect_error(blueprint(step_dea_anova() %=>% step_volcano()), "requires")
-  expect_error(blueprint(fork(step_pca(), step_filter_sig_vars())), "requires")
+  expect_error(blueprint(step_dea_anova() |> step_volcano()), "requires")
+  expect_error(blueprint(step_pca(), step_filter_sig_vars()), "requires")
   expect_error(blueprint(step_heatmap(on = "trait_exp")), "argument")
   bp <- blueprint(
-    br("overview", step_ident_overview()) %=>%
-      step_derive_traits() %=>%
+    br(NULL, name = "overview", route = step_ident_overview()) |>
+      step_derive_traits() |>
       fork(
         tests = blueprint(
-          step_dea_anova() %=>%
-            fork(step_filter_sig_vars(0.01), selected)
+          step_dea_anova() |>
+            fork(step_filter_sig_vars(p_adj_cutoff = 0.01), selected)
         ),
         scores = step_pca()
       )
@@ -35,15 +37,15 @@ test_that("construction checks every link, including independent sub-blueprints"
 
 test_that("real traits feed PCA and one omnibus fit with independent consumers", {
   bp <- blueprint(
-    step_preprocess() %=>%
-      step_derive_traits() %=>%
+    step_preprocess() |>
+      step_derive_traits() |>
       fork(
         step_pca(),
         blueprint(
-          step_dea_anova() %=>%
+          step_dea_anova() |>
             fork(
-              step_filter_sig_vars(0.01),
-              step_filter_sig_vars() %=>% step_heatmap()
+              step_filter_sig_vars(p_adj_cutoff = 0.01),
+              step_filter_sig_vars() |> step_heatmap()
             )
         )
       )
@@ -102,21 +104,27 @@ test_that("a shared transformation runs once and thresholds reuse the exact fit"
     observed[[fit_calls]] <<- exp
     original_fit(ctx, exp, ...)
   })
-  prep <- step_zero_to_na()
-  run <- prep$run
-  prep$run <- function(ctx) {
-    prep_calls <<- prep_calls + 1L
-    run(ctx)
-  }
+  skip_if_not_installed("glyclean")
+  original_zero_to_na <- glyclean::zero_to_na
+  local_mocked_bindings(
+    zero_to_na = function(x) {
+      prep_calls <<- prep_calls + 1L
+      original_zero_to_na(x)
+    },
+    .package = "glyclean"
+  )
   tests <- blueprint(
-    step_dea_anova() %=>%
-      fork(step_filter_sig_vars(0), step_filter_sig_vars(0.05))
+    step_dea_anova() |>
+      fork(
+        step_filter_sig_vars(p_adj_cutoff = 0),
+        step_filter_sig_vars(p_adj_cutoff = 0.05)
+      )
   )
   bp <- blueprint(
-    prep %=>%
+    step_zero_to_na() |>
       fork(
         full = tests,
-        subset = blueprint(step_subset_groups(c("A", "B")) %=>% tests)
+        subset = step_subset_groups(groups = c("A", "B")) |> fork(tests)
       )
   )
   skip_if_glysmith_deps_not_installed(bp)
@@ -137,12 +145,15 @@ test_that("a shared transformation runs once and thresholds reuse the exact fit"
 
 test_that("skips and failures block only descendants and preserve their cause", {
   tests <- blueprint(
-    step_dea_anova() %=>% step_filter_sig_vars(0) %=>% step_heatmap()
+    step_dea_anova() |> step_filter_sig_vars(p_adj_cutoff = 0) |> step_heatmap()
   )
   bp <- blueprint(
-    br("ok", tests) %=>%
-      br("skipped", step_subset_groups() %=>% tests) %=>%
-      br("failed", step_subset_groups("unknown") %=>% tests) %=>%
+    br(NULL, name = "ok", route = tests) |>
+      br(name = "skipped", route = step_subset_groups() |> fork(tests)) |>
+      br(
+        name = "failed",
+        route = step_subset_groups(groups = "unknown") |> fork(tests)
+      ) |>
       step_pca()
   )
   skip_if_glysmith_deps_not_installed(bp)
@@ -173,11 +184,11 @@ test_that("skips and failures block only descendants and preserve their cause", 
 })
 
 test_that("volcano eligibility follows the fit on its own branch", {
-  tests <- blueprint(step_dea_limma() %=>% step_volcano())
+  tests <- blueprint(step_dea_limma() |> step_volcano())
   bp <- blueprint(
-    step_subset_groups(c("A", "B")) %=>%
+    step_subset_groups(groups = c("A", "B")) |>
       fork(
-        blueprint(step_coda("clr", gamma = 0) %=>% tests),
+        step_coda(method = "clr", gamma = 0) |> fork(tests),
         tests
       )
   )
@@ -197,10 +208,10 @@ test_that("each catalogued step declares its connected input", {
 })
 
 test_that("a failed fit never supplies an older fit to its filters", {
-  bp <- blueprint(fork(
-    blueprint(step_dea_anova() %=>% step_filter_sig_vars()),
-    blueprint(step_dea_ttest() %=>% step_filter_sig_vars())
-  ))
+  bp <- blueprint(
+    step_dea_anova() |> step_filter_sig_vars(),
+    step_dea_ttest() |> step_filter_sig_vars()
+  )
   skip_if_glysmith_deps_not_installed(bp)
   x <- suppressMessages(forge_analysis(connected_fixture(), bp))
   expect_identical(x$meta$nodes$node_2$status, "success")
@@ -212,8 +223,8 @@ test_that("a failed fit never supplies an older fit to its filters", {
 
 test_that("filter defaults from an omnibus fit can be overridden per consumer", {
   bp <- blueprint(
-    step_dea_anova(filter_on = "main_test", filter_p_adj_cutoff = 0) %=>%
-      fork(step_filter_sig_vars(), step_filter_sig_vars(0.05))
+    step_dea_anova(filter_on = "main_test", filter_p_adj_cutoff = 0) |>
+      fork(step_filter_sig_vars(), step_filter_sig_vars(p_adj_cutoff = 0.05))
   )
   skip_if_glysmith_deps_not_installed(bp)
   x <- forge_analysis(connected_fixture(), bp)
@@ -226,7 +237,7 @@ test_that("a filter can override its fit's post-hoc comparison with the main tes
     step_dea_anova(
       filter_on = "post_hoc_test",
       filter_comparison = "A_vs_B"
-    ) %=>%
+    ) |>
       fork(
         step_filter_sig_vars(),
         step_filter_sig_vars(on = "main_test", comparison = NULL)
@@ -251,10 +262,10 @@ test_that("a filter can override its fit's post-hoc comparison with the main tes
 })
 
 test_that("failure in a root route leaves the original experiment and its siblings available", {
-  bad <- step_dea_ttest() %=>% step_filter_sig_vars()
+  bad <- step_dea_ttest() |> step_filter_sig_vars()
   bp <- blueprint(
     bad = bad,
-    good = step_dea_anova() %=>% step_filter_sig_vars(0.05)
+    good = step_dea_anova() |> step_filter_sig_vars(p_adj_cutoff = 0.05)
   )
   skip_if_glysmith_deps_not_installed(bp)
   x <- suppressMessages(forge_analysis(connected_fixture(), bp))
@@ -269,32 +280,32 @@ test_that("failure in a root route leaves the original experiment and its siblin
 
 test_that("single, independent and shared preprocessing bind both consumers to each actual fit", {
   limma <- blueprint(
-    step_dea_limma() %=>%
+    step_dea_limma() |>
       fork(
         step_volcano(),
-        step_filter_sig_vars() %=>% step_heatmap()
+        step_filter_sig_vars() |> step_heatmap()
       )
   )
   ttest <- blueprint(
-    step_dea_ttest() %=>%
+    step_dea_ttest() |>
       fork(
         step_volcano(),
-        step_filter_sig_vars() %=>% step_heatmap()
+        step_filter_sig_vars() |> step_heatmap()
       )
   )
   single <- blueprint(
-    step_preprocess() %=>%
-      step_dea_limma() %=>%
+    step_preprocess() |>
+      step_dea_limma() |>
       fork(
         step_volcano(),
-        step_filter_sig_vars() %=>% step_heatmap()
+        step_filter_sig_vars() |> step_heatmap()
       )
   )
   separate <- blueprint(
-    step_preprocess() %=>% limma,
-    step_preprocess() %=>% ttest,
+    step_preprocess() |> fork(limma),
+    step_preprocess() |> fork(ttest),
   )
-  shared <- blueprint(step_preprocess() %=>% fork(limma, ttest))
+  shared <- blueprint(step_preprocess() |> fork(limma, ttest))
   skip_if_glysmith_deps_not_installed(shared)
   input <- glyexp::real_experiment2
   input <- input[, input$group %in% c("H", "C")]

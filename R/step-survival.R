@@ -13,24 +13,26 @@
 #'   Default is "BH". If NULL, no adjustment is performed.
 #' @param ... Additional arguments passed to `glystats::gly_cox()`.
 #'
-#' @return A `glysmith_step` object.
+#' @template step-route
 #' @examples
 #' step_cox()
 #' step_cox(time_col = "survival_time", event_col = "death")
 #' @seealso [glystats::gly_cox()], [survival::coxph()]
 #' @export
 step_cox <- function(
+  .upstream = NULL,
   time_col = "time",
   event_col = "event",
   p_adj_method = "BH",
   ...
 ) {
   .check_step_dots(sys.call())
-  signature <- rlang::expr_deparse(match.call())
+  signature <- .step_signature(match.call())
   cox_args <- rlang::list2(...)
   id <- "cox"
 
   step(
+    .upstream = .upstream,
     id = id,
     connected = .exp_port(),
     label = "Cox proportional hazards model",

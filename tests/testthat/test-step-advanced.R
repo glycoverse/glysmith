@@ -203,7 +203,7 @@ test_that("step_quantify_motifs supports glyrepr_structure motifs and downstream
       glyclean::auto_clean()
   )
   motifs <- glyrepr::as_glycan_structure(c("HexNAc(??-", "Hex(??-?)HexNAc(??-"))
-  bp <- blueprint(step_quantify_motifs(motifs = motifs) %=>% step_dea_limma())
+  bp <- blueprint(step_quantify_motifs(motifs = motifs) |> step_dea_limma())
 
   suppressMessages(res <- forge_analysis_se(exp, bp))
 
@@ -255,7 +255,7 @@ test_that("step_quantify_motifs validates inputs", {
 
 test_that("AI blueprint parsing handles step_quantify_motifs with custom motifs", {
   res <- glysmith:::.process_blueprint_response(
-    '{"explanation":"Quantify custom motifs then run DEA.","steps":["step_quantify_motifs(motifs = c(Lx = \\"Hex(??-?)[dHex(??-?)]HexNAc(??-\\")) %=>% step_dea_limma()"]}'
+    '{"explanation":"Quantify custom motifs then run DEA.","steps":["step_quantify_motifs(motifs = c(Lx = \\"Hex(??-?)[dHex(??-?)]HexNAc(??-\\")) |> step_dea_limma()"]}'
   )
   expect_true(res$valid)
   nodes <- .compile_blueprint(res$blueprint)$nodes

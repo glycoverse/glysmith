@@ -5,6 +5,7 @@
 \title{Step: Volcano Plot}
 \usage{
 step_volcano(
+  .upstream = NULL,
   log2fc_cutoff = 1,
   p_cutoff = 0.05,
   p_col = "p_adj",
@@ -14,6 +15,11 @@ step_volcano(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{log2fc_cutoff}{The log2 fold change cutoff. Defaults to 1.}
 
 \item{p_cutoff}{The p-value cutoff. Defaults to 0.05.}
@@ -28,7 +34,8 @@ Can also be "p_val" (raw p-values without multiple testing correction).}
 \item{...}{Additional named plotting options passed to \code{\link[glyvis:plot_volcano]{glyvis::plot_volcano()}}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Create a volcano plot from DEA results using \code{glyvis::plot_volcano()}.

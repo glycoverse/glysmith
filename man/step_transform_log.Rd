@@ -4,14 +4,20 @@
 \alias{step_transform_log}
 \title{Log-transform abundances}
 \usage{
-step_transform_log(base = 2)
+step_transform_log(.upstream = NULL, base = 2)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{base}{Logarithm base: \code{2} (default), \code{exp(1)} for natural logarithms,
 or \code{10}. These correspond to \code{"log2"}, \code{"log"}, and \code{"log10"} metadata.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Apply \code{\link[glyclean:transform_log]{glyclean::transform_log()}} to the active experiment. Glyclean

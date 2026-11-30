@@ -17,7 +17,7 @@
 .check_step_dots <- function(call) {
   if ("on" %in% names(call)) {
     cli::cli_abort(
-      "Unknown step argument `on`. Connect the input with %=>%."
+      "Unknown step argument `on`. Pass the upstream route as the first argument."
     )
   }
 }

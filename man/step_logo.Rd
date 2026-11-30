@@ -4,9 +4,21 @@
 \alias{step_logo}
 \title{Step: Logo Plot}
 \usage{
-step_logo(n_aa = 5L, fasta = NULL, plot_width = 5, plot_height = 3, ...)
+step_logo(
+  .upstream = NULL,
+  n_aa = 5L,
+  fasta = NULL,
+  plot_width = 5,
+  plot_height = 3,
+  ...
+)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{n_aa}{The number of amino acids to the left and right of the glycosylation site.
 For example, if \code{n_aa = 5}, the resulting sequence will contain 11 amino acids.}
 
@@ -22,7 +34,8 @@ is \code{NULL}, UniProt.ws is used to fetch protein sequences automatically.}
 \item{...}{Must be empty. Supply plotting controls by their full argument names.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Create a logo plot for glycosylation sites using \code{glyvis::plot_logo()}.

@@ -6,7 +6,7 @@ test_that("step_volcano generates plot", {
       glyclean::auto_clean()
   )
   bp <- blueprint(
-    step_dea_limma() %=>%
+    step_dea_limma() |>
       step_volcano()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))

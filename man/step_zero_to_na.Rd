@@ -4,15 +4,26 @@
 \alias{step_zero_to_na}
 \title{Convert zero abundances to missing values}
 \usage{
-step_zero_to_na()
+step_zero_to_na(.upstream = NULL)
+}
+\arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Apply \code{\link[glyclean:zero_to_na]{glyclean::zero_to_na()}} to the active experiment before filtering
 or imputing measurements encoded as zero.
 }
 \examples{
-blueprint(step_zero_to_na() \%=>\% step_remove("rare") \%=>\% step_impute("min_prob"))
+blueprint(
+  step_zero_to_na() |>
+  step_remove(method = "rare") |>
+  step_impute(method = "min_prob")
+)
 }

@@ -4,9 +4,18 @@
 \alias{step_infer_structure}
 \title{Step: Infer Glycan Structures}
 \usage{
-step_infer_structure(species = NULL, structure_level = "topological")
+step_infer_structure(
+  .upstream = NULL,
+  species = NULL,
+  structure_level = "topological"
+)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{species}{Species name used to restrict the glycan structure database.
 Default is \code{NULL}, which does not restrict by species.}
 
@@ -15,7 +24,8 @@ One of \code{"intact"}, \code{"topological"}, or \code{"basic"}.
 Default is \code{"topological"}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Infer glycan structures from the \code{glycan_composition} column in \code{var_info}.

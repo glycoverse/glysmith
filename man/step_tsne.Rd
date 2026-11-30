@@ -4,9 +4,21 @@
 \alias{step_tsne}
 \title{Step: t-SNE}
 \usage{
-step_tsne(dims = 2, perplexity = 30, plot_width = 5, plot_height = 5, ...)
+step_tsne(
+  .upstream = NULL,
+  dims = 2,
+  perplexity = 30,
+  plot_width = 5,
+  plot_height = 5,
+  ...
+)
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{dims}{Number of output dimensions. Default is 2.}
 
 \item{perplexity}{Perplexity parameter for t-SNE. Default is 30.}
@@ -18,7 +30,8 @@ step_tsne(dims = 2, perplexity = 30, plot_width = 5, plot_height = 5, ...)
 \item{...}{Additional arguments passed to \code{Rtsne::Rtsne()}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Perform t-SNE analysis using \code{glystats::gly_tsne()} and

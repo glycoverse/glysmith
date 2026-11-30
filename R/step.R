@@ -16,7 +16,7 @@
 #' @param retry Number of retry attempts on failure. Default is 0.
 #' @param signature The original call signature for display in messages.
 #'
-#' @returns A `glysmith_step` object.
+#' @template step-route
 #' @noRd
 step <- function(
   id,
@@ -27,11 +27,12 @@ step <- function(
   condition = NULL,
   retry = 0L,
   signature = NULL,
-  connected = .exp_port()
+  connected = .exp_port(),
+  .upstream = NULL
 ) {
   checkmate::assert_character(packages, any.missing = FALSE)
 
-  structure(
+  node <- structure(
     list(
       id = id,
       label = label,
@@ -45,6 +46,20 @@ step <- function(
     ),
     class = "glysmith_step"
   )
+  connect_step(.upstream, node)
+}
+
+# Show the analysis arguments beside each node in the printed topology.
+.step_signature <- function(call) {
+  call$.upstream <- NULL
+  constructor <- call[[1L]]
+  if (
+    rlang::is_call(constructor, "::") &&
+      identical(as.character(constructor[[2L]]), "glysmith")
+  ) {
+    call[[1L]] <- as.name(as.character(constructor[[3L]]))
+  }
+  deparse1(call, collapse = "\n", width.cutoff = 80L)
 }
 
 #' @export

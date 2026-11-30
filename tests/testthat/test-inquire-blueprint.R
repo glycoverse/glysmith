@@ -5,7 +5,7 @@ test_that("inquire_blueprint works with valid AI output", {
 
   # Mock `ellmer::chat_deepseek` to return a chat object with a mocked `chat` method
   mock_chat_fun <- function(...) {
-    '{"explanation":"Preprocess then run PCA.","steps":["step_preprocess() %=>% step_pca()"]}'
+    '{"explanation":"Preprocess then run PCA.","steps":["step_preprocess() |> step_pca()"]}'
   }
   local_mocked_bindings(
     chat_deepseek = function(...) list(chat = mock_chat_fun),
@@ -55,7 +55,7 @@ test_that("inquire_blueprint supports branches", {
 
   mock_chat_fun <- function(...) {
     paste0(
-      '{"explanation":"Compare limma and PCA.","steps":["br(\\"limma\\", step_dea_limma() %=>% step_volcano())",',
+      '{"explanation":"Compare limma and PCA.","steps":["br(NULL, name = \\"limma\\", route = step_dea_limma() |> step_volcano())",',
       '"step_pca()"]}'
     )
   }
@@ -196,7 +196,7 @@ test_that("inquire_blueprint handles valid output immediately (mocked)", {
   call_count <- 0
   mock_chat_fun <- function(...) {
     call_count <<- call_count + 1
-    '{"explanation":"Overview then PCA.","steps":["fork(step_ident_overview(),step_pca())"]}'
+    '{"explanation":"Overview then PCA.","steps":["blueprint(step_ident_overview(), step_pca())"]}'
   }
 
   local_mocked_bindings(
@@ -223,7 +223,7 @@ test_that("inquire_blueprint can use a non-DeepSeek provider", {
 
   captured <- list()
   mock_chat_fun <- function(...) {
-    '{"explanation":"Overview then PCA.","steps":["fork(step_ident_overview(),step_pca())"]}'
+    '{"explanation":"Overview then PCA.","steps":["blueprint(step_ident_overview(), step_pca())"]}'
   }
 
   local_mocked_bindings(
@@ -261,7 +261,7 @@ test_that("inquire_blueprint uses package-level AI options", {
 
   captured <- list()
   mock_chat_fun <- function(...) {
-    '{"explanation":"Overview then PCA.","steps":["fork(step_ident_overview(),step_pca())"]}'
+    '{"explanation":"Overview then PCA.","steps":["blueprint(step_ident_overview(), step_pca())"]}'
   }
 
   local_mocked_bindings(
@@ -313,7 +313,7 @@ test_that("inquire_blueprint retries on invalid output", {
         error_feedback_received <<- TRUE
       }
       return(
-        "{\"explanation\":\"Valid JSON\",\"steps\":[\"fork(step_ident_overview(),step_pca())\"]}"
+        "{\"explanation\":\"Valid JSON\",\"steps\":[\"blueprint(step_ident_overview(), step_pca())\"]}"
       )
     }
   }
@@ -347,7 +347,7 @@ test_that("inquire_blueprint prints retry feedback only for invalid outputs", {
       "invalid_code",
       '{"question":"What is your main research objective?"}',
       '{"question":"Which groups do you want to compare?"}',
-      '{"explanation":"Overview then PCA.","steps":["fork(step_ident_overview(),step_pca())"]}'
+      '{"explanation":"Overview then PCA.","steps":["blueprint(step_ident_overview(), step_pca())"]}'
     )
   }
 
@@ -396,7 +396,7 @@ test_that("inquire_blueprint reflects full error details back to LLM", {
       )
     }
     prompt_received <<- prompt
-    "{\"explanation\":\"DEA then volcano.\",\"steps\":[\"step_dea_ttest() %=>% step_volcano()\"]}"
+    "{\"explanation\":\"DEA then volcano.\",\"steps\":[\"step_dea_ttest() |> step_volcano()\"]}"
   }
 
   local_mocked_bindings(
@@ -459,7 +459,7 @@ test_that("inquire_blueprint handles single clarification question from LLM", {
       '{"explanation":"Adjust proteins then PCA.","steps":[',
       '"step_adjust_protein(pro_expr_path = \'',
       pro_expr_path,
-      '\') %=>% step_pca()"]}'
+      '\') |> step_pca()"]}'
     )
   }
 
@@ -494,7 +494,7 @@ test_that("inquire_blueprint does not auto-ask missing step arguments", {
   mock_chat_fun <- function(prompt) {
     call_count <<- call_count + 1
     prompt_received <<- prompt
-    "{\"explanation\":\"Adjust proteins then PCA.\",\"steps\":[\"step_adjust_protein() %=>% step_pca()\"]}"
+    "{\"explanation\":\"Adjust proteins then PCA.\",\"steps\":[\"step_adjust_protein() |> step_pca()\"]}"
   }
 
   local_mocked_bindings(
@@ -849,9 +849,9 @@ test_that(".normalize_windows_path handles double backslashes", {
 })
 
 test_that(".filter_inquire_blueprint_args returns all args", {
-  args <- c("on" = "Name of the experiment", "method" = "Computation method")
+  args <- c("ncomp" = "Number of components", "loadings" = "Show loadings")
   result <- glysmith:::.filter_inquire_blueprint_args("step_pca", args)
-  expect_equal(names(result), c("on", "method"))
+  expect_equal(names(result), c("ncomp", "loadings"))
 })
 
 test_that(".process_blueprint_response handles JSON with explanation", {
@@ -929,7 +929,7 @@ test_that(".process_blueprint_response handles step with quoted arguments", {
   local_mock_glycan_fact()
 
   mock_chat_fun <- function(...) {
-    '```json\n{"explanation":"DEA then heatmap.","steps":["step_dea_limma() %=>% step_filter_sig_vars() %=>% step_heatmap()"]}\n```'
+    '```json\n{"explanation":"DEA then heatmap.","steps":["step_dea_limma() |> step_filter_sig_vars() |> step_heatmap()"]}\n```'
   }
   local_mocked_bindings(
     chat_deepseek = function(...) list(chat = mock_chat_fun),
@@ -1083,11 +1083,14 @@ test_that(".get_rd_arguments extracts argument descriptions", {
   expect_true(is.list(args))
 })
 
-test_that("AI entry routes use the same operator, commas and inlet checks as R", {
+test_that("AI entry routes use ordinary R binding and the blueprint inlet checks", {
   response <- function(routes) {
     .process_blueprint_response(jsonlite::toJSON(list(steps = routes)))
   }
-  routes <- c("step_preprocess() %=>% step_dea_limma()", "step_pca()")
+  routes <- c(
+    "step_preprocess() |> step_dea_limma()",
+    "step_pca()"
+  )
   plan <- response(routes)
   expect_true(plan$valid)
   nodes <- .compile_blueprint(plan$blueprint)$nodes
@@ -1095,12 +1098,34 @@ test_that("AI entry routes use the same operator, commas and inlet checks as R",
     unname(vapply(nodes, "[[", "", "parent")),
     c("root", "node_1", "root")
   )
+  nested <- response(c(
+    "step_dea_limma(step_preprocess())",
+    "step_pca(.upstream = NULL)"
+  ))
+  expect_true(nested$valid)
+  expect_identical(
+    capture.output(print(nested$blueprint)),
+    capture.output(print(plan$blueprint))
+  )
   plan <- response("blueprint(step_pca(), step_dea_limma(),)")
   expect_true(plan$valid)
   expect_identical(
     .format_blueprint_for_prompt(plan$blueprint),
     "blueprint(step_pca(), step_dea_limma())"
   )
-  expect_false(response("blueprint(step_pca(),,step_dea_limma())")$valid)
+  expect_false(response("blueprint(step_pca(),,step_heatmap())")$valid)
   expect_false(response(c("step_dea_limma()", "step_volcano()"))$valid)
+  expect_false(response("fork(NULL, step_pca(), step_heatmap())")$valid)
+})
+
+test_that("AI route construction rejects nonliteral options without evaluating them", {
+  marker <- file.path(withr::local_tempdir(), "marker")
+  route <- sprintf(
+    "step_pca(loadings = file.create(%s))",
+    encodeString(marker, quote = '"')
+  )
+  response <- .process_blueprint_response(jsonlite::toJSON(list(steps = route)))
+  expect_false(response$valid)
+  expect_match(response$error, "literal")
+  expect_false(file.exists(marker))
 })

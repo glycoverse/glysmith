@@ -5,6 +5,7 @@
 \title{Step: Correlation Analysis}
 \usage{
 step_correlation(
+  .upstream = NULL,
   on_cor = c("variable", "sample"),
   method = c("pearson", "spearman"),
   p_adj_method = "BH",
@@ -14,6 +15,11 @@ step_correlation(
 )
 }
 \arguments{
+\item{.upstream}{The route supplying input to this step, usually passed by
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
 \item{on_cor}{A character string specifying what to correlate.
 Either "variable" (default) to correlate variables/features, or "sample" to correlate samples.}
 
@@ -31,7 +37,8 @@ If NULL, no adjustment is performed.}
 \item{...}{Additional arguments passed to \code{glystats::gly_cor()}.}
 }
 \value{
-A \code{glysmith_step} object.
+A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
+this step connected to its upstream.
 }
 \description{
 Perform pairwise correlation analysis using \code{glystats::gly_cor()} and
