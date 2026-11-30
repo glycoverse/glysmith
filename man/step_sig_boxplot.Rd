@@ -92,8 +92,8 @@ this step connected to its upstream.
 \description{
 Create boxplots for the most significant variables from DEA analysis using
 \code{glyvis::plot_boxplot()}. The function selects the top \code{n_top} variables with
-the lowest adjusted p-values from the DEA results and plots their expression
-values grouped by sample groups.
+the lowest adjusted p-values (raw p-values when adjustment is disabled)
+and plots their expression values by sample group.
 The upstream step supplies the experiment.
 }
 \examples{

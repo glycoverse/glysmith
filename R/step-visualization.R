@@ -317,8 +317,8 @@ step_logo <- function(
 #'
 #' Create boxplots for the most significant variables from DEA analysis using
 #' `glyvis::plot_boxplot()`. The function selects the top `n_top` variables with
-#' the lowest adjusted p-values from the DEA results and plots their expression
-#' values grouped by sample groups.
+#' the lowest adjusted p-values (raw p-values when adjustment is disabled)
+#' and plots their expression values by sample group.
 #' The upstream step supplies the experiment.
 #'
 #' @param n_top Number of top significant variables to plot.
@@ -443,8 +443,9 @@ step_sig_boxplot <- function(
       )
     }
     tidy_res <- dplyr::filter(tidy_res, .data[[id_col]] %in% rownames(exp))
+    p_col <- if ("p_adj" %in% names(tidy_res)) "p_adj" else "p_val"
     top_vars <- tidy_res |>
-      dplyr::arrange(dplyr::across(dplyr::matches("p_adj"))) |>
+      dplyr::arrange(.data[[p_col]]) |>
       dplyr::distinct(.data[[id_col]], .keep_all = TRUE) |>
       dplyr::slice_head(n = min(n_top, 25)) |>
       dplyr::pull(dplyr::all_of(id_col))

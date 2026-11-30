@@ -111,8 +111,8 @@ test_that("a native ROC route draws the requested fit and a boxplot honors a sma
       log_transform = FALSE,
       add_info = FALSE
     ),
-    step_dea_ttest(group_col = "condition") |>
-      step_filter_sig_vars(p_adj_cutoff = 1, fc_cutoff = NULL) |>
+    step_dea_ttest(group_col = "condition", p_adj_method = NULL) |>
+      step_filter_sig_vars(p_adj_cutoff = NULL, p_val_cutoff = 1) |>
       step_sig_boxplot(n_top = 3, title = "Three hits", points = FALSE)
   )
   res <- suppressMessages(forge_analysis(exp, bp))
@@ -144,5 +144,7 @@ test_that("a native ROC route draws the requested fit and a boxplot honors a sma
   boxplot <- cast_plot(res, "node_4__sig_boxplot")
   expect_identical(boxplot$labels$title, "Three hits")
   layout <- ggplot2::ggplot_build(boxplot)$layout$layout
-  expect_equal(nrow(layout), 3)
+  dea <- res$tables$node_2__dea
+  expected <- head(dea$.variable[order(dea$p_val)], 3)
+  expect_setequal(as.character(layout$.variable), expected)
 })
