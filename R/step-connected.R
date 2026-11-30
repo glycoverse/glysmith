@@ -9,7 +9,7 @@
 #'   such as `on = "post_hoc_test"` and `comparison` for ANOVA.
 #' @template step-route
 #' @examples
-#' blueprint(step_start() |> step_dea_anova() |> step_filter_sig_vars())
+#' blueprint(step_dea_anova() |> step_filter_sig_vars())
 #' @export
 step_filter_sig_vars <- function(
   .upstream = NULL,

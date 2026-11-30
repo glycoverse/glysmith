@@ -34,15 +34,14 @@ for the details.
 
 ## Connect steps by their outputs
 
-Begin a blueprint with `step_start()`. When you run it with
-`forge_analysis(exp, bp)`, the first analysis receives the supplied experiment.
+Each top-level route in `blueprint()` begins on the experiment supplied to
+`forge_analysis(exp, bp)`.
 The native R pipe `|>` passes a route to the first argument of the next call.
 Use named arguments for analysis options. In this blueprint, preprocessing
 runs once, and both branches receive the same limma fit.
 
 ```{r}
 bp <- blueprint(
-  step_start() |>
   step_preprocess() |>
   step_dea_limma() |>
   fork(
@@ -60,11 +59,10 @@ unbound route and use it wherever a branch accepts that input.
 ```{r}
 selected <- step_filter_sig_vars() |> step_heatmap()
 independent <- blueprint(
-  limma = step_start() |> step_preprocess() |> step_dea_limma(),
-  ttest = step_start() |> step_preprocess() |> step_dea_ttest()
+  limma = step_preprocess() |> step_dea_limma(),
+  ttest = step_preprocess() |> step_dea_ttest()
 )
 shared <- blueprint(
-  step_start() |>
   step_preprocess() |>
   fork(
     limma = step_dea_limma() |> fork(step_volcano(), selected),
@@ -81,13 +79,12 @@ the fit from each model and sends the selected experiment to its own heatmap.
 
 A fork ends its route. Use `br()` to attach a single side analysis and continue
 from the same output. The following example reuses a complete ANOVA blueprint
-for both abundances and derived traits. Its `step_start()` receives the
+for both abundances and derived traits. Its ANOVA step receives the
 experiment at each point of use. The PCA side branch leaves the traits
 available to the second ANOVA.
 
 ```{r}
 inspect_fit <- blueprint(
-  step_start() |>
   step_dea_anova() |>
   fork(
     strict = step_filter_sig_vars(p_adj_cutoff = 0.01),
@@ -95,7 +92,6 @@ inspect_fit <- blueprint(
   )
 )
 bp <- blueprint(
-  step_start() |>
   step_preprocess() |>
   fork(
     abundances = inspect_fit,
@@ -218,7 +214,6 @@ each sample to its total abundance.
 
 ```{r}
 bp <- blueprint(
-  step_start() |>
   step_zero_to_na() |>
   step_remove(method = "rare", prop = 0.5, by = "group") |>
   step_impute(method = "min_prob", seed = 42) |>

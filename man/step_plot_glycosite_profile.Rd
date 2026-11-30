@@ -13,8 +13,9 @@ step_plot_glycosite_profile(
 }
 \arguments{
 \item{.upstream}{The route supplying input to this step, usually passed by
-\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
-build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
 \item{glycan_col}{Row-annotation column identifying glycans. With \code{NULL}
 (default), complete \code{glycan_structure} annotations are used. If structures
@@ -41,7 +42,7 @@ sites observed on each protein, using \code{\link[glyvis:plot_glycans_per_site]{
 }
 }
 \examples{
-bp <- blueprint(step_start() |> step_plot_glycosite_profile())
+bp <- blueprint(step_plot_glycosite_profile())
 if (requireNamespace("glyvis", quietly = TRUE)) {
   result <- forge_analysis(glyexp::real_experiment, bp)
   cast_plot(result, "node_1__glycans_per_site")

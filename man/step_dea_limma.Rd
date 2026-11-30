@@ -19,8 +19,9 @@ step_dea_limma(
 }
 \arguments{
 \item{.upstream}{The route supplying input to this step, usually passed by
-\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
-build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
 \item{p_adj_method}{A character string specifying the method for multiple testing correction.
 Must be one of the methods supported by \code{stats::p.adjust()}. Default is "BH" (Benjamini-Hochberg).
@@ -58,7 +59,6 @@ Fit \code{\link[glystats:gly_limma]{glystats::gly_limma()}} to the incoming expe
 }
 \examples{
 blueprint(
-  step_start() |>
   step_dea_limma() |>
   step_filter_sig_vars()
 )

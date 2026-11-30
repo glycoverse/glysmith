@@ -23,8 +23,7 @@ that output. Use \code{\link[=fork]{fork()}} to end a route with multiple siblin
 }
 \examples{
 blueprint(
-  step_start() |>
-  br(name = "scores", route = step_pca()) |>
+  br(NULL, name = "scores", route = step_pca()) |>
   step_dea_limma()
 )
 }

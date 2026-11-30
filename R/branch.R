@@ -9,8 +9,7 @@
 #' @returns A branch for use inside [blueprint()].
 #' @examples
 #' blueprint(
-#'   step_start() |>
-#'   br(name = "scores", route = step_pca()) |>
+#'   br(NULL, name = "scores", route = step_pca()) |>
 #'   step_dea_limma()
 #' )
 #' @export

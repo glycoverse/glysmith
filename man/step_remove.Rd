@@ -12,8 +12,9 @@ step_remove(
 }
 \arguments{
 \item{.upstream}{The route supplying input to this step, usually passed by
-\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
-build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
 \item{method}{Filtering method. Use \code{"auto"} for a preset, \code{"rare"} for
 missingness, \code{"constant"} for invariant features, or \code{"low_var"},
@@ -34,7 +35,6 @@ suffix. Chain filters in the order in which their criteria should apply.
 }
 \examples{
 blueprint(
-  step_start() |>
   step_remove(method = "rare", prop = 0.4) |>
   step_remove(method = "constant")
 )

@@ -14,15 +14,15 @@ blueprint(...)
 analysis step beneath its producer and shows its result ID.
 }
 \description{
-Begin each entry route with \code{\link[=step_start]{step_start()}}. Use the native R pipe (\verb{|>})
-to pass a route as the first argument of the next step, and name analysis
-options. Comma-separated routes run independently on the input experiment.
+Use the native R pipe (\verb{|>}) to pass a route as the first argument of the
+next step, and name analysis options. Each top-level route starts on the
+experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. A branch starts on its producer's
+output. Comma-separated routes in \code{blueprint()} run independently.
 Use \code{\link[=fork]{fork()}} to share one producer among sibling routes and \code{\link[=br]{br()}} to
 continue the main route after a side analysis. See \code{vignette("blueprint")}.
 }
 \examples{
 blueprint(
-  step_start() |>
   step_preprocess() |>
   step_dea_limma() |>
   fork(
@@ -31,7 +31,7 @@ blueprint(
   )
 )
 blueprint(
-  scores = step_start() |> step_pca(),
-  differential = step_start() |> step_dea_limma()
+  scores = step_pca(),
+  differential = step_dea_limma()
 )
 }

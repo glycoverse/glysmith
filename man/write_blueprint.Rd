@@ -25,7 +25,6 @@ Invisibly returns the blueprint object.
 }
 \examples{
 bp <- blueprint(
-  step_start() |>
   step_preprocess() |>
   fork(step_pca(), step_dea_limma())
 )

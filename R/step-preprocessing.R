@@ -385,7 +385,6 @@ step_preprocess <- function(
 #' @template step-route
 #' @examples
 #' blueprint(
-#'   step_start() |>
 #'   step_normalize(method = "median_quotient", by = "group") |>
 #'   step_pca()
 #' )
@@ -493,7 +492,6 @@ step_impute <- function(
 #' @template step-route
 #' @examples
 #' blueprint(
-#'   step_start() |>
 #'   step_remove(method = "rare", prop = 0.4) |>
 #'   step_remove(method = "constant")
 #' )
@@ -521,7 +519,6 @@ step_remove <- function(
 #' @template step-route
 #' @examples
 #' blueprint(
-#'   step_start() |>
 #'   step_zero_to_na() |>
 #'   step_remove(method = "rare") |>
 #'   step_impute(method = "min_prob")
@@ -722,13 +719,11 @@ step_transform_log <- function(.upstream = NULL, base = 2) {
 #' @template step-route
 #' @examples
 #' blueprint(
-#'   step_start() |>
 #'   step_coda(by = "group", gamma = 0) |>
 #'   fork(step_pca(), step_dea_limma())
 #' )
 #' step_coda(method = "clr", gamma = 0)
 #' blueprint(
-#'   step_start() |>
 #'   step_quantify_branch_motifs() |>
 #'   step_coda() |>
 #'   step_dea_limma()

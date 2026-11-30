@@ -357,7 +357,7 @@ inquire_blueprint <- function(
 
 .tree_prompt <- function() {
   paste(
-    "Begin each independent entry with step_start(). Connect steps with the native R pipe |> and name all analysis arguments.",
+    "Each independent entry starts on the input experiment. Connect steps with the native R pipe |> and name all analysis arguments.",
     "Use upstream |> fork(a, b |> c) to give both branches the same upstream output. Branch fragments inherit this connection.",
     "Use upstream |> br(name = 'label', route = a) for a side route and continue piping from the same upstream output. Forks and terminal plots end their route.",
     "DEA produces a fit. Use step_filter_sig_vars() to obtain an experiment for a heatmap."
@@ -459,14 +459,14 @@ inquire_blueprint <- function(
     "\n",
     "If you think all information is provided, return a JSON object with:",
     "- `explanation`: a BRIEF description (1-3 sentences).",
-    "- `steps`: an array of strings, one complete route beginning with step_start() per entry.",
+    "- `steps`: an array of strings, one independent entry route per string.",
     "Do not include any extra text outside JSON.",
     "\n",
     "Example output 1:",
-    "{\"explanation\":\"Preprocess, then run PCA and DEA.\",\"steps\":[\"step_start() |> step_preprocess() |> fork(step_pca(), step_dea_limma() |> step_filter_sig_vars() |> step_heatmap())\"]}",
+    "{\"explanation\":\"Preprocess, then run PCA and DEA.\",\"steps\":[\"step_preprocess() |> fork(step_pca(), step_dea_limma() |> step_filter_sig_vars() |> step_heatmap())\"]}",
     "",
     "Example output 2 (Branching):",
-    "{\"explanation\":\"Compare two DEA methods after preprocessing.\",\"steps\":[\"step_start() |> step_preprocess() |> br(name = 'limma', route = step_dea_limma() |> step_volcano()) |> br(name = 'ttest', route = step_dea_ttest() |> step_volcano())\"]}",
+    "{\"explanation\":\"Compare two DEA methods after preprocessing.\",\"steps\":[\"step_preprocess() |> br(name = 'limma', route = step_dea_limma() |> step_volcano()) |> br(name = 'ttest', route = step_dea_ttest() |> step_volcano())\"]}",
     "",
     "Example output 3 (Single question):",
     "{\"question\":\"What is your group column?\"}",

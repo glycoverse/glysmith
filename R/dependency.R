@@ -23,7 +23,7 @@
 #'
 #' # Check dependencies required by a custom blueprint
 #' bp <- blueprint(
-#'   step_start() |> fork(step_ident_overview(), step_pca())
+#'   step_ident_overview(), step_pca()
 #' )
 #' check_glysmith_deps(bp)
 #' }

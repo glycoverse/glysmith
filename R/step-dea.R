@@ -9,7 +9,6 @@
 #' @template step-route
 #' @examples
 #' blueprint(
-#'   step_start() |>
 #'   step_dea_limma() |>
 #'   step_filter_sig_vars()
 #' )
@@ -62,7 +61,6 @@ step_dea_limma <- function(
 #' @template step-route
 #' @examples
 #' blueprint(
-#'   step_start() |>
 #'   step_dea_ttest() |>
 #'   step_filter_sig_vars()
 #' )
@@ -112,7 +110,6 @@ step_dea_ttest <- function(
 #' @template step-route
 #' @examples
 #' blueprint(
-#'   step_start() |>
 #'   step_dea_anova() |>
 #'   step_filter_sig_vars()
 #' )
@@ -158,7 +155,6 @@ step_dea_anova <- function(
 #' @template step-route
 #' @examples
 #' blueprint(
-#'   step_start() |>
 #'   step_dea_wilcox() |>
 #'   step_filter_sig_vars()
 #' )
@@ -208,7 +204,6 @@ step_dea_wilcox <- function(
 #' @template step-route
 #' @examples
 #' blueprint(
-#'   step_start() |>
 #'   step_dea_kruskal() |>
 #'   step_filter_sig_vars()
 #' )

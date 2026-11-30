@@ -16,8 +16,9 @@ step_draw_glycans(
 }
 \arguments{
 \item{.upstream}{The route supplying input to this step, usually passed by
-\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
-build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
 \item{max_n}{Maximum number of glycan structures drawn per plot page.
 Must be a positive integer. Default is \code{36L}.}
@@ -56,7 +57,7 @@ plots:
 }
 \examples{
 step_draw_glycans()
-bp <- blueprint(step_start() |> step_draw_glycans())
+bp <- blueprint(step_draw_glycans())
 if (rlang::is_installed("glydraw", version = "0.10.0")) {
   result <- forge_analysis(glyexp::real_experiment2[1:4, ], bp)
   cast_plot(result, "node_1__glycans")

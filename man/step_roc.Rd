@@ -8,8 +8,9 @@ step_roc(.upstream = NULL, pos_class = NULL, plot_width = 5, plot_height = 5)
 }
 \arguments{
 \item{.upstream}{The route supplying input to this step, usually passed by
-\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
-build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
 \item{pos_class}{A character string specifying which group level should be treated as
 the positive class. If \code{NULL} (default), the second level (alphabetically) will be

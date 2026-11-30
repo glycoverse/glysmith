@@ -111,13 +111,12 @@ Open `report.html` from your analysis directory in your browser.
 
 *The report shown above was generated with `use_ai = TRUE`.*
 
-To run a custom analysis, start a blueprint with `step_start()`. Here
+To run a custom analysis, pass a blueprint to `forge_analysis()`. Here
 one limma fit supplies both the volcano plot and the filter for the
 heatmap.
 
 ``` r
 bp <- blueprint(
-  step_start() |>
   step_preprocess() |>
   step_dea_limma() |>
   fork(

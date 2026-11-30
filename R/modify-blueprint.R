@@ -204,10 +204,10 @@ modify_blueprint <- function(
     "Return format:",
     "Return ONLY a JSON object with:",
     "- `explanation`: a BRIEF description (1-3 sentences) of the updated blueprint.",
-    "- `steps`: an array of strings, one complete route beginning with step_start() per entry.",
+    "- `steps`: an array of strings, one independent entry route per string.",
     "Do not include any extra text outside JSON.",
     "Example output:",
-    "{\"explanation\":\"Plot PCA and a heatmap after preprocessing.\",\"steps\":[\"step_start() |> step_preprocess() |> fork(step_pca(), step_heatmap())\"]}",
+    "{\"explanation\":\"Plot PCA and a heatmap after preprocessing.\",\"steps\":[\"step_preprocess() |> fork(step_pca(), step_heatmap())\"]}",
     sep = "\n"
   )
   prompt
@@ -216,9 +216,6 @@ modify_blueprint <- function(
 .format_blueprint_for_prompt <- function(bp) {
   .assert_blueprint(bp)
   render <- function(x, piped = FALSE) {
-    if (inherits(x, "glysmith_start")) {
-      return("step_start()")
-    }
     if (inherits(x, "glysmith_step")) {
       return(paste(x$signature, collapse = " "))
     }

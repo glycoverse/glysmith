@@ -16,8 +16,9 @@ step_dea_wilcox(
 }
 \arguments{
 \item{.upstream}{The route supplying input to this step, usually passed by
-\verb{|>}. Begin a complete route with \code{\link[=step_start]{step_start()}}. Omit this argument to
-build a branch for \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}}.}
+\verb{|>}. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
+\code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
 \item{p_adj_method}{A character string specifying the method to adjust p-values.
 See \code{p.adjust.methods} for available methods. Default is "BH".
@@ -41,7 +42,6 @@ Fit \code{\link[glystats:gly_wilcox]{glystats::gly_wilcox()}} to the incoming ex
 }
 \examples{
 blueprint(
-  step_start() |>
   step_dea_wilcox() |>
   step_filter_sig_vars()
 )

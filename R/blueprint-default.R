@@ -41,9 +41,10 @@ blueprint_default <- function(preprocess = TRUE, enrich = TRUE, traits = TRUE) {
       step_filter_sig_vars() |>
       step_heatmap()
   }
-  main <- step_start() |> br(name = "overview", route = step_ident_overview())
-  if (preprocess) {
-    main <- main |> step_preprocess()
+  overview <- step_ident_overview()
+  if (!preprocess) {
+    return(blueprint(overview = overview, !!!routes))
   }
+  main <- br(NULL, name = "overview", route = overview) |> step_preprocess()
   blueprint(main |> fork(!!!routes))
 }

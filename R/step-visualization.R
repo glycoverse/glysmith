@@ -82,7 +82,7 @@ step_heatmap <- function(
 #' @param plot_width,plot_height Export width and height of each plot in inches.
 #' @template step-route
 #' @examples
-#' bp <- blueprint(step_start() |> step_plot_glycosite_profile())
+#' bp <- blueprint(step_plot_glycosite_profile())
 #' if (requireNamespace("glyvis", quietly = TRUE)) {
 #'   result <- forge_analysis(glyexp::real_experiment, bp)
 #'   cast_plot(result, "node_1__glycans_per_site")
@@ -449,7 +449,7 @@ step_sig_boxplot <- function(
 #' @template step-route
 #' @examples
 #' step_draw_glycans()
-#' bp <- blueprint(step_start() |> step_draw_glycans())
+#' bp <- blueprint(step_draw_glycans())
 #' if (rlang::is_installed("glydraw", version = "0.10.0")) {
 #'   result <- forge_analysis(glyexp::real_experiment2[1:4, ], bp)
 #'   cast_plot(result, "node_1__glycans")

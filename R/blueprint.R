@@ -1,8 +1,9 @@
 #' Compose a tree of analytical steps
 #'
-#' Begin each entry route with [step_start()]. Use the native R pipe (`|>`)
-#' to pass a route as the first argument of the next step, and name analysis
-#' options. Comma-separated routes run independently on the input experiment.
+#' Use the native R pipe (`|>`) to pass a route as the first argument of the
+#' next step, and name analysis options. Each top-level route starts on the
+#' experiment supplied to [forge_analysis()]. A branch starts on its producer's
+#' output. Comma-separated routes in `blueprint()` run independently.
 #' Use [fork()] to share one producer among sibling routes and [br()] to
 #' continue the main route after a side analysis. See `vignette("blueprint")`.
 #'
@@ -11,7 +12,6 @@
 #'   analysis step beneath its producer and shows its result ID.
 #' @examples
 #' blueprint(
-#'   step_start() |>
 #'   step_preprocess() |>
 #'   step_dea_limma() |>
 #'   fork(
@@ -20,8 +20,8 @@
 #'   )
 #' )
 #' blueprint(
-#'   scores = step_start() |> step_pca(),
-#'   differential = step_start() |> step_dea_limma()
+#'   scores = step_pca(),
+#'   differential = step_dea_limma()
 #' )
 #' @export
 blueprint <- function(...) {
@@ -29,23 +29,14 @@ blueprint <- function(...) {
   if (!length(routes)) {
     cli::cli_abort("A blueprint needs at least one route.")
   }
+  if (any(vapply(routes, inherits, logical(1), "glysmith_fork"))) {
+    cli::cli_abort(
+      "Supply independent entry routes directly to blueprint(). A fork fragment needs an upstream route."
+    )
+  }
   bp <- structure(routes, class = "glysmith_blueprint", format_version = 4L)
   .compile_blueprint(bp)
   bp
-}
-
-#' Mark the start of a blueprint route
-#'
-#' At the top level, the route starts at the input of [forge_analysis()].
-#' When a blueprint is reused as a branch, its start refers to the output
-#' supplied by the enclosing route.
-#'
-#' @returns A virtual entry point. It adds no analysis node or result.
-#' @examples
-#' blueprint(step_start() |> step_pca())
-#' @export
-step_start <- function() {
-  structure(list(), class = "glysmith_start")
 }
 
 connect_step <- function(.upstream, step) {
@@ -90,7 +81,6 @@ connect_step <- function(.upstream, step) {
 #' @returns Invisibly returns the blueprint object.
 #' @examples
 #' bp <- blueprint(
-#'   step_start() |>
 #'   step_preprocess() |>
 #'   fork(step_pca(), step_dea_limma())
 #' )
@@ -115,7 +105,7 @@ read_blueprint <- function(file) {
       !identical(attr(x, "format_version"), 4L)
   ) {
     cli::cli_abort(
-      "Incompatible blueprint. Rebuild it with blueprint() and step_start()."
+      "Incompatible blueprint. Rebuild it with blueprint() and the native R pipe."
     )
   }
 }
@@ -165,15 +155,19 @@ read_blueprint <- function(file) {
 #' the main route. Use [br()] to continue from the producer after a side route.
 #'
 #' @param .upstream The route supplying all branches. Use `NULL` to create
-#'   a fork fragment to attach inside another branch.
+#'   a fork fragment to attach inside another branch. Supply independent
+#'   top-level routes directly to [blueprint()].
 #' @param ... One or more steps, route fragments or reusable blueprints.
 #'   Argument names label the corresponding branches.
 #' @returns A fork specification to use in a blueprint.
 #' @examples
 #' summaries <- fork(NULL, scores = step_pca(), qc = step_plot_qc())
-#' blueprint(step_start() |> step_preprocess() |> fork(summaries, step_dea_limma()))
+#' blueprint(step_preprocess() |> fork(summaries, step_dea_limma()))
 #' @export
-fork <- function(.upstream = NULL, ...) {
+fork <- function(.upstream, ...) {
+  if (missing(.upstream)) {
+    cli::cli_abort("Supply the upstream route as the first argument to fork().")
+  }
   routes <- rlang::list2(...)
   if (
     !length(routes) ||
@@ -191,7 +185,6 @@ fork <- function(.upstream = NULL, ...) {
   inherits(
     x,
     c(
-      "glysmith_start",
       "glysmith_step",
       "glysmith_sequence",
       "glysmith_blueprint",
@@ -203,12 +196,12 @@ fork <- function(.upstream = NULL, ...) {
 
 .compile_blueprint <- function(blueprint) {
   .assert_blueprint(blueprint)
-  .compile_route(blueprint, "exp", require_start = TRUE)
+  .compile_route(blueprint, "exp")
 }
 
 # A reusable sequence can start at a fit. Its siblings must all accept the
 # same inlet. A complete blueprint binds that inlet to the original experiment.
-.compile_route <- function(route, inlet, require_start = FALSE) {
+.compile_route <- function(route, inlet) {
   nodes <- list()
   visit <- function(item, wire, labels) {
     if (!length(wire$type)) {
@@ -216,18 +209,11 @@ fork <- function(.upstream = NULL, ...) {
         "No output follows a terminal step or fork at this position."
       )
     }
-    if (inherits(item, "glysmith_start")) {
-      wire$started <- TRUE
-      return(wire)
-    }
     if (inherits(item, "glysmith_sequence")) {
       for (child in .sequence_items(item)) {
         wire <- visit(child, wire, labels)
       }
       return(wire)
-    }
-    if (!wire$started && !inherits(item, "glysmith_blueprint")) {
-      cli::cli_abort("Each blueprint entry route must begin with step_start().")
     }
     if (inherits(item, "glysmith_branch")) {
       visit(item$route, wire, c(labels, item$name))
@@ -278,12 +264,7 @@ fork <- function(.upstream = NULL, ...) {
     }
     wire
   }
-  root <- list(
-    parent = "root",
-    type = inlet,
-    main_exp = "root",
-    started = !require_start
-  )
+  root <- list(parent = "root", type = inlet, main_exp = "root")
   tail <- visit(route, root, character())
   list(nodes = nodes, accepts = inlet, main_exp = tail$main_exp)
 }
@@ -322,10 +303,7 @@ print.glysmith_blueprint <- function(x, ...) {
   })
   tree <- tibble::tibble(
     id = ids,
-    children = split(
-      names(plan$nodes) %||% character(),
-      factor(parents, levels = ids)
-    ),
+    children = split(names(plan$nodes), factor(parents, levels = ids)),
     label = c(root_label, labels)
   )
   print(cli::tree(tree, width = .Machine$integer.max))
