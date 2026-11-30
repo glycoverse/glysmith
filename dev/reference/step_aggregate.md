@@ -11,6 +11,7 @@ in its former `auto_aggregate()`.
 ``` r
 step_aggregate(
   .upstream = NULL,
+  ...,
   to_level = NULL,
   standardize_variable = TRUE,
   f = sum,
@@ -30,6 +31,10 @@ step_aggregate(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - to_level:
 

@@ -4,14 +4,16 @@ Create boxplots for the most significant variables from DEA analysis
 using
 [`glyvis::plot_boxplot()`](https://glycoverse.github.io/glyvis/reference/plot_boxplot.html).
 The function selects the top `n_top` variables with the lowest adjusted
-p-values from the DEA results and plots their expression values grouped
-by sample groups. The upstream step supplies the experiment.
+p-values (raw p-values when adjustment is disabled) and plots their
+expression values by sample group. The upstream step supplies the
+experiment.
 
 ## Usage
 
 ``` r
 step_sig_boxplot(
   .upstream = NULL,
+  ...,
   n_top = 25,
   panel_width = 1.5,
   panel_height = 1.2,
@@ -19,7 +21,17 @@ step_sig_boxplot(
   min_height = 3,
   max_width = 14,
   max_height = 12,
-  ...
+  ncol = NULL,
+  label_width = 24,
+  scales = "free_y",
+  log_transform = NULL,
+  points = TRUE,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 )
 ```
 
@@ -35,6 +47,10 @@ step_sig_boxplot(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - n_top:
 
@@ -65,10 +81,61 @@ step_sig_boxplot(
 
   Maximum plot height in inches. Default is 12.
 
-- ...:
+- ncol:
 
-  Additional arguments passed to
-  [`glyvis::plot_boxplot()`](https://glycoverse.github.io/glyvis/reference/plot_boxplot.html).
+  Number of facet columns. `NULL` chooses up to three columns.
+
+- label_width:
+
+  Width used to wrap facet labels without truncation.
+
+- scales:
+
+  Facet axis scales, passed to
+  [`ggplot2::facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html).
+  Defaults to `"free_y"`; use `"fixed"` for comparisons across facets.
+
+- log_transform:
+
+  `NULL` (default) uses recorded abundance scale metadata: raw values
+  are transformed with `log2(x + 1e-6)`, while already logged values are
+  unchanged. `FALSE` always uses the supplied values unchanged. `TRUE`
+  requests the same transformation for raw values, but warns and is
+  ignored for already logged values. This argument must be named after
+  `...`.
+
+- points:
+
+  Whether to show observations as jittered points. Boxes show medians
+  and quartiles with 1.5-IQR whiskers. Outliers are drawn separately
+  only when `points = FALSE`.
+
+- title:
+
+  Optional plot title. Defaults to `NULL`.
+
+- width, height:
+
+  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
+  defaults (50 by 50 mm); `NA` fills the available graphics device.
+  These are not export-page dimensions.
+
+- fontsize:
+
+  Base text size in points. Defaults to 9.
+
+- family:
+
+  Font family. Defaults to `"sans"`.
+
+- palette:
+
+  Color vector. A named vector maps group names to fixed colors across
+  plots and subsets; unnamed palettes follow factor order. `NULL` uses
+  tidyplots palettes. Heatmaps and correlation plots use the blue,
+  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
+  use grey for points that do not meet both cutoffs. Other plots use the
+  tidyplots defaults for discrete and continuous values.
 
 ## Value
 

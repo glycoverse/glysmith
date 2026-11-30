@@ -57,12 +57,23 @@ The upstream step supplies the experiment.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_correlation</span><span class="op">(</span></span>
 <span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  on_cor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"variable"</span>, <span class="st">"sample"</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  on <span class="op">=</span> <span class="st">"variable"</span>,</span>
+<span>  on_cor <span class="op">=</span> <span class="va">on</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pearson"</span>, <span class="st">"spearman"</span><span class="op">)</span>,</span>
 <span>  p_adj_method <span class="op">=</span> <span class="st">"BH"</span>,</span>
 <span>  plot_width <span class="op">=</span> <span class="fl">7</span>,</span>
 <span>  plot_height <span class="op">=</span> <span class="fl">7</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  log_transform <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  label <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  triangle <span class="op">=</span> <span class="st">"lower"</span>,</span>
+<span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  width <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  fontsize <span class="op">=</span> <span class="fl">9</span>,</span>
+<span>  family <span class="op">=</span> <span class="st">"sans"</span>,</span>
+<span>  palette <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -77,9 +88,17 @@ receives the experiment supplied to <code><a href="forge_analysis.html">forge_an
 <code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
 
 
-<dt id="arg-on-cor">on_cor<a class="anchor" aria-label="anchor" href="#arg-on-cor"></a></dt>
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty. Supply analysis options by their exact names.</p></dd>
+
+
+<dt id="arg-on">on<a class="anchor" aria-label="anchor" href="#arg-on"></a></dt>
 <dd><p>A character string specifying what to correlate.
 Either "variable" (default) to correlate variables/features, or "sample" to correlate samples.</p></dd>
+
+
+<dt id="arg-on-cor">on_cor<a class="anchor" aria-label="anchor" href="#arg-on-cor"></a></dt>
+<dd><p>Compatibility name for <code>on</code>. Supply only one of the two.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -101,8 +120,53 @@ If NULL, no adjustment is performed.</p></dd>
 <dd><p>Height of the plot in inches. Default is 7.</p></dd>
 
 
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments passed to <code><a href="https://glycoverse.github.io/glystats/reference/gly_cor.html" class="external-link">glystats::gly_cor()</a></code>.</p></dd>
+<dt id="arg-log-transform">log_transform<a class="anchor" aria-label="anchor" href="#arg-log-transform"></a></dt>
+<dd><p><code>NULL</code> (default) uses <code>metadata(exp)$scale</code> to avoid
+logging data twice. <code>TRUE</code> requests the method's log transformation for
+raw data; if the input is already on <code>"log"</code>, <code>"log2"</code>, <code>"log10"</code>, or
+<code>"logx"</code>, it warns and uses the supplied values unchanged. <code>FALSE</code> always
+uses the supplied values unchanged. This argument must be named when it
+follows <code>...</code>.</p></dd>
+
+
+<dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt>
+<dd><p>Whether to display correlation coefficients in cells.</p></dd>
+
+
+<dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
+<dd><p>Number of decimal places for coefficient labels.</p></dd>
+
+
+<dt id="arg-triangle">triangle<a class="anchor" aria-label="anchor" href="#arg-triangle"></a></dt>
+<dd><p>Part of the matrix to display: <code>"lower"</code> (default), <code>"upper"</code>,
+or <code>"full"</code>. Colors always span -1 to 1.</p></dd>
+
+
+<dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
+<dd><p>Optional plot title. Defaults to <code>NULL</code>.</p></dd>
+
+
+<dt id="arg-width-height">width, height<a class="anchor" aria-label="anchor" href="#arg-width-height"></a></dt>
+<dd><p>Plot-area dimensions in millimetres. <code>NULL</code> uses the
+tidyplots defaults (50 by 50 mm); <code>NA</code> fills the available graphics device.
+These are not export-page dimensions.</p></dd>
+
+
+<dt id="arg-fontsize">fontsize<a class="anchor" aria-label="anchor" href="#arg-fontsize"></a></dt>
+<dd><p>Base text size in points. Defaults to 9.</p></dd>
+
+
+<dt id="arg-family">family<a class="anchor" aria-label="anchor" href="#arg-family"></a></dt>
+<dd><p>Font family. Defaults to <code>"sans"</code>.</p></dd>
+
+
+<dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
+<dd><p>Color vector. A named vector maps group names to fixed colors
+across plots and subsets; unnamed palettes follow factor order. <code>NULL</code>
+uses tidyplots palettes. Heatmaps and correlation plots use the blue,
+near-white, and red anchors of <code>colors_diverging_BuRd</code>. Volcano plots use grey
+for points that do not meet both cutoffs. Other plots use
+the tidyplots defaults for discrete and continuous values.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -119,9 +183,9 @@ this step connected to its upstream.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">step_correlation</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> &lt;step <span style="color: #0000BB;">"step_correlation()"</span>&gt; <span style="font-style: italic;">Correlation analysis</span></span>
-<span class="r-in"><span><span class="fu">step_correlation</span><span class="op">(</span>on_cor <span class="op">=</span> <span class="st">"sample"</span>, method <span class="op">=</span> <span class="st">"spearman"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &lt;step <span style="color: #0000BB;">"step_correlation(on_cor = \"sample\", method = \"spearman\")"</span>&gt;</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">Correlation analysis</span></span>
+<span class="r-in"><span><span class="fu">step_correlation</span><span class="op">(</span>on <span class="op">=</span> <span class="st">"sample"</span>, method <span class="op">=</span> <span class="st">"spearman"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &lt;step <span style="color: #0000BB;">"step_correlation(on = \"sample\", method = \"spearman\")"</span>&gt; <span style="font-style: italic;">Correlation</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">analysis</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

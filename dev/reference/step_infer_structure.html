@@ -57,8 +57,11 @@ structure.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_infer_structure</span><span class="op">(</span></span>
 <span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
 <span>  species <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  structure_level <span class="op">=</span> <span class="st">"topological"</span></span>
+<span>  structure_level <span class="op">=</span> <span class="st">"topological"</span>,</span>
+<span>  mono_range <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  mono_type <span class="op">=</span> <span class="st">"concrete"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -73,6 +76,10 @@ receives the experiment supplied to <code><a href="forge_analysis.html">forge_an
 <code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
 
 
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty. Supply analysis options by their exact names.</p></dd>
+
+
 <dt id="arg-species">species<a class="anchor" aria-label="anchor" href="#arg-species"></a></dt>
 <dd><p>Species name used to restrict the glycan structure database.
 Default is <code>NULL</code>, which does not restrict by species.</p></dd>
@@ -80,8 +87,20 @@ Default is <code>NULL</code>, which does not restrict by species.</p></dd>
 
 <dt id="arg-structure-level">structure_level<a class="anchor" aria-label="anchor" href="#arg-structure-level"></a></dt>
 <dd><p>Structure level passed to <code><a href="https://glycoverse.github.io/glydb/reference/glydb_structures.html" class="external-link">glydb::glydb_structures()</a></code>.
-One of <code>"intact"</code>, <code>"topological"</code>, or <code>"basic"</code>.
+Use <code>"intact"</code> or <code>"topological"</code>. The legacy <code>"basic"</code> selects topological structures with generic monosaccharides.
 Default is <code>"topological"</code>.</p></dd>
+
+
+<dt id="arg-mono-range">mono_range<a class="anchor" aria-label="anchor" href="#arg-mono-range"></a></dt>
+<dd><p>A named list for filtering structures by monosaccharide counts.
+Each element should be an integer vector of length 2 specifying the minimum and maximum
+count for that monosaccharide. Monosaccharides not specified will be excluded (count = 0).
+Use <code>NULL</code> for no filtering. See examples for usage.</p></dd>
+
+
+<dt id="arg-mono-type">mono_type<a class="anchor" aria-label="anchor" href="#arg-mono-type"></a></dt>
+<dd><p>Either "generic" or "concrete". Default is "concrete".
+See <code><a href="https://glycoverse.github.io/glyrepr/reference/get_mono_type.html" class="external-link">glyrepr::get_mono_type()</a></code> for details.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -19,7 +19,7 @@ blueprint_default()
 #> └─ node_2  step_preprocess() (exp)
 #>   ├─ node_3  step_plot_qc(when = "post") [qc] (terminal)
 #>   ├─ node_4  step_pca() [scores] (terminal)
-#>   ├─ node_5  step_dea_limma() [abundances] (contrast)
+#>   ├─ node_5  step_dea_limma(p_adj_method = "BH") [abundances] (contrast)
 #>   │ ├─ node_6  step_volcano() [abundances] (terminal)
 #>   │ ├─ node_7  step_filter_sig_vars() [abundances] (filtered_exp)
 #>   │ │ └─ node_8  step_heatmap() [abundances] (terminal)
@@ -27,7 +27,7 @@ blueprint_default()
 #>   │ ├─ node_10  step_sig_enrich_kegg() [abundances] (terminal)
 #>   │ └─ node_11  step_sig_enrich_reactome() [abundances] (terminal)
 #>   └─ node_12  step_derive_traits() [traits] (exp)
-#>     └─ node_13  step_dea_limma() [traits] (contrast)
+#>     └─ node_13  step_dea_limma(p_adj_method = "BH") [traits] (contrast)
 #>       └─ node_14  step_filter_sig_vars() [traits] (filtered_exp)
 #>         └─ node_15  step_heatmap() [traits] (terminal)
 ```
@@ -48,8 +48,9 @@ Each top-level route in
 [`blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md)
 begins on the experiment supplied to `forge_analysis(exp, bp)`. The
 native R pipe `|>` passes a route to the first argument of the next
-call. Use named arguments for analysis options. In this blueprint,
-preprocessing runs once, and both branches receive the same limma fit.
+call. Write the full name of every analysis option. A misspelled option
+fails when the step is constructed. In this blueprint, preprocessing
+runs once, and both branches receive the same limma fit.
 
 ``` r
 
@@ -283,8 +284,8 @@ Each cleaning step reads the experiment on its incoming connection. The
 root input and intermediate experiments are available through
 [`cast_data()`](https://glycoverse.github.io/glysmith/dev/reference/cast_exp.md).
 Use `method = "auto"` for automatic selection within a single operation,
-such as imputation. For an explicit method, supply the arguments of the
-matching glyclean function. For example,
+such as imputation. For an explicit method, use the options listed for
+that method in the step help. For example,
 `step_impute(method = "fw_knn", k = 3)` calls
 [`glyclean::impute_fw_knn()`](https://glycoverse.github.io/glyclean/reference/impute_fw_knn.html)
 with three neighbors.

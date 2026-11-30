@@ -121,14 +121,14 @@
 <p>Open <code>report.html</code> from your analysis directory in your browser.</p>
 <p><img src="reference/figures/report.png"></p>
 <p><em>The report shown above was generated with <code>use_ai = TRUE</code>.</em></p>
-<p>To run a custom analysis, pass a blueprint to <code><a href="reference/forge_analysis.html">forge_analysis()</a></code>. Here one limma fit supplies both the volcano plot and the filter for the heatmap.</p>
+<p>To run a custom analysis, pass a blueprint to <code><a href="reference/forge_analysis.html">forge_analysis()</a></code>. Here one limma fit supplies both the volcano plot and the filter for the heatmap. Use exact argument names for analysis options, such as <code>show_rownames</code>.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/step_dea_limma.html">step_dea_limma</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/fork.html">fork</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="reference/step_volcano.html">step_volcano</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="reference/step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="reference/step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span>show_rownames <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/forge_analysis.html">forge_analysis</a></span><span class="op">(</span><span class="va">exp</span>, blueprint <span class="op">=</span> <span class="va">bp</span><span class="op">)</span></span></code></pre></div>

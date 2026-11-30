@@ -11,11 +11,19 @@ experiments. The upstream step supplies the experiment.
 ``` r
 step_logo(
   .upstream = NULL,
+  ...,
   n_aa = 5L,
   fasta = NULL,
   plot_width = 5,
   plot_height = 3,
-  ...
+  tax_id = 9606L,
+  logo_args = list(),
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 )
 ```
 
@@ -31,6 +39,10 @@ step_logo(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - n_aa:
 
@@ -54,9 +66,43 @@ step_logo(
 
   Height of the plot in inches. Default is 3.
 
-- ...:
+- tax_id:
 
-  Must be empty. Supply plotting controls by their full argument names.
+  The NCBI taxonomy ID used for UniProt.ws lookups. Defaults to 9606.
+
+- logo_args:
+
+  Named list of glyph options passed to
+  [`ggseqlogo::geom_logo()`](https://rdrr.io/pkg/ggseqlogo/man/geom_logo.html),
+  for example `list(method = "prob")`. An explicit
+  `logo_args$col_scheme` takes precedence over `palette`.
+
+- title:
+
+  Optional plot title. Defaults to `NULL`.
+
+- width, height:
+
+  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
+  defaults (50 by 50 mm); `NA` fills the available graphics device.
+  These are not export-page dimensions.
+
+- fontsize:
+
+  Base text size in points. Defaults to 9.
+
+- family:
+
+  Font family. Defaults to `"sans"`.
+
+- palette:
+
+  Color vector. A named vector maps group names to fixed colors across
+  plots and subsets; unnamed palettes follow factor order. `NULL` uses
+  tidyplots palettes. Heatmaps and correlation plots use the blue,
+  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
+  use grey for points that do not meet both cutoffs. Other plots use the
+  tidyplots defaults for discrete and continuous values.
 
 ## Value
 

@@ -11,9 +11,8 @@ This step requires `exp` (experiment data).
 ``` r
 step_preprocess(
   .upstream = NULL,
+  ...,
   batch_col = "batch",
-  normalize_to_try = NULL,
-  impute_to_try = NULL,
   remove_preset = "discovery",
   batch_prop_threshold = 0.3,
   check_batch_confounding = TRUE,
@@ -37,27 +36,17 @@ step_preprocess(
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
 
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
+
 - batch_col:
 
   Column name for batch effect handling.
 
-- normalize_to_try:
-
-  Legacy argument for versions of `auto_clean()` that accept candidate
-  methods. Use
-  [`step_normalize()`](https://glycoverse.github.io/glysmith/dev/reference/step_normalize.md)
-  to select a method.
-
-- impute_to_try:
-
-  Legacy argument for versions of `auto_clean()` that accept candidate
-  methods. Use
-  [`step_impute()`](https://glycoverse.github.io/glysmith/dev/reference/step_impute.md)
-  to select a method.
-
 - remove_preset:
 
-  Preset for data removal: "discovery", "biomarker", or NULL.
+  Removal preset: "simple", "discovery", or "biomarker".
 
 - batch_prop_threshold:
 

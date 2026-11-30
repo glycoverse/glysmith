@@ -51,10 +51,12 @@ filter can return an experiment with zero rows.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_filter_sig_vars</span><span class="op">(</span></span>
 <span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
 <span>  p_adj_cutoff <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  p_val_cutoff <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fc_cutoff <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  on <span class="op">=</span> <span class="st">"main_test"</span>,</span>
+<span>  comparison <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -67,6 +69,10 @@ filter can return an experiment with zero rows.</p>
 <code>|&gt;</code>. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to <code><a href="forge_analysis.html">forge_analysis()</a></code>. In a <code><a href="fork.html">fork()</a></code> or
 <code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty. Supply analysis options by their exact names.</p></dd>
 
 
 <dt id="arg-p-adj-cutoff">p_adj_cutoff<a class="anchor" aria-label="anchor" href="#arg-p-adj-cutoff"></a></dt>
@@ -89,9 +95,18 @@ uses only the selected significance cutoff. Raw-scale <code><a href="https://gly
 and other <code><a href="https://glycoverse.github.io/glystats/reference/gly_linear_model.html" class="external-link">gly_linear_model()</a></code> results reject non-<code>NULL</code> cutoffs.</p></dd>
 
 
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Method-specific arguments for <code><a href="https://glycoverse.github.io/glystats/reference/filter_sig_vars.html" class="external-link">glystats::filter_sig_vars()</a></code>,
-such as <code>on = "post_hoc_test"</code> and <code>comparison</code> for ANOVA.</p></dd>
+<dt id="arg-on">on<a class="anchor" aria-label="anchor" href="#arg-on"></a></dt>
+<dd><p>(For <code><a href="https://glycoverse.github.io/glystats/reference/gly_anova.html" class="external-link">gly_anova()</a></code> and <code><a href="https://glycoverse.github.io/glystats/reference/gly_kruskal.html" class="external-link">gly_kruskal()</a></code> results only)
+"main_test" or "post_hoc_test". Should the filter be applied on the main test results or the post-hoc test results?
+Default is "main_test". If "post_hoc_test", please set a <code>comparison</code> value.</p></dd>
+
+
+<dt id="arg-comparison">comparison<a class="anchor" aria-label="anchor" href="#arg-comparison"></a></dt>
+<dd><p>(For <code><a href="https://glycoverse.github.io/glystats/reference/gly_anova.html" class="external-link">gly_anova()</a></code>, <code><a href="https://glycoverse.github.io/glystats/reference/gly_kruskal.html" class="external-link">gly_kruskal()</a></code>, and <code><a href="https://glycoverse.github.io/glystats/reference/gly_limma.html" class="external-link">gly_limma()</a></code> results only)
+Specifies which comparison to filter on. A string with the format "group1_vs_group2".
+For <code><a href="https://glycoverse.github.io/glystats/reference/gly_anova.html" class="external-link">gly_anova()</a></code> and <code><a href="https://glycoverse.github.io/glystats/reference/gly_kruskal.html" class="external-link">gly_kruskal()</a></code> results, <code>comparison</code> is only used when <code>on</code> is "post_hoc_test".
+If not provided, filtering will be performed on the main test results for <code><a href="https://glycoverse.github.io/glystats/reference/gly_anova.html" class="external-link">gly_anova()</a></code> and <code><a href="https://glycoverse.github.io/glystats/reference/gly_kruskal.html" class="external-link">gly_kruskal()</a></code>,
+and variables will be kept if they are significant in any comparison for <code><a href="https://glycoverse.github.io/glystats/reference/gly_limma.html" class="external-link">gly_limma()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

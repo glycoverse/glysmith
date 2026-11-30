@@ -77,7 +77,7 @@
 <span><span class="co">#&gt; └─ <span style="font-weight: 100;">node_2</span>  <span style="color: #00BBBB;">step_preprocess()</span> (<span style="color: #00BB00;">exp</span>)</span></span>
 <span><span class="co">#&gt;   ├─ <span style="font-weight: 100;">node_3</span>  <span style="color: #00BBBB;">step_plot_qc(when = "post")</span><span style="color: #BBBB00;"> [qc]</span> (<span style="font-weight: 100;">terminal</span>)</span></span>
 <span><span class="co">#&gt;   ├─ <span style="font-weight: 100;">node_4</span>  <span style="color: #00BBBB;">step_pca()</span><span style="color: #BBBB00;"> [scores]</span> (<span style="font-weight: 100;">terminal</span>)</span></span>
-<span><span class="co">#&gt;   ├─ <span style="font-weight: 100;">node_5</span>  <span style="color: #00BBBB;">step_dea_limma()</span><span style="color: #BBBB00;"> [abundances]</span> (<span style="color: #BB00BB;">contrast</span>)</span></span>
+<span><span class="co">#&gt;   ├─ <span style="font-weight: 100;">node_5</span>  <span style="color: #00BBBB;">step_dea_limma(p_adj_method = "BH")</span><span style="color: #BBBB00;"> [abundances]</span> (<span style="color: #BB00BB;">contrast</span>)</span></span>
 <span><span class="co">#&gt;   │ ├─ <span style="font-weight: 100;">node_6</span>  <span style="color: #00BBBB;">step_volcano()</span><span style="color: #BBBB00;"> [abundances]</span> (<span style="font-weight: 100;">terminal</span>)</span></span>
 <span><span class="co">#&gt;   │ ├─ <span style="font-weight: 100;">node_7</span>  <span style="color: #00BBBB;">step_filter_sig_vars()</span><span style="color: #BBBB00;"> [abundances]</span> (<span style="color: #00BB00;">filtered_exp</span>)</span></span>
 <span><span class="co">#&gt;   │ │ └─ <span style="font-weight: 100;">node_8</span>  <span style="color: #00BBBB;">step_heatmap()</span><span style="color: #BBBB00;"> [abundances]</span> (<span style="font-weight: 100;">terminal</span>)</span></span>
@@ -85,7 +85,7 @@
 <span><span class="co">#&gt;   │ ├─ <span style="font-weight: 100;">node_10</span>  <span style="color: #00BBBB;">step_sig_enrich_kegg()</span><span style="color: #BBBB00;"> [abundances]</span> (<span style="font-weight: 100;">terminal</span>)</span></span>
 <span><span class="co">#&gt;   │ └─ <span style="font-weight: 100;">node_11</span>  <span style="color: #00BBBB;">step_sig_enrich_reactome()</span><span style="color: #BBBB00;"> [abundances]</span> (<span style="font-weight: 100;">terminal</span>)</span></span>
 <span><span class="co">#&gt;   └─ <span style="font-weight: 100;">node_12</span>  <span style="color: #00BBBB;">step_derive_traits()</span><span style="color: #BBBB00;"> [traits]</span> (<span style="color: #00BB00;">exp</span>)</span></span>
-<span><span class="co">#&gt;     └─ <span style="font-weight: 100;">node_13</span>  <span style="color: #00BBBB;">step_dea_limma()</span><span style="color: #BBBB00;"> [traits]</span> (<span style="color: #BB00BB;">contrast</span>)</span></span>
+<span><span class="co">#&gt;     └─ <span style="font-weight: 100;">node_13</span>  <span style="color: #00BBBB;">step_dea_limma(p_adj_method = "BH")</span><span style="color: #BBBB00;"> [traits]</span> (<span style="color: #BB00BB;">contrast</span>)</span></span>
 <span><span class="co">#&gt;       └─ <span style="font-weight: 100;">node_14</span>  <span style="color: #00BBBB;">step_filter_sig_vars()</span><span style="color: #BBBB00;"> [traits]</span> (<span style="color: #00BB00;">filtered_exp</span>)</span></span>
 <span><span class="co">#&gt;         └─ <span style="font-weight: 100;">node_15</span>  <span style="color: #00BBBB;">step_heatmap()</span><span style="color: #BBBB00;"> [traits]</span> (<span style="font-weight: 100;">terminal</span>)</span></span></code></pre></div>
 <p>This vignette shows you how to build your own blueprint for custom
@@ -100,7 +100,8 @@ vignette</a> for the details.</p>
 <p>Each top-level route in <code><a href="../reference/blueprint.html">blueprint()</a></code> begins on the
 experiment supplied to <code>forge_analysis(exp, bp)</code>. The native
 R pipe <code>|&gt;</code> passes a route to the first argument of the
-next call. Use named arguments for analysis options. In this blueprint,
+next call. Write the full name of every analysis option. A misspelled
+option fails when the step is constructed. In this blueprint,
 preprocessing runs once, and both branches receive the same limma
 fit.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -643,7 +644,7 @@ abundance.</p>
 The root input and intermediate experiments are available through
 <code><a href="../reference/cast_exp.html">cast_data()</a></code>. Use <code>method = "auto"</code> for automatic
 selection within a single operation, such as imputation. For an explicit
-method, supply the arguments of the matching glyclean function. For
+method, use the options listed for that method in the step help. For
 example, <code>step_impute(method = "fw_knn", k = 3)</code> calls
 <code><a href="https://glycoverse.github.io/glyclean/reference/impute_fw_knn.html" class="external-link">glyclean::impute_fw_knn()</a></code> with three neighbors.</p>
 </div>

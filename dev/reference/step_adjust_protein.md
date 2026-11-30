@@ -13,6 +13,7 @@ This step requires `exp` (experiment data).
 ``` r
 step_adjust_protein(
   .upstream = NULL,
+  ...,
   pro_expr_path = NULL,
   method = "ratio",
   pro_scale = "raw"
@@ -31,6 +32,10 @@ step_adjust_protein(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - pro_expr_path:
 

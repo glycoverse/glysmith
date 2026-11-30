@@ -9,12 +9,17 @@ an experiment using
 ``` r
 step_draw_glycans(
   .upstream = NULL,
+  ...,
   max_n = 36L,
   nrow = NULL,
   ncol = NULL,
   plot_width = NULL,
   plot_height = NULL,
-  ...
+  show_linkage = TRUE,
+  orient = "left",
+  highlight = NULL,
+  style = glydraw::style_glydraw(),
+  red_end = NULL
 )
 ```
 
@@ -30,6 +35,10 @@ step_draw_glycans(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - max_n:
 
@@ -49,11 +58,42 @@ step_draw_glycans(
   the native cartoon grid aspect ratio when saving via
   [`quench_result()`](https://glycoverse.github.io/glysmith/dev/reference/quench_result.md).
 
-- ...:
+- show_linkage:
 
-  Additional arguments passed to
-  [`glydraw::draw_cartoons()`](https://glycoverse.github.io/glydraw/reference/draw_cartoons.html),
-  such as `show_linkage`, `orient`, `highlight`, `style`, or `red_end`.
+  Show glycosidic linkage annotations or not. Default is TRUE.
+  Substituent annotations are always shown.
+
+- orient:
+
+  Direction in which the glycan extends from its reducing end: one of
+  `"left"`, `"right"`, `"up"`, or `"down"`. Defaults to `"left"`.
+
+- highlight:
+
+  An integer vector specifying the node indices to highlight. This
+  argument is applicable only when `structure` is a
+  [`glyrepr::glycan_structure()`](https://glycoverse.github.io/glyrepr/reference/glycan_structure.html).
+  Note that for a
+  [`glyrepr::glycan_structure()`](https://glycoverse.github.io/glyrepr/reference/glycan_structure.html),
+  the node indices correspond exactly to the monosaccharides in its
+  printed IUPAC nomenclature. For example, given
+  `glyrepr::as_glycan_structure("Gal(b1-3)[GlcNAc(b1-6)]GalNAc(a1-")`,
+  setting `highlight = c(1, 3)` will highlight the "Gal" and "GalNAc"
+  nodes.
+
+- style:
+
+  A
+  [`style_glydraw()`](https://glycoverse.github.io/glydraw/reference/style_glydraw.html)
+  object that controls the cartoon's visual appearance.
+
+- red_end:
+
+  Reducing-end annotation. `NULL`, the default, uses `red_end` from
+  `style`. A non-`NULL` value overrides `style$red_end`. Ignored when
+  `style$red_end_length` is `0` or the glycan is an alditol. To annotate
+  an amino-acid sequence, tag its single glycosite as, for example,
+  `"ABC<site>D</site>EFG"`.
 
 ## Value
 

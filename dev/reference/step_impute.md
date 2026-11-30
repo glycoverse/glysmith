@@ -2,18 +2,25 @@
 
 Use
 [`glyclean::auto_impute()`](https://glycoverse.github.io/glyclean/reference/auto_impute.html)
-or select an `impute_*` function by its suffix. The imputed experiment
-becomes the input to the next step.
+or select an `impute_*` function by its suffix. Automatic imputation
+uses the full sample set. For grouped imputation, select a method that
+accepts `by`.
 
 ## Usage
 
 ``` r
 step_impute(
   .upstream = NULL,
+  ...,
   method = c("auto", "zero", "sample_min", "half_sample_min", "sw_knn", "fw_knn", "bpca",
     "ppca", "svd", "min_prob", "miss_forest", "dreamai"),
-  ...,
-  dreamai_methods = NULL
+  dreamai_methods = NULL,
+  by = NULL,
+  k = 5,
+  q = 0.01,
+  tune.sigma = 1,
+  seed = 123,
+  iter_SpectroFM = NULL
 )
 ```
 
@@ -30,6 +37,10 @@ step_impute(
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
 
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
+
 - method:
 
   Imputation method. `"auto"` selects by experiment type and sample
@@ -38,16 +49,37 @@ step_impute(
   `"svd"`, `"min_prob"`, `"miss_forest"` and `"dreamai"`. DreamAI
   requires a glyclean installation that exports `impute_dreamai()`.
 
-- ...:
-
-  Arguments for the selected glyclean function, such as `k` for
-  nearest-neighbor imputation, or `by`, `q`, `tune.sigma` and `seed` for
-  [`glyclean::impute_min_prob()`](https://glycoverse.github.io/glyclean/reference/impute_min_prob.html).
-
 - dreamai_methods:
 
   Components passed to the DreamAI ensemble's `method` argument. The
   default uses glyclean's choice of components.
+
+- by:
+
+  Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb,
+  missForest and DreamAI imputation.
+
+- k:
+
+  Number of neighbors for `sw_knn` and `fw_knn` (default 5), or DreamAI
+  KNN and ADMIN (omit to use DreamAI's default).
+
+- q:
+
+  Lower quantile for `min_prob`.
+
+- tune.sigma:
+
+  Scale factor for the standard deviation in `min_prob`.
+
+- seed:
+
+  Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb,
+  missForest and DreamAI imputation.
+
+- iter_SpectroFM:
+
+  DreamAI SpectroFM iteration count. Omit to use the backend default.
 
 ## Value
 

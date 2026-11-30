@@ -11,9 +11,12 @@ node ID and the suffix `__raw_exp`.
 ``` r
 step_normalize(
   .upstream = NULL,
+  ...,
   method = c("auto", "median", "median_abs", "median_quotient", "total_area", "quantile",
     "loessf", "loesscyc", "rlr", "rlrma", "rlrmacyc", "vsn"),
-  ...
+  by = NULL,
+  n_iter = 3,
+  seed = 123
 )
 ```
 
@@ -30,19 +33,28 @@ step_normalize(
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
 
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
+
 - method:
 
   Use `"auto"` to choose by experiment type, or select `"median"`,
   `"median_abs"`, `"median_quotient"`, `"total_area"`, `"quantile"`,
   `"loessf"`, `"loesscyc"`, `"rlr"`, `"rlrma"`, `"rlrmacyc"` or `"vsn"`.
 
-- ...:
+- by:
 
-  Arguments for the selected glyclean function. For example,
-  [`glyclean::normalize_median_quotient()`](https://glycoverse.github.io/glyclean/reference/normalize_median_quotient.html)
-  accepts `by` to normalize within groups, and
-  [`glyclean::normalize_rlrmacyc()`](https://glycoverse.github.io/glyclean/reference/normalize_rlrmacyc.html)
-  accepts `n_iter`.
+  Grouping column or vector for median quotient, quantile, loess, robust
+  regression and VSN normalization.
+
+- n_iter:
+
+  Number of cycles for `rlrmacyc`.
+
+- seed:
+
+  Random seed for VSN.
 
 ## Value
 

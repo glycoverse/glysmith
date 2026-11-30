@@ -12,13 +12,17 @@ This step requires `exp` (experiment data).
 ``` r
 step_plot_qc(
   .upstream = NULL,
+  ...,
   when = "post",
   batch_col = "batch",
   rep_col = NULL,
   plot_width = 7,
   plot_height = 5,
   method = NULL,
-  ...
+  on = "sample",
+  by = NULL,
+  n_pairs = 9,
+  seed = 123
 )
 ```
 
@@ -34,6 +38,10 @@ step_plot_qc(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - when:
 
@@ -66,11 +74,22 @@ step_plot_qc(
   `"missing_bar"`, `"tic_bar"`, `"rank_abundance"`, `"int_boxplot"`,
   `"rle"`, `"cv_dent"`, `"batch_pca"` or `"rep_scatter"`.
 
-- ...:
+- on:
 
-  Arguments for the selected glyclean plot, such as `on = "variable"`
-  for `"missing_bar"`, `by` for `"rle"`, or `n_pairs` and `seed` for
-  `"rep_scatter"`. An individual plot uses its glyclean defaults.
+  Axis for a single missingness bar plot (sample or variable).
+
+- by:
+
+  Grouping column or vector for a single intensity boxplot, RLE or CV
+  density plot.
+
+- n_pairs:
+
+  Number of pairs for a replicate scatter plot.
+
+- seed:
+
+  Random seed for choosing replicate pairs.
 
 ## Value
 

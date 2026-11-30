@@ -5,6 +5,12 @@
 ### Breaking changes
 
 - [`step_preprocess()`](https://glycoverse.github.io/glysmith/dev/reference/step_preprocess.md)
+  drops the unused `normalize_to_try` and `impute_to_try` options.
+  Choose a method with
+  [`step_normalize()`](https://glycoverse.github.io/glysmith/dev/reference/step_normalize.md)
+  or
+  [`step_impute()`](https://glycoverse.github.io/glysmith/dev/reference/step_impute.md).
+- [`step_preprocess()`](https://glycoverse.github.io/glysmith/dev/reference/step_preprocess.md)
   no longer accepts `rep_col`. Remove it from preprocessing calls and
   use `step_plot_qc(rep_col = ...)` for replicate scatter plots. (#45)
 - [`blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md)
@@ -18,8 +24,10 @@
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md),
   and
   [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
-  take their upstream route as the first argument. Name analysis options
-  such as `step_impute(method = "min_prob")`. Use
+  take their upstream route as the first argument. Analysis steps reject
+  positional, abbreviated and unlisted options. Use exact names from
+  step help, such as `step_impute(method = "min_prob")`, and call the
+  underlying analysis function directly for backend-only controls. Use
   `upstream |> fork(a, b)` for sibling branches and
   `upstream |> br(name = "scores", route = step_pca())` to add a side
   branch and continue the main route. (#44)
@@ -30,35 +38,57 @@
 
 ### New features
 
+- Analysis steps expose named model, plot and enrichment options in R
+  help and AI blueprints, including paired tests with `subject_col`,
+  scale-aware fitting with `log_transform`, and heatmap clustering
+  controls.
+
 - New
   [`step_draw_glycans()`](https://glycoverse.github.io/glysmith/dev/reference/step_draw_glycans.md)
   draws SNFG cartoon grids for all unique glycan structures in an
   experiment using
   [`glydraw::draw_cartoons()`](https://glycoverse.github.io/glydraw/reference/draw_cartoons.html),
   paginating automatically when structures exceed `max_n`. (#42)
+
 - New
   [`step_quantify_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_motifs.md)
   quantifies custom glycan motif sets from known motif names, glycan
   structure strings, or structure vectors. (#41)
+
 - New
   [`step_plot_glycosite_profile()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_glycosite_profile.md)
   plots the distributions of distinct glycans per site and glycosylation
   sites per protein in one blueprint step. (#39)
+
 - New
   [`step_remove()`](https://glycoverse.github.io/glysmith/dev/reference/step_remove.md),
   [`step_normalize()`](https://glycoverse.github.io/glysmith/dev/reference/step_normalize.md),
   [`step_impute()`](https://glycoverse.github.io/glysmith/dev/reference/step_impute.md),
   and related preprocessing steps let you select glyclean methods and
   their order in a blueprint. (#38)
+
 - [`step_plot_qc()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_qc.md)
   gains a `method` argument to select one QC plot and pass its plotting
   options at any preprocessing stage. (#38)
+
 - New
   [`step_coda()`](https://glycoverse.github.io/glysmith/dev/reference/step_coda.md)
   transforms an experiment or quantified motifs for statistical analysis
   on log-ratio coordinates. It uses
   [`glyclean::auto_coda()`](https://glycoverse.github.io/glyclean/reference/auto_coda.html)
   by default and supports explicit CLR and ALR methods. (#37)
+
+### Minor improvements and bug fixes
+
+- [`step_roc()`](https://glycoverse.github.io/glysmith/dev/reference/step_roc.md)
+  draws curves from the same fit used for the AUC table, including the
+  selected positive class.
+- [`step_sig_boxplot()`](https://glycoverse.github.io/glysmith/dev/reference/step_sig_boxplot.md)
+  applies `n_top` even when the filtered experiment contains 25 or fewer
+  variables.
+- [`step_infer_structure()`](https://glycoverse.github.io/glysmith/dev/reference/step_infer_structure.md)
+  supports monosaccharide type and count filters and preserves the
+  `"basic"` spelling for generic topological structures.
 
 ## glysmith 0.13.0
 

@@ -14,8 +14,11 @@ This step requires `exp` (experiment data).
 ``` r
 step_infer_structure(
   .upstream = NULL,
+  ...,
   species = NULL,
-  structure_level = "topological"
+  structure_level = "topological",
+  mono_range = NULL,
+  mono_type = "concrete"
 )
 ```
 
@@ -32,6 +35,10 @@ step_infer_structure(
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
 
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
+
 - species:
 
   Species name used to restrict the glycan structure database. Default
@@ -41,8 +48,23 @@ step_infer_structure(
 
   Structure level passed to
   [`glydb::glydb_structures()`](https://glycoverse.github.io/glydb/reference/glydb_structures.html).
-  One of `"intact"`, `"topological"`, or `"basic"`. Default is
+  Use `"intact"` or `"topological"`. The legacy `"basic"` selects
+  topological structures with generic monosaccharides. Default is
   `"topological"`.
+
+- mono_range:
+
+  A named list for filtering structures by monosaccharide counts. Each
+  element should be an integer vector of length 2 specifying the minimum
+  and maximum count for that monosaccharide. Monosaccharides not
+  specified will be excluded (count = 0). Use `NULL` for no filtering.
+  See examples for usage.
+
+- mono_type:
+
+  Either "generic" or "concrete". Default is "concrete". See
+  [`glyrepr::get_mono_type()`](https://glycoverse.github.io/glyrepr/reference/get_mono_type.html)
+  for details.
 
 ## Value
 

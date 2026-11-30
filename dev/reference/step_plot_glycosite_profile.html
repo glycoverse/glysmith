@@ -48,9 +48,17 @@
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_plot_glycosite_profile</span><span class="op">(</span></span>
 <span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
 <span>  glycan_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  plot_width <span class="op">=</span> <span class="fl">4</span>,</span>
-<span>  plot_height <span class="op">=</span> <span class="fl">4</span></span>
+<span>  plot_height <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  weight <span class="op">=</span> <span class="st">"equal"</span>,</span>
+<span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  width <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  fontsize <span class="op">=</span> <span class="fl">9</span>,</span>
+<span>  family <span class="op">=</span> <span class="st">"sans"</span>,</span>
+<span>  palette <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -65,6 +73,10 @@ receives the experiment supplied to <code><a href="forge_analysis.html">forge_an
 <code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
 
 
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty. Supply analysis options by their exact names.</p></dd>
+
+
 <dt id="arg-glycan-col">glycan_col<a class="anchor" aria-label="anchor" href="#arg-glycan-col"></a></dt>
 <dd><p>Row-annotation column identifying glycans. With <code>NULL</code>
 (default), complete <code>glycan_structure</code> annotations are used. If structures
@@ -75,6 +87,41 @@ are never mixed. Supply a column name to select it explicitly.</p></dd>
 
 <dt id="arg-plot-width-plot-height">plot_width, plot_height<a class="anchor" aria-label="anchor" href="#arg-plot-width-plot-height"></a></dt>
 <dd><p>Export width and height of each plot in inches.</p></dd>
+
+
+<dt id="arg-weight">weight<a class="anchor" aria-label="anchor" href="#arg-weight"></a></dt>
+<dd><p>Either <code>"equal"</code> (default), counting sites or proteins in each
+bin, or <code>"abundance"</code>, summing their glycoform abundances over all rows and
+samples with <code><a href="https://glycoverse.github.io/glydet/reference/wsum.html" class="external-link">glydet::wsum()</a></code>. Abundance weighting requires non-negative,
+finite, linear-scale abundances; missing values are omitted. These sums
+describe measured glycoforms, not independently measured protein abundance.</p></dd>
+
+
+<dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
+<dd><p>Optional plot title. Defaults to <code>NULL</code>.</p></dd>
+
+
+<dt id="arg-width-height">width, height<a class="anchor" aria-label="anchor" href="#arg-width-height"></a></dt>
+<dd><p>Plot-area dimensions in millimetres. <code>NULL</code> uses the
+tidyplots defaults (50 by 50 mm); <code>NA</code> fills the available graphics device.
+These are not export-page dimensions.</p></dd>
+
+
+<dt id="arg-fontsize">fontsize<a class="anchor" aria-label="anchor" href="#arg-fontsize"></a></dt>
+<dd><p>Base text size in points. Defaults to 9.</p></dd>
+
+
+<dt id="arg-family">family<a class="anchor" aria-label="anchor" href="#arg-family"></a></dt>
+<dd><p>Font family. Defaults to <code>"sans"</code>.</p></dd>
+
+
+<dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
+<dd><p>Color vector. A named vector maps group names to fixed colors
+across plots and subsets; unnamed palettes follow factor order. <code>NULL</code>
+uses tidyplots palettes. Heatmaps and correlation plots use the blue,
+near-white, and red anchors of <code>colors_diverging_BuRd</code>. Volcano plots use grey
+for points that do not meet both cutoffs. Other plots use
+the tidyplots defaults for discrete and continuous values.</p></dd>
 
 </dl></div>
     <div class="section level2">

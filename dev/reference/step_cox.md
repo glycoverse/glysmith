@@ -11,10 +11,12 @@ survival outcomes. The upstream step supplies the experiment.
 ``` r
 step_cox(
   .upstream = NULL,
+  ...,
   time_col = "time",
   event_col = "event",
   p_adj_method = "BH",
-  ...
+  add_info = TRUE,
+  log_transform = NULL
 )
 ```
 
@@ -31,6 +33,10 @@ step_cox(
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
 
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
+
 - time_col:
 
   Column name in sample information containing survival time. Default is
@@ -46,10 +52,20 @@ step_cox(
   Method for adjusting p-values. See `p.adjust.methods`. Default is
   "BH". If NULL, no adjustment is performed.
 
-- ...:
+- add_info:
 
-  Additional arguments passed to
-  [`glystats::gly_cox()`](https://glycoverse.github.io/glystats/reference/gly_cox.html).
+  A logical value. If TRUE (default), variable information from the
+  experiment will be added to the result tibble. If FALSE, only the Cox
+  model results are returned.
+
+- log_transform:
+
+  `NULL` (default) uses `metadata(exp)$scale` to avoid logging data
+  twice. `TRUE` requests the method's log transformation for raw data;
+  if the input is already on `"log"`, `"log2"`, `"log10"`, or `"logx"`,
+  it warns and uses the supplied values unchanged. `FALSE` always uses
+  the supplied values unchanged. This argument must be named when it
+  follows `...`.
 
 ## Value
 

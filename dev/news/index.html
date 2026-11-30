@@ -41,21 +41,32 @@
 <div class="section level3">
 <h3 id="breaking-changes-development-version">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-development-version"></a></h3>
 <ul><li>
+<code><a href="../reference/step_preprocess.html">step_preprocess()</a></code> drops the unused <code>normalize_to_try</code> and <code>impute_to_try</code> options. Choose a method with <code><a href="../reference/step_normalize.html">step_normalize()</a></code> or <code><a href="../reference/step_impute.html">step_impute()</a></code>.</li>
+<li>
 <code><a href="../reference/step_preprocess.html">step_preprocess()</a></code> no longer accepts <code>rep_col</code>. Remove it from preprocessing calls and use <code>step_plot_qc(rep_col = ...)</code> for replicate scatter plots. (#45)</li>
 <li>
 <code><a href="../reference/blueprint.html">blueprint()</a></code> connects successive steps with the native R pipe <code>|&gt;</code>. Rebuild saved blueprints with the new syntax and use direct connections in place of the <code>on</code> step input selector. Supply independent entry routes as separate arguments to <code><a href="../reference/blueprint.html">blueprint()</a></code>. (#44)</li>
-<li>Step constructors, <code><a href="../reference/fork.html">fork()</a></code>, and <code><a href="../reference/br.html">br()</a></code> take their upstream route as the first argument. Name analysis options such as <code>step_impute(method = "min_prob")</code>. Use <code>upstream |&gt; fork(a, b)</code> for sibling branches and <code>upstream |&gt; br(name = "scores", route = step_pca())</code> to add a side branch and continue the main route. (#44)</li>
+<li>Step constructors, <code><a href="../reference/fork.html">fork()</a></code>, and <code><a href="../reference/br.html">br()</a></code> take their upstream route as the first argument. Analysis steps reject positional, abbreviated and unlisted options. Use exact names from step help, such as <code>step_impute(method = "min_prob")</code>, and call the underlying analysis function directly for backend-only controls. Use <code>upstream |&gt; fork(a, b)</code> for sibling branches and <code>upstream |&gt; br(name = "scores", route = step_pca())</code> to add a side branch and continue the main route. (#44)</li>
 <li>Differential steps now emit their fit. Use <code><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars()</a></code> for the selected experiment. Result names identify the producing node shown by <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>. (#40)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
-<ul><li>New <code><a href="../reference/step_draw_glycans.html">step_draw_glycans()</a></code> draws SNFG cartoon grids for all unique glycan structures in an experiment using <code><a href="https://glycoverse.github.io/glydraw/reference/draw_cartoons.html" class="external-link">glydraw::draw_cartoons()</a></code>, paginating automatically when structures exceed <code>max_n</code>. (#42)</li>
-<li>New <code><a href="../reference/step_quantify_motifs.html">step_quantify_motifs()</a></code> quantifies custom glycan motif sets from known motif names, glycan structure strings, or structure vectors. (#41)</li>
-<li>New <code><a href="../reference/step_plot_glycosite_profile.html">step_plot_glycosite_profile()</a></code> plots the distributions of distinct glycans per site and glycosylation sites per protein in one blueprint step. (#39)</li>
-<li>New <code><a href="../reference/step_remove.html">step_remove()</a></code>, <code><a href="../reference/step_normalize.html">step_normalize()</a></code>, <code><a href="../reference/step_impute.html">step_impute()</a></code>, and related preprocessing steps let you select glyclean methods and their order in a blueprint. (#38)</li>
+<ul><li><p>Analysis steps expose named model, plot and enrichment options in R help and AI blueprints, including paired tests with <code>subject_col</code>, scale-aware fitting with <code>log_transform</code>, and heatmap clustering controls.</p></li>
+<li><p>New <code><a href="../reference/step_draw_glycans.html">step_draw_glycans()</a></code> draws SNFG cartoon grids for all unique glycan structures in an experiment using <code><a href="https://glycoverse.github.io/glydraw/reference/draw_cartoons.html" class="external-link">glydraw::draw_cartoons()</a></code>, paginating automatically when structures exceed <code>max_n</code>. (#42)</p></li>
+<li><p>New <code><a href="../reference/step_quantify_motifs.html">step_quantify_motifs()</a></code> quantifies custom glycan motif sets from known motif names, glycan structure strings, or structure vectors. (#41)</p></li>
+<li><p>New <code><a href="../reference/step_plot_glycosite_profile.html">step_plot_glycosite_profile()</a></code> plots the distributions of distinct glycans per site and glycosylation sites per protein in one blueprint step. (#39)</p></li>
+<li><p>New <code><a href="../reference/step_remove.html">step_remove()</a></code>, <code><a href="../reference/step_normalize.html">step_normalize()</a></code>, <code><a href="../reference/step_impute.html">step_impute()</a></code>, and related preprocessing steps let you select glyclean methods and their order in a blueprint. (#38)</p></li>
+<li><p><code><a href="../reference/step_plot_qc.html">step_plot_qc()</a></code> gains a <code>method</code> argument to select one QC plot and pass its plotting options at any preprocessing stage. (#38)</p></li>
+<li><p>New <code><a href="../reference/step_coda.html">step_coda()</a></code> transforms an experiment or quantified motifs for statistical analysis on log-ratio coordinates. It uses <code><a href="https://glycoverse.github.io/glyclean/reference/auto_coda.html" class="external-link">glyclean::auto_coda()</a></code> by default and supports explicit CLR and ALR methods. (#37)</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="minor-improvements-and-bug-fixes-development-version">Minor improvements and bug fixes<a class="anchor" aria-label="anchor" href="#minor-improvements-and-bug-fixes-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/step_roc.html">step_roc()</a></code> draws curves from the same fit used for the AUC table, including the selected positive class.</li>
 <li>
-<code><a href="../reference/step_plot_qc.html">step_plot_qc()</a></code> gains a <code>method</code> argument to select one QC plot and pass its plotting options at any preprocessing stage. (#38)</li>
-<li>New <code><a href="../reference/step_coda.html">step_coda()</a></code> transforms an experiment or quantified motifs for statistical analysis on log-ratio coordinates. It uses <code><a href="https://glycoverse.github.io/glyclean/reference/auto_coda.html" class="external-link">glyclean::auto_coda()</a></code> by default and supports explicit CLR and ALR methods. (#37)</li>
+<code><a href="../reference/step_sig_boxplot.html">step_sig_boxplot()</a></code> applies <code>n_top</code> even when the filtered experiment contains 25 or fewer variables.</li>
+<li>
+<code><a href="../reference/step_infer_structure.html">step_infer_structure()</a></code> supports monosaccharide type and count filters and preserves the <code>"basic"</code> spelling for generic topological structures.</li>
 </ul></div>
 </div>
     <div class="section level2">

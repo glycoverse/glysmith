@@ -19,11 +19,20 @@ skipped. Use all genes in OrgDb as the background.
 ``` r
 step_sig_enrich_go(
   .upstream = NULL,
+  ...,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
-  ...
+  dea_p_cutoff = 0.05,
+  dea_log2fc_cutoff = c(-1, 1),
+  orgdb = "org.Hs.eg.db",
+  ont = "MF",
+  p_adj_method = "BH",
+  p_cutoff = 0.05,
+  q_cutoff = 0.2,
+  min_gs_size = 10,
+  max_gs_size = 500
 )
 ```
 
@@ -39,6 +48,10 @@ step_sig_enrich_go(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - universe:
 
@@ -57,10 +70,55 @@ step_sig_enrich_go(
 
   Height of the plot in inches. Default is 7.
 
-- ...:
+- dea_p_cutoff:
 
-  Additional arguments passed to
-  [`glyfun::enrich_ora_go()`](https://glycoverse.github.io/glyfun/reference/enrich_ora_go.html).
+  P-value cutoff for statistical significance. Defaults to 0.05. For
+  `glystats` result input, adjusted p-values are used.
+
+- dea_log2fc_cutoff:
+
+  Log2 fold change cutoff statistical significance. A length-2 numeric
+  vector, being negative and positive boundaries, respectively. For
+  example, `c(-1, 1)` means "log2fc \< -1 or log2fc \> 1", and
+  `c(-Inf, 1)` means "log2fc \> 1". Defaults to `c(-1, 1)`.
+
+- orgdb:
+
+  An OrgDb object. Passed to `OrgDb` of downstream enrichment function.
+
+- ont:
+
+  Ontology type. Passed to `ont` of
+  [`clusterProfiler::enrichGO()`](https://rdrr.io/pkg/clusterProfiler/man/enrichGO.html).
+  "BP", "MF", "CC", or "ALL". Defaults to "MF".
+
+- p_adj_method:
+
+  P-value adjustment method. One of "holm", "hochberg", "hommel",
+  "bonferroni", "BH", "BY", "fdr", "none". Passed to `pAdjustMethod` of
+  downstream enrichment function. Defaults to "BH".
+
+- p_cutoff:
+
+  P-value cutoff to filter significant terms. Passed to `pvalueCutoff`
+  of downstream enrichment function. Defaults to 0.05.
+
+- q_cutoff:
+
+  Q-value (FDR) cutoff to filter significant terms. Passed to
+  `qvalueCutoff` of downstream enrichment function. Defaults to 0.2.
+
+- min_gs_size:
+
+  Minimal size of each gene set for analyzing. Gene sets with fewer
+  genes than this threshold will be excluded. Passed to `minGSSize` of
+  downstream enrichment function. Defaults to 10.
+
+- max_gs_size:
+
+  Maximum size of each gene set for analyzing. Gene sets with more genes
+  than this threshold will be excluded. Passed to `maxGSSize` of
+  downstream enrichment function. Defaults to 500.
 
 ## Value
 

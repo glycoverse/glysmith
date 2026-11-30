@@ -14,6 +14,7 @@ This step requires `exp` (experiment data).
 ``` r
 step_quantify_dynamic_motifs(
   .upstream = NULL,
+  ...,
   max_size = 3,
   method = "relative"
 )
@@ -31,6 +32,10 @@ step_quantify_dynamic_motifs(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - max_size:
 

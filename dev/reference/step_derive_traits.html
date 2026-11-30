@@ -54,6 +54,7 @@ Need glycan structure information.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_derive_traits</span><span class="op">(</span></span>
 <span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
 <span>  trait_fns <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  mp_fns <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  mp_cols <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -69,6 +70,10 @@ Need glycan structure information.</p>
 <code>|&gt;</code>. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to <code><a href="forge_analysis.html">forge_analysis()</a></code>. In a <code><a href="fork.html">fork()</a></code> or
 <code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty. Supply analysis options by their exact names.</p></dd>
 
 
 <dt id="arg-trait-fns">trait_fns<a class="anchor" aria-label="anchor" href="#arg-trait-fns"></a></dt>

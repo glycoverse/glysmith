@@ -11,12 +11,16 @@ to select variables or attach a compatible plot.
 ``` r
 step_dea_ttest(
   .upstream = NULL,
+  ...,
   p_adj_method = "BH",
   ref_group = NULL,
   filter_p_adj_cutoff = 0.05,
   filter_p_val_cutoff = NULL,
   filter_fc_cutoff = NULL,
-  ...
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  subject_col = NULL
 )
 ```
 
@@ -32,6 +36,10 @@ step_dea_ttest(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - p_adj_method:
 
@@ -49,10 +57,31 @@ step_dea_ttest(
   Default adjusted p-value, raw p-value and fold-change cutoffs for
   downstream filters.
 
-- ...:
+- group_col:
 
-  Additional arguments passed to
-  [`glystats::gly_ttest()`](https://glycoverse.github.io/glystats/reference/gly_ttest.html).
+  A character string specifying the column name of the grouping variable
+  in the sample information. Default is `"group"`.
+
+- add_info:
+
+  A logical value. If TRUE (default), variable information from the
+  experiment will be added to the result tibble. If FALSE, only the
+  statistical results are returned.
+
+- log_transform:
+
+  `NULL` (default) uses `metadata(exp)$scale` to avoid logging data
+  twice. `TRUE` requests the method's log transformation for raw data;
+  if the input is already on `"log"`, `"log2"`, `"log10"`, or `"logx"`,
+  it warns and uses the supplied values unchanged. `FALSE` always uses
+  the supplied values unchanged. This argument must be named when it
+  follows `...`.
+
+- subject_col:
+
+  An optional character string naming the subject identifier column in
+  sample information. When supplied, samples are matched by subject and
+  a paired t-test is performed.
 
 ## Value
 

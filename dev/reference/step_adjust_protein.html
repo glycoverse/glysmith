@@ -54,6 +54,7 @@ Usually this step should be run after <code><a href="step_preprocess.html">step_
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_adjust_protein</span><span class="op">(</span></span>
 <span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
 <span>  pro_expr_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"ratio"</span>,</span>
 <span>  pro_scale <span class="op">=</span> <span class="st">"raw"</span></span>
@@ -69,6 +70,10 @@ Usually this step should be run after <code><a href="step_preprocess.html">step_
 <code>|&gt;</code>. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to <code><a href="forge_analysis.html">forge_analysis()</a></code>. In a <code><a href="fork.html">fork()</a></code> or
 <code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty. Supply analysis options by their exact names.</p></dd>
 
 
 <dt id="arg-pro-expr-path">pro_expr_path<a class="anchor" aria-label="anchor" href="#arg-pro-expr-path"></a></dt>

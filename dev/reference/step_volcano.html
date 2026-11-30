@@ -66,12 +66,21 @@ step_coda() output, because the x-axis requires abundance fold changes."><meta p
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_volcano</span><span class="op">(</span></span>
 <span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
 <span>  log2fc_cutoff <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  p_cutoff <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  p_col <span class="op">=</span> <span class="st">"p_adj"</span>,</span>
 <span>  plot_width <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>  plot_height <span class="op">=</span> <span class="fl">6</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  label <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  point_size <span class="op">=</span> <span class="fl">1.5</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.7</span>,</span>
+<span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  width <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  fontsize <span class="op">=</span> <span class="fl">9</span>,</span>
+<span>  family <span class="op">=</span> <span class="st">"sans"</span>,</span>
+<span>  palette <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -84,6 +93,10 @@ step_coda() output, because the x-axis requires abundance fold changes."><meta p
 <code>|&gt;</code>. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to <code><a href="forge_analysis.html">forge_analysis()</a></code>. In a <code><a href="fork.html">fork()</a></code> or
 <code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty. Supply analysis options by their exact names.</p></dd>
 
 
 <dt id="arg-log-fc-cutoff">log2fc_cutoff<a class="anchor" aria-label="anchor" href="#arg-log-fc-cutoff"></a></dt>
@@ -107,8 +120,39 @@ Can also be "p_val" (raw p-values without multiple testing correction).</p></dd>
 <dd><p>Height of the plot in inches. Default is 6.</p></dd>
 
 
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional named plotting options passed to <code><a href="https://glycoverse.github.io/glyvis/reference/plot_volcano.html" class="external-link">glyvis::plot_volcano()</a></code>.</p></dd>
+<dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt>
+<dd><p>Whether to label variables. Defaults to <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-point-size-alpha">point_size, alpha<a class="anchor" aria-label="anchor" href="#arg-point-size-alpha"></a></dt>
+<dd><p>Point size and opacity.</p></dd>
+
+
+<dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
+<dd><p>Optional plot title. Defaults to <code>NULL</code>.</p></dd>
+
+
+<dt id="arg-width-height">width, height<a class="anchor" aria-label="anchor" href="#arg-width-height"></a></dt>
+<dd><p>Plot-area dimensions in millimetres. <code>NULL</code> uses the
+tidyplots defaults (50 by 50 mm); <code>NA</code> fills the available graphics device.
+These are not export-page dimensions.</p></dd>
+
+
+<dt id="arg-fontsize">fontsize<a class="anchor" aria-label="anchor" href="#arg-fontsize"></a></dt>
+<dd><p>Base text size in points. Defaults to 9.</p></dd>
+
+
+<dt id="arg-family">family<a class="anchor" aria-label="anchor" href="#arg-family"></a></dt>
+<dd><p>Font family. Defaults to <code>"sans"</code>.</p></dd>
+
+
+<dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
+<dd><p>Color vector. A named vector maps group names to fixed colors
+across plots and subsets; unnamed palettes follow factor order. <code>NULL</code>
+uses tidyplots palettes. Heatmaps and correlation plots use the blue,
+near-white, and red anchors of <code>colors_diverging_BuRd</code>. Volcano plots use grey
+for points that do not meet both cutoffs. Other plots use
+the tidyplots defaults for discrete and continuous values.</p></dd>
 
 </dl></div>
     <div class="section level2">

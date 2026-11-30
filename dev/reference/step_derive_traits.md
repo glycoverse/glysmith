@@ -12,6 +12,7 @@ This step requires `exp` (experiment data).
 ``` r
 step_derive_traits(
   .upstream = NULL,
+  ...,
   trait_fns = NULL,
   mp_fns = NULL,
   mp_cols = NULL
@@ -30,6 +31,10 @@ step_derive_traits(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - trait_fns:
 

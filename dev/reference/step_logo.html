@@ -54,11 +54,19 @@ The upstream step supplies the experiment.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_logo</span><span class="op">(</span></span>
 <span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
 <span>  n_aa <span class="op">=</span> <span class="fl">5L</span>,</span>
 <span>  fasta <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  plot_width <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>  plot_height <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  tax_id <span class="op">=</span> <span class="fl">9606L</span>,</span>
+<span>  logo_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  width <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  fontsize <span class="op">=</span> <span class="fl">9</span>,</span>
+<span>  family <span class="op">=</span> <span class="st">"sans"</span>,</span>
+<span>  palette <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -71,6 +79,10 @@ The upstream step supplies the experiment.</p>
 <code>|&gt;</code>. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to <code><a href="forge_analysis.html">forge_analysis()</a></code>. In a <code><a href="fork.html">fork()</a></code> or
 <code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty. Supply analysis options by their exact names.</p></dd>
 
 
 <dt id="arg-n-aa">n_aa<a class="anchor" aria-label="anchor" href="#arg-n-aa"></a></dt>
@@ -93,8 +105,41 @@ is <code>NULL</code>, UniProt.ws is used to fetch protein sequences automaticall
 <dd><p>Height of the plot in inches. Default is 3.</p></dd>
 
 
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Must be empty. Supply plotting controls by their full argument names.</p></dd>
+<dt id="arg-tax-id">tax_id<a class="anchor" aria-label="anchor" href="#arg-tax-id"></a></dt>
+<dd><p>The NCBI taxonomy ID used for UniProt.ws lookups. Defaults to 9606.</p></dd>
+
+
+<dt id="arg-logo-args">logo_args<a class="anchor" aria-label="anchor" href="#arg-logo-args"></a></dt>
+<dd><p>Named list of glyph options passed to
+<code><a href="https://rdrr.io/pkg/ggseqlogo/man/geom_logo.html" class="external-link">ggseqlogo::geom_logo()</a></code>, for example <code>list(method = "prob")</code>. An explicit
+<code>logo_args$col_scheme</code> takes precedence over <code>palette</code>.</p></dd>
+
+
+<dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
+<dd><p>Optional plot title. Defaults to <code>NULL</code>.</p></dd>
+
+
+<dt id="arg-width-height">width, height<a class="anchor" aria-label="anchor" href="#arg-width-height"></a></dt>
+<dd><p>Plot-area dimensions in millimetres. <code>NULL</code> uses the
+tidyplots defaults (50 by 50 mm); <code>NA</code> fills the available graphics device.
+These are not export-page dimensions.</p></dd>
+
+
+<dt id="arg-fontsize">fontsize<a class="anchor" aria-label="anchor" href="#arg-fontsize"></a></dt>
+<dd><p>Base text size in points. Defaults to 9.</p></dd>
+
+
+<dt id="arg-family">family<a class="anchor" aria-label="anchor" href="#arg-family"></a></dt>
+<dd><p>Font family. Defaults to <code>"sans"</code>.</p></dd>
+
+
+<dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
+<dd><p>Color vector. A named vector maps group names to fixed colors
+across plots and subsets; unnamed palettes follow factor order. <code>NULL</code>
+uses tidyplots palettes. Heatmaps and correlation plots use the blue,
+near-white, and red anchors of <code>colors_diverging_BuRd</code>. Volcano plots use grey
+for points that do not meet both cutoffs. Other plots use
+the tidyplots defaults for discrete and continuous values.</p></dd>
 
 </dl></div>
     <div class="section level2">

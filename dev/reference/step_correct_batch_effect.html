@@ -51,8 +51,15 @@ limma to apply <code><a href="https://glycoverse.github.io/glyclean/reference/co
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_correct_batch_effect</span><span class="op">(</span></span>
 <span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"combat"</span>, <span class="st">"limma"</span><span class="op">)</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  group_col <span class="op">=</span> <span class="st">"group"</span>,</span>
+<span>  batch_col <span class="op">=</span> <span class="st">"batch"</span>,</span>
+<span>  prop_threshold <span class="op">=</span> <span class="fl">0.3</span>,</span>
+<span>  check_confounding <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  confounding_threshold <span class="op">=</span> <span class="fl">0.4</span>,</span>
+<span>  batch <span class="op">=</span> <span class="st">"batch"</span>,</span>
+<span>  group <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -67,15 +74,28 @@ receives the experiment supplied to <code><a href="forge_analysis.html">forge_an
 <code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
 
 
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty. Supply analysis options by their exact names.</p></dd>
+
+
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
 <dd><p>Batch correction method, one of <code>"auto"</code>, <code>"combat"</code> or <code>"limma"</code>.</p></dd>
 
 
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Arguments for the selected method. Automatic correction uses
-<code>batch_col</code>, <code>group_col</code> and <code>prop_threshold</code>. ComBat and limma use
-<code>batch</code> and <code>group</code>. Both functions accept <code>check_confounding</code> and
-<code>confounding_threshold</code>.</p></dd>
+<dt id="arg-group-col-batch-col">group_col, batch_col<a class="anchor" aria-label="anchor" href="#arg-group-col-batch-col"></a></dt>
+<dd><p>Group and batch columns for automatic correction.</p></dd>
+
+
+<dt id="arg-prop-threshold">prop_threshold<a class="anchor" aria-label="anchor" href="#arg-prop-threshold"></a></dt>
+<dd><p>Proportion of batch-associated features required for automatic correction.</p></dd>
+
+
+<dt id="arg-check-confounding-confounding-threshold">check_confounding, confounding_threshold<a class="anchor" aria-label="anchor" href="#arg-check-confounding-confounding-threshold"></a></dt>
+<dd><p>Whether to test for batch/group confounding and the threshold used by that test.</p></dd>
+
+
+<dt id="arg-batch-group">batch, group<a class="anchor" aria-label="anchor" href="#arg-batch-group"></a></dt>
+<dd><p>Batch and group assignments for ComBat or limma.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -8,7 +8,7 @@ encoded as zero.
 ## Usage
 
 ``` r
-step_zero_to_na(.upstream = NULL)
+step_zero_to_na(.upstream = NULL, ...)
 ```
 
 ## Arguments
@@ -23,6 +23,10 @@ step_zero_to_na(.upstream = NULL)
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 ## Value
 

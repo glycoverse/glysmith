@@ -10,8 +10,18 @@ order in which their criteria should apply.
 ``` r
 step_remove(
   .upstream = NULL,
+  ...,
   method = c("auto", "rare", "constant", "low_var", "low_cv", "low_expr"),
-  ...
+  preset = "discovery",
+  group_col = "group",
+  prop = NULL,
+  n = NULL,
+  by = NULL,
+  strict = FALSE,
+  min_n = NULL,
+  var_cutoff = 0,
+  cv_cutoff = 0,
+  percentile = 0.05
 )
 ```
 
@@ -28,6 +38,10 @@ step_remove(
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
 
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
+
 - method:
 
   Filtering method. Use `"auto"` for a preset, `"rare"` for missingness,
@@ -35,13 +49,35 @@ step_remove(
   `"low_expr"` for variance, coefficient of variation and abundance
   thresholds.
 
-- ...:
+- preset:
 
-  Arguments for the selected filter. For example,
-  [`glyclean::remove_rare()`](https://glycoverse.github.io/glyclean/reference/remove_rare.html)
-  takes `prop`, `n`, `min_n`, `by` and `strict`.
-  [`glyclean::auto_remove()`](https://glycoverse.github.io/glyclean/reference/auto_remove.html)
-  takes `preset` and `group_col`.
+  Removal preset for automatic filtering.
+
+- group_col:
+
+  Grouping column for automatic filtering.
+
+- prop, n, min_n:
+
+  Missing proportion, missing count or minimum observed count for
+  `rare`.
+
+- by, strict:
+
+  Group assignments and whether any group can trigger removal for manual
+  filters.
+
+- var_cutoff:
+
+  Variance cutoff for `low_var`.
+
+- cv_cutoff:
+
+  Coefficient of variation cutoff for `low_cv`.
+
+- percentile:
+
+  Expression percentile for `low_expr`.
 
 ## Value
 

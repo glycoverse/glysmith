@@ -48,13 +48,19 @@ step_filter_sig_vars() to select variables or attach a compatible plot."><meta p
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_dea_anova</span><span class="op">(</span></span>
 <span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
 <span>  p_adj_method <span class="op">=</span> <span class="st">"BH"</span>,</span>
 <span>  filter_p_adj_cutoff <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  filter_p_val_cutoff <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  filter_fc_cutoff <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  filter_on <span class="op">=</span> <span class="st">"main_test"</span>,</span>
 <span>  filter_comparison <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  group_col <span class="op">=</span> <span class="st">"group"</span>,</span>
+<span>  add_info <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  log_transform <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  subject_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  contrasts <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  subset <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -67,6 +73,10 @@ step_filter_sig_vars() to select variables or attach a compatible plot."><meta p
 <code>|&gt;</code>. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to <code><a href="forge_analysis.html">forge_analysis()</a></code>. In a <code><a href="fork.html">fork()</a></code> or
 <code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty. Supply analysis options by their exact names.</p></dd>
 
 
 <dt id="arg-p-adj-method">p_adj_method<a class="anchor" aria-label="anchor" href="#arg-p-adj-method"></a></dt>
@@ -89,8 +99,44 @@ adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.</p
 <dd><p>Default comparison for the post-hoc filter.</p></dd>
 
 
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments passed to <code><a href="https://glycoverse.github.io/glystats/reference/gly_anova.html" class="external-link">glystats::gly_anova()</a></code>.</p></dd>
+<dt id="arg-group-col">group_col<a class="anchor" aria-label="anchor" href="#arg-group-col"></a></dt>
+<dd><p>A character string specifying the column name of the grouping variable
+in the sample information. Default is <code>"group"</code>.</p></dd>
+
+
+<dt id="arg-add-info">add_info<a class="anchor" aria-label="anchor" href="#arg-add-info"></a></dt>
+<dd><p>A logical value. If TRUE (default), variable information from the experiment
+will be added to the result tibble. If FALSE, only the statistical results are returned.</p></dd>
+
+
+<dt id="arg-log-transform">log_transform<a class="anchor" aria-label="anchor" href="#arg-log-transform"></a></dt>
+<dd><p><code>NULL</code> (default) uses <code>metadata(exp)$scale</code> to avoid
+logging data twice. <code>TRUE</code> requests the method's log transformation for
+raw data; if the input is already on <code>"log"</code>, <code>"log2"</code>, <code>"log10"</code>, or
+<code>"logx"</code>, it warns and uses the supplied values unchanged. <code>FALSE</code> always
+uses the supplied values unchanged. This argument must be named when it
+follows <code>...</code>.</p></dd>
+
+
+<dt id="arg-subject-col">subject_col<a class="anchor" aria-label="anchor" href="#arg-subject-col"></a></dt>
+<dd><p>An optional character string naming the subject identifier
+column in sample information. When supplied, a subject-blocked
+repeated-measures ANOVA is performed.</p></dd>
+
+
+<dt id="arg-contrasts">contrasts<a class="anchor" aria-label="anchor" href="#arg-contrasts"></a></dt>
+<dd><p>Optional character vector selecting post-hoc comparisons to
+report, e.g. <code>"H_vs_C"</code> compares C to reference H. The form <code>"H-C"</code> is
+also accepted when group names contain no hyphens. The omnibus test uses
+all groups, and post-hoc p-values retain the all-pairs adjustment. Raw
+post-hoc results contain all comparisons. By default all pairs are reported.
+A named list is passed to <code><a href="https://rdrr.io/r/stats/aov.html" class="external-link">stats::aov()</a></code> for factor contrast coding.</p></dd>
+
+
+<dt id="arg-subset">subset<a class="anchor" aria-label="anchor" href="#arg-subset"></a></dt>
+<dd><p>Optional logical or integer index selecting samples in input
+order. Selection precedes subject matching, model fitting, post-hoc tests,
+and effect-size and fold-change calculations.</p></dd>
 
 </dl></div>
     <div class="section level2">

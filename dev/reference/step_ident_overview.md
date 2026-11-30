@@ -11,7 +11,7 @@ This step requires `exp` (experiment data).
 ## Usage
 
 ``` r
-step_ident_overview(.upstream = NULL, count_struct = NULL)
+step_ident_overview(.upstream = NULL, ..., count_struct = NULL)
 ```
 
 ## Arguments
@@ -26,6 +26,10 @@ step_ident_overview(.upstream = NULL, count_struct = NULL)
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - count_struct:
 

@@ -13,6 +13,7 @@ This step requires `exp` (experiment data).
 ``` r
 step_quantify_motifs(
   .upstream = NULL,
+  ...,
   motifs = NULL,
   method = "relative",
   alignments = NULL,
@@ -32,6 +33,10 @@ step_quantify_motifs(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - motifs:
 

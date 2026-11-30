@@ -11,13 +11,19 @@ to select variables or attach a compatible plot.
 ``` r
 step_dea_anova(
   .upstream = NULL,
+  ...,
   p_adj_method = "BH",
   filter_p_adj_cutoff = 0.05,
   filter_p_val_cutoff = NULL,
   filter_fc_cutoff = NULL,
   filter_on = "main_test",
   filter_comparison = NULL,
-  ...
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  subject_col = NULL,
+  contrasts = NULL,
+  subset = NULL
 )
 ```
 
@@ -33,6 +39,10 @@ step_dea_anova(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - p_adj_method:
 
@@ -54,10 +64,48 @@ step_dea_anova(
 
   Default comparison for the post-hoc filter.
 
-- ...:
+- group_col:
 
-  Additional arguments passed to
-  [`glystats::gly_anova()`](https://glycoverse.github.io/glystats/reference/gly_anova.html).
+  A character string specifying the column name of the grouping variable
+  in the sample information. Default is `"group"`.
+
+- add_info:
+
+  A logical value. If TRUE (default), variable information from the
+  experiment will be added to the result tibble. If FALSE, only the
+  statistical results are returned.
+
+- log_transform:
+
+  `NULL` (default) uses `metadata(exp)$scale` to avoid logging data
+  twice. `TRUE` requests the method's log transformation for raw data;
+  if the input is already on `"log"`, `"log2"`, `"log10"`, or `"logx"`,
+  it warns and uses the supplied values unchanged. `FALSE` always uses
+  the supplied values unchanged. This argument must be named when it
+  follows `...`.
+
+- subject_col:
+
+  An optional character string naming the subject identifier column in
+  sample information. When supplied, a subject-blocked repeated-measures
+  ANOVA is performed.
+
+- contrasts:
+
+  Optional character vector selecting post-hoc comparisons to report,
+  e.g. `"H_vs_C"` compares C to reference H. The form `"H-C"` is also
+  accepted when group names contain no hyphens. The omnibus test uses
+  all groups, and post-hoc p-values retain the all-pairs adjustment. Raw
+  post-hoc results contain all comparisons. By default all pairs are
+  reported. A named list is passed to
+  [`stats::aov()`](https://rdrr.io/r/stats/aov.html) for factor contrast
+  coding.
+
+- subset:
+
+  Optional logical or integer index selecting samples in input order.
+  Selection precedes subject matching, model fitting, post-hoc tests,
+  and effect-size and fold-change calculations.
 
 ## Value
 

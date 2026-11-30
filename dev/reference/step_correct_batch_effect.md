@@ -12,8 +12,15 @@ directly.
 ``` r
 step_correct_batch_effect(
   .upstream = NULL,
+  ...,
   method = c("auto", "combat", "limma"),
-  ...
+  group_col = "group",
+  batch_col = "batch",
+  prop_threshold = 0.3,
+  check_confounding = TRUE,
+  confounding_threshold = 0.4,
+  batch = "batch",
+  group = NULL
 )
 ```
 
@@ -30,16 +37,31 @@ step_correct_batch_effect(
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
 
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
+
 - method:
 
   Batch correction method, one of `"auto"`, `"combat"` or `"limma"`.
 
-- ...:
+- group_col, batch_col:
 
-  Arguments for the selected method. Automatic correction uses
-  `batch_col`, `group_col` and `prop_threshold`. ComBat and limma use
-  `batch` and `group`. Both functions accept `check_confounding` and
-  `confounding_threshold`.
+  Group and batch columns for automatic correction.
+
+- prop_threshold:
+
+  Proportion of batch-associated features required for automatic
+  correction.
+
+- check_confounding, confounding_threshold:
+
+  Whether to test for batch/group confounding and the threshold used by
+  that test.
+
+- batch, group:
+
+  Batch and group assignments for ComBat or limma.
 
 ## Value
 

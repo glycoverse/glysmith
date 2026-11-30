@@ -9,10 +9,12 @@ successful filter can return an experiment with zero rows.
 ``` r
 step_filter_sig_vars(
   .upstream = NULL,
+  ...,
   p_adj_cutoff = 0.05,
   p_val_cutoff = NULL,
   fc_cutoff = NULL,
-  ...
+  on = "main_test",
+  comparison = NULL
 )
 ```
 
@@ -28,6 +30,10 @@ step_filter_sig_vars(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - p_adj_cutoff:
 
@@ -53,11 +59,36 @@ step_filter_sig_vars(
   [`gly_linear_model()`](https://glycoverse.github.io/glystats/reference/gly_linear_model.html)
   results reject non-`NULL` cutoffs.
 
-- ...:
+- on:
 
-  Method-specific arguments for
-  [`glystats::filter_sig_vars()`](https://glycoverse.github.io/glystats/reference/filter_sig_vars.html),
-  such as `on = "post_hoc_test"` and `comparison` for ANOVA.
+  (For
+  [`gly_anova()`](https://glycoverse.github.io/glystats/reference/gly_anova.html)
+  and
+  [`gly_kruskal()`](https://glycoverse.github.io/glystats/reference/gly_kruskal.html)
+  results only) "main_test" or "post_hoc_test". Should the filter be
+  applied on the main test results or the post-hoc test results? Default
+  is "main_test". If "post_hoc_test", please set a `comparison` value.
+
+- comparison:
+
+  (For
+  [`gly_anova()`](https://glycoverse.github.io/glystats/reference/gly_anova.html),
+  [`gly_kruskal()`](https://glycoverse.github.io/glystats/reference/gly_kruskal.html),
+  and
+  [`gly_limma()`](https://glycoverse.github.io/glystats/reference/gly_limma.html)
+  results only) Specifies which comparison to filter on. A string with
+  the format "group1_vs_group2". For
+  [`gly_anova()`](https://glycoverse.github.io/glystats/reference/gly_anova.html)
+  and
+  [`gly_kruskal()`](https://glycoverse.github.io/glystats/reference/gly_kruskal.html)
+  results, `comparison` is only used when `on` is "post_hoc_test". If
+  not provided, filtering will be performed on the main test results for
+  [`gly_anova()`](https://glycoverse.github.io/glystats/reference/gly_anova.html)
+  and
+  [`gly_kruskal()`](https://glycoverse.github.io/glystats/reference/gly_kruskal.html),
+  and variables will be kept if they are significant in any comparison
+  for
+  [`gly_limma()`](https://glycoverse.github.io/glystats/reference/gly_limma.html).
 
 ## Value
 

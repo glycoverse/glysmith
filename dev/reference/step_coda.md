@@ -7,6 +7,7 @@ Analyze the experiment supplied by the upstream step.
 ``` r
 step_coda(
   .upstream = NULL,
+  ...,
   method = "auto",
   by = NULL,
   gamma = 0.1,
@@ -27,6 +28,10 @@ step_coda(
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - method:
 

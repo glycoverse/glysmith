@@ -12,7 +12,7 @@ This step requires `exp` (experiment data).
 ## Usage
 
 ``` r
-step_quantify_branch_motifs(.upstream = NULL, method = "relative")
+step_quantify_branch_motifs(.upstream = NULL, ..., method = "relative")
 ```
 
 ## Arguments
@@ -27,6 +27,10 @@ step_quantify_branch_motifs(.upstream = NULL, method = "relative")
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
   branch it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - method:
 
