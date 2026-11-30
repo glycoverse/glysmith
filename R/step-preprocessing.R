@@ -416,13 +416,10 @@ step_normalize <- function(
 #' @param method Imputation method. `"auto"` selects by experiment type and
 #'   sample count. Explicit methods are `"zero"`, `"sample_min"`,
 #'   `"half_sample_min"`, `"sw_knn"`, `"fw_knn"`, `"bpca"`, `"ppca"`,
-#'   `"svd"`, `"min_prob"`, `"miss_forest"` and `"dreamai"`. DreamAI
-#'   requires a glyclean installation that exports `impute_dreamai()`.
+#'   `"svd"`, `"min_prob"` and `"miss_forest"`.
 #' @param ... Arguments for the selected glyclean function, such as `k` for
 #'   nearest-neighbor imputation, or `by`, `q`, `tune.sigma` and `seed`
 #'   for [glyclean::impute_min_prob()].
-#' @param dreamai_methods Components passed to the DreamAI ensemble's
-#'   `method` argument. The default uses glyclean's choice of components.
 #' @returns A `glysmith_step` object.
 #' @examples
 #' step_impute("half_sample_min")
@@ -440,27 +437,17 @@ step_impute <- function(
     "ppca",
     "svd",
     "min_prob",
-    "miss_forest",
-    "dreamai"
+    "miss_forest"
   ),
-  ...,
-  dreamai_methods = NULL
+  ...
 ) {
   method <- rlang::arg_match(method)
   args <- rlang::list2(...)
-  if (!is.null(dreamai_methods)) {
-    if (method != "dreamai") {
-      cli::cli_abort(
-        "{.arg dreamai_methods} requires {.code method = \"dreamai\"}."
-      )
-    }
-    args$method <- dreamai_methods
-  }
   .clean_step(
     .glyclean_method("impute", method),
     paste0("Impute missing abundances (", method, ")"),
     args,
-    packages = switch(method, sw_knn = , fw_knn = "impute", dreamai = "callr")
+    packages = switch(method, sw_knn = , fw_knn = "impute")
   )
 }
 

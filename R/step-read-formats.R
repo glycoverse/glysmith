@@ -9,9 +9,6 @@
 #' * `step_read_pglyco3()` reads the pGlyco3 `-Pro-Quant` result.
 #' * `step_read_pglyco3_pglycoquant()` and `step_read_byonic_pglycoquant()`
 #'   read pGlycoQuant results for the respective identification software.
-#' * `step_read_pglyco3_glypep_quant()` and `step_read_glyco_decipher_glypep_quant()`
-#'   read GlyPep-Quant `site.csv` or `glycopeptide.csv` results. They require a
-#'   version of glyread that provides the GlyPep-Quant readers (>= 0.12.5.9000).
 #' * `step_read_byonic_byologic()` reads the ByoLogic peptide list exported to CSV.
 #' * `step_read_glyco_decipher()` reads the Glyco-Decipher `site.csv` result.
 #' * `step_read_glycan_finder()` reads GlycanFinder's `lfq.protein-glycopeptides.csv`.
@@ -33,8 +30,7 @@
 #' @param parse_structure Whether to parse the structures reported by the
 #'   identification software.
 #' @param orgdb Name of the organism annotation package for mapping protein
-#'   accessions to gene symbols. Setting this argument for pGlyco3-pGlycoQuant
-#'   requires glyread >= 0.12.5.9000.
+#'   accessions to gene symbols for readers that support this option.
 #' @param multisite How to handle Byonic glycopeptides with multiple sites.
 #'   Use `"expand"` for one row per site or `"drop"` to remove those peptides.
 #' @param preset GlyHunter glycan annotation preset passed to glyread.
@@ -67,15 +63,9 @@ step_read_pglyco3_pglycoquant <- function(
   quant_method = "label-free",
   glycan_type = "N",
   sample_name_converter = NULL,
-  parse_structure = FALSE,
-  orgdb = "org.Hs.eg.db"
+  parse_structure = FALSE
 ) {
-  .glyread_step(
-    "read_pglyco3_pglycoquant",
-    "pGlyco3-pGlycoQuant",
-    match.call(),
-    packages = if (missing(orgdb)) "glyread" else "glyread (>= 0.12.5.9000)"
-  )
+  .glyread_step("read_pglyco3_pglycoquant", "pGlyco3-pGlycoQuant", match.call())
 }
 
 #' @rdname step_read_pglyco3
@@ -91,42 +81,6 @@ step_read_byonic_pglycoquant <- function(
   multisite = "expand"
 ) {
   .glyread_step("read_byonic_pglycoquant", "Byonic-pGlycoQuant", match.call())
-}
-
-#' @rdname step_read_pglyco3
-#' @export
-step_read_pglyco3_glypep_quant <- function(
-  fp,
-  sample_info = NULL,
-  quant_method = "label-free",
-  glycan_type = "N",
-  sample_name_converter = NULL,
-  orgdb = "org.Hs.eg.db"
-) {
-  .glyread_step(
-    "read_pglyco3_glypep_quant",
-    "pGlyco3-GlyPep-Quant",
-    match.call(),
-    packages = "glyread (>= 0.12.5.9000)"
-  )
-}
-
-#' @rdname step_read_pglyco3
-#' @export
-step_read_glyco_decipher_glypep_quant <- function(
-  fp,
-  sample_info = NULL,
-  quant_method = "label-free",
-  glycan_type = "N",
-  sample_name_converter = NULL,
-  orgdb = "org.Hs.eg.db"
-) {
-  .glyread_step(
-    "read_glyco_decipher_glypep_quant",
-    "Glyco-Decipher-GlyPep-Quant",
-    match.call(),
-    packages = "glyread (>= 0.12.5.9000)"
-  )
 }
 
 #' @rdname step_read_pglyco3
@@ -205,7 +159,7 @@ step_read_glyhunter <- function(
   .glyread_step("read_glyhunter", "GlyHunter", match.call())
 }
 
-.glyread_step <- function(id, format, call, packages = "glyread") {
+.glyread_step <- function(id, format, call) {
   # Capture supplied values now, leaving the reader to apply its own defaults.
   args <- mget(as.character(names(as.list(call)[-1L])), envir = parent.frame())
   .read_step(
@@ -213,6 +167,6 @@ step_read_glyhunter <- function(
     label = paste("Read", format, "results"),
     read = function() rlang::exec(getExportedValue("glyread", id), !!!args),
     signature = rlang::expr_deparse(call),
-    packages = packages
+    packages = "glyread"
   )
 }

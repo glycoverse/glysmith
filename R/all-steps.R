@@ -9,8 +9,6 @@ all_steps <- function() {
     step_read_pglyco3(NULL),
     step_read_pglyco3_pglycoquant(NULL),
     step_read_byonic_pglycoquant(NULL),
-    step_read_pglyco3_glypep_quant(NULL),
-    step_read_glyco_decipher_glypep_quant(NULL),
     step_read_byonic_byologic(NULL),
     step_read_glyco_decipher(NULL),
     step_read_glycan_finder(NULL),

@@ -140,11 +140,9 @@ test_that("format steps expose the arguments of their glyread readers", {
       "byonic_pglycoquant",
       "glycan_finder",
       "glyco_decipher",
-      "glyco_decipher_glypep_quant",
       "glyhunter",
       "msfragger",
       "pglyco3",
-      "pglyco3_glypep_quant",
       "pglyco3_pglycoquant",
       "strucgp"
     )
@@ -152,34 +150,26 @@ test_that("format steps expose the arguments of their glyread readers", {
   expect_true(all(
     paste0("step_", readers) %in% getNamespaceExports("glysmith")
   ))
-  for (reader in intersect(readers, getNamespaceExports("glyread"))) {
+  expect_length(setdiff(readers, getNamespaceExports("glyread")), 0)
+  for (reader in readers) {
     wrapper <- getExportedValue("glysmith", paste0("step_", reader))
     actual <- formals(wrapper)
     expected <- formals(getExportedValue("glyread", reader))
-    if (reader == "read_pglyco3_pglycoquant" && !"orgdb" %in% names(expected)) {
-      actual$orgdb <- NULL
-    }
-    expect_identical(actual, expected)
+    expect_true(all(names(actual) %in% names(expected)), info = reader)
+    expect_identical(actual, as.pairlist(as.list(expected)[names(actual)]))
     expect_identical(wrapper("input")$id, reader)
   }
 })
 
-test_that("reader dependency checks reflect the options available in glyread", {
+test_that("reader steps do not expose unreleased features", {
   skip_if_not_installed("glyread", minimum_version = "0.12.5")
-  release <- blueprint(step_read_pglyco3_pglycoquant("data.list"))
-  expect_true(suppressMessages(check_glysmith_deps(release, "error")))
-
-  development <- list(
+  bp <- blueprint(step_read_pglyco3_pglycoquant("data.list"))
+  expect_true(suppressMessages(check_glysmith_deps(bp, "error")))
+  expect_error(
     step_read_pglyco3_pglycoquant("data.list", orgdb = "org.Mm.eg.db"),
-    step_read_pglyco3_glypep_quant("site.csv"),
-    step_read_glyco_decipher_glypep_quant("site.csv")
+    "unused argument"
   )
-  for (step in development) {
-    bp <- blueprint(step)
-    if (utils::packageVersion("glyread") >= "0.12.5.9000") {
-      expect_true(suppressMessages(check_glysmith_deps(bp, "error")))
-    } else {
-      expect_error(check_glysmith_deps(bp, "error"), "glyread")
-    }
-  }
+  expect_false(any(
+    grepl("glypep_quant", getNamespaceExports("glysmith"), fixed = TRUE)
+  ))
 })

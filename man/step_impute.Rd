@@ -6,24 +6,19 @@
 \usage{
 step_impute(
   method = c("auto", "zero", "sample_min", "half_sample_min", "sw_knn", "fw_knn", "bpca",
-    "ppca", "svd", "min_prob", "miss_forest", "dreamai"),
-  ...,
-  dreamai_methods = NULL
+    "ppca", "svd", "min_prob", "miss_forest"),
+  ...
 )
 }
 \arguments{
 \item{method}{Imputation method. \code{"auto"} selects by experiment type and
 sample count. Explicit methods are \code{"zero"}, \code{"sample_min"},
 \code{"half_sample_min"}, \code{"sw_knn"}, \code{"fw_knn"}, \code{"bpca"}, \code{"ppca"},
-\code{"svd"}, \code{"min_prob"}, \code{"miss_forest"} and \code{"dreamai"}. DreamAI
-requires a glyclean installation that exports \code{impute_dreamai()}.}
+\code{"svd"}, \code{"min_prob"} and \code{"miss_forest"}.}
 
 \item{...}{Arguments for the selected glyclean function, such as \code{k} for
 nearest-neighbor imputation, or \code{by}, \code{q}, \code{tune.sigma} and \code{seed}
 for \code{\link[glyclean:impute_min_prob]{glyclean::impute_min_prob()}}.}
-
-\item{dreamai_methods}{Components passed to the DreamAI ensemble's
-\code{method} argument. The default uses glyclean's choice of components.}
 }
 \value{
 A \code{glysmith_step} object.

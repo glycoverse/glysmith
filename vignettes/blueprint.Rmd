@@ -165,7 +165,7 @@ Here's the full lineup of available step functions:
 | `step_read_data()` | Construct an experiment from an assay and annotations | No | GP/G |
 | `step_read_glyhunter()` | Read GlyHunter results | No | G |
 | `step_read_pglyco3()`, `step_read_msfragger()`, `step_read_strucgp()`, `step_read_glyco_decipher()`, `step_read_glycan_finder()` | Read quantification files from the respective software | No | GP |
-| `step_read_pglyco3_pglycoquant()`, `step_read_byonic_pglycoquant()`, `step_read_byonic_byologic()`, `step_read_pglyco3_glypep_quant()`, `step_read_glyco_decipher_glypep_quant()` | Read results from combined identification and quantification workflows | No | GP |
+| `step_read_pglyco3_pglycoquant()`, `step_read_byonic_pglycoquant()`, `step_read_byonic_byologic()` | Read results from combined identification and quantification workflows | No | GP |
 | **Preprocessing** | | | |
 | `step_ident_overview()` | Summarize the experiment (identification overview) | No | GP/G |
 | `step_plot_qc()` | Generate quality control plots | No | GP/G |

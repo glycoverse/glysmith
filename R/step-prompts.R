@@ -12,8 +12,6 @@
     step_read_pglyco3 = "Use for pGlyco3 -Pro-Quant results.",
     step_read_pglyco3_pglycoquant = "Use for pGlyco3 identifications quantified by pGlycoQuant.",
     step_read_byonic_pglycoquant = "Use for Byonic identifications quantified by pGlycoQuant.",
-    step_read_pglyco3_glypep_quant = "Use for GlyPep-Quant site.csv or glycopeptide.csv results from pGlyco3 identifications.",
-    step_read_glyco_decipher_glypep_quant = "Use for GlyPep-Quant site.csv or glycopeptide.csv results from Glyco-Decipher identifications.",
     step_read_byonic_byologic = "Use for a ByoLogic peptide list exported as CSV.",
     step_read_glyco_decipher = "Use for site.csv exported by Glyco-Decipher.",
     step_read_glycan_finder = "Use for lfq.protein-glycopeptides.csv exported by GlycanFinder.",
