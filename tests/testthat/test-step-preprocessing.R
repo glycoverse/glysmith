@@ -1,15 +1,8 @@
 # ----- step_preprocess -----
-test_that("step_preprocess directs explicit rep_col calls to step_plot_qc", {
-  expect_error(
-    blueprint(step_preprocess(rep_col = "specimen")),
-    "step_plot_qc(rep_col = ...)",
-    fixed = TRUE
-  )
-  expect_error(
-    blueprint(step_preprocess(rep_col = NULL)),
-    "step_plot_qc(rep_col = ...)",
-    fixed = TRUE
-  )
+test_that("step_preprocess rejects the removed rep_col argument", {
+  expect_false("rep_col" %in% names(formals(step_preprocess)))
+  expect_error(blueprint(step_preprocess(rep_col = "specimen")), "rep_col")
+  expect_error(blueprint(step_preprocess(rep_col = NULL)), "rep_col")
 })
 
 test_that("only the QC step creates replicate scatter plots after preprocessing", {

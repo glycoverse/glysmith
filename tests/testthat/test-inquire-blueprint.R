@@ -848,13 +848,10 @@ test_that(".normalize_windows_path handles double backslashes", {
   expect_true(grepl("/", result))
 })
 
-test_that("blueprint suggestions offer rep_col only for QC", {
-  args <- c(batch_col = "Batch column", rep_col = "Replicate column")
-  expect_identical(
-    .filter_inquire_blueprint_args("step_preprocess", args),
-    args["batch_col"]
-  )
-  expect_identical(.filter_inquire_blueprint_args("step_plot_qc", args), args)
+test_that(".filter_inquire_blueprint_args returns all args", {
+  args <- c("ncomp" = "Number of components", "loadings" = "Show loadings")
+  result <- glysmith:::.filter_inquire_blueprint_args("step_pca", args)
+  expect_equal(names(result), c("ncomp", "loadings"))
 })
 
 test_that(".process_blueprint_response handles JSON with explanation", {

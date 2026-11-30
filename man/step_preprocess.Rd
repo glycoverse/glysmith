@@ -13,7 +13,6 @@ step_preprocess(
   batch_prop_threshold = 0.3,
   check_batch_confounding = TRUE,
   batch_confounding_threshold = 0.4,
-  rep_col = NULL,
   group_col = "group",
   standardize_variable = TRUE,
   seed = 123
@@ -40,9 +39,6 @@ accept candidate methods. Use \code{\link[=step_impute]{step_impute()}} to selec
 \item{check_batch_confounding}{Whether to check for batch confounding.}
 
 \item{batch_confounding_threshold}{Threshold for batch confounding detection.}
-
-\item{rep_col}{Retired. Omit this argument, including explicit \code{NULL}.
-To plot replicates, pass their sample metadata column to \code{\link[=step_plot_qc]{step_plot_qc()}}.}
 
 \item{group_col}{The column name in sample_info for groups. Default is "group".
 Can be NULL when no group information is available.}
@@ -76,6 +72,8 @@ Data generated:
 }
 
 Subsequent steps read the processed experiment from \code{exp}.
+For replicate scatter plots, pass the replicate column to \code{\link[=step_plot_qc]{step_plot_qc()}}
+with \code{rep_col}.
 }
 \examples{
 step_preprocess()

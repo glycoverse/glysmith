@@ -663,9 +663,10 @@ inquire_blueprint <- function(
 }
 
 .filter_inquire_blueprint_args <- function(func_name, args) {
-  if (func_name == "step_preprocess") {
-    args <- args[names(args) != "rep_col"]
+  if (length(args) == 0) {
+    return(args)
   }
+  # Placeholder for future filtering rules; keep all args for now.
   args
 }
 

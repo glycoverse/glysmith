@@ -243,6 +243,8 @@ step_plot_qc <- function(
 #' - `raw_exp`: The input to this preprocessing step
 #'
 #' Subsequent steps read the processed experiment from `exp`.
+#' For replicate scatter plots, pass the replicate column to [step_plot_qc()]
+#' with `rep_col`.
 #'
 #' @param batch_col Column name for batch effect handling.
 #' @param normalize_to_try Legacy argument for versions of `auto_clean()` that
@@ -253,8 +255,6 @@ step_plot_qc <- function(
 #' @param batch_prop_threshold Threshold for batch proportion filtering.
 #' @param check_batch_confounding Whether to check for batch confounding.
 #' @param batch_confounding_threshold Threshold for batch confounding detection.
-#' @param rep_col Retired. Omit this argument, including explicit `NULL`.
-#'   To plot replicates, pass their sample metadata column to [step_plot_qc()].
 #' @inheritParams glyclean::auto_clean
 #'
 #' @template step-route
@@ -274,17 +274,10 @@ step_preprocess <- function(
   batch_prop_threshold = 0.3,
   check_batch_confounding = TRUE,
   batch_confounding_threshold = 0.4,
-  rep_col = NULL,
   group_col = "group",
   standardize_variable = TRUE,
   seed = 123
 ) {
-  if (!missing(rep_col)) {
-    cli::cli_abort(c(
-      "Omit {.arg rep_col} from {.fun step_preprocess}.",
-      "i" = "For replicate scatter plots, use {.code step_plot_qc(rep_col = ...)}."
-    ))
-  }
   signature <- .step_signature(match.call())
 
   step(
