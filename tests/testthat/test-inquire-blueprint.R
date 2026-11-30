@@ -848,10 +848,10 @@ test_that(".normalize_windows_path handles double backslashes", {
   expect_true(grepl("/", result))
 })
 
-test_that(".filter_inquire_blueprint_args returns all args", {
+test_that(".filter_inquire_blueprint_args selects documented options of this step", {
   args <- c("ncomp" = "Number of components", "loadings" = "Show loadings")
   result <- glysmith:::.filter_inquire_blueprint_args("step_pca", args)
-  expect_equal(names(result), c("ncomp", "loadings"))
+  expect_equal(names(result), "loadings")
 })
 
 test_that(".process_blueprint_response handles JSON with explanation", {

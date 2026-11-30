@@ -27,8 +27,8 @@
 #' @param plot_type Plot type for enrichment results ("dotplot", "barplot", etc.).
 #' @param plot_width Width of the plot in inches. Default is 7.
 #' @param plot_height Height of the plot in inches. Default is 7.
-#' @param ... Additional arguments passed to [glyfun::enrich_ora_go()].
 #'
+#' @inheritParams glyfun::enrich_ora_go
 #' @template step-route
 #' @examples
 #' step_sig_enrich_go()
@@ -37,12 +37,23 @@
 #' @export
 step_sig_enrich_go <- function(
   .upstream = NULL,
+  ...,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
-  ...
+  dea_p_cutoff = 0.05,
+  dea_log2fc_cutoff = c(-1, 1),
+  orgdb = "org.Hs.eg.db",
+  ont = "MF",
+  p_adj_method = "BH",
+  p_cutoff = 0.05,
+  q_cutoff = 0.2,
+  min_gs_size = 10,
+  max_gs_size = 500
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
   step_sig_enrich(
     .upstream = .upstream,
@@ -52,7 +63,15 @@ step_sig_enrich_go <- function(
     plot_width = plot_width,
     plot_height = plot_height,
     signature = signature,
-    ...
+    dea_p_cutoff = dea_p_cutoff,
+    dea_log2fc_cutoff = dea_log2fc_cutoff,
+    orgdb = orgdb,
+    ont = ont,
+    p_adj_method = p_adj_method,
+    p_cutoff = p_cutoff,
+    q_cutoff = q_cutoff,
+    min_gs_size = min_gs_size,
+    max_gs_size = max_gs_size
   )
 }
 
@@ -81,8 +100,8 @@ step_sig_enrich_go <- function(
 #' @param plot_type Plot type for enrichment results ("dotplot", "barplot", etc.).
 #' @param plot_width Width of the plot in inches. Default is 7.
 #' @param plot_height Height of the plot in inches. Default is 7.
-#' @param ... Additional arguments passed to [glyfun::enrich_ora_kegg()].
 #'
+#' @inheritParams glyfun::enrich_ora_kegg
 #' @template step-route
 #' @examples
 #' step_sig_enrich_kegg()
@@ -91,12 +110,22 @@ step_sig_enrich_go <- function(
 #' @export
 step_sig_enrich_kegg <- function(
   .upstream = NULL,
+  ...,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
-  ...
+  dea_p_cutoff = 0.05,
+  dea_log2fc_cutoff = c(-1, 1),
+  organism = "hsa",
+  p_adj_method = "BH",
+  p_cutoff = 0.05,
+  q_cutoff = 0.2,
+  min_gs_size = 10,
+  max_gs_size = 500
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
   step_sig_enrich(
     .upstream = .upstream,
@@ -107,7 +136,14 @@ step_sig_enrich_kegg <- function(
     plot_height = plot_height,
     retry = 2L,
     signature = signature,
-    ...
+    dea_p_cutoff = dea_p_cutoff,
+    dea_log2fc_cutoff = dea_log2fc_cutoff,
+    organism = organism,
+    p_adj_method = p_adj_method,
+    p_cutoff = p_cutoff,
+    q_cutoff = q_cutoff,
+    min_gs_size = min_gs_size,
+    max_gs_size = max_gs_size
   )
 }
 
@@ -136,8 +172,8 @@ step_sig_enrich_kegg <- function(
 #' @param plot_type Plot type for enrichment results ("dotplot", "barplot", etc.).
 #' @param plot_width Width of the plot in inches. Default is 7.
 #' @param plot_height Height of the plot in inches. Default is 7.
-#' @param ... Additional arguments passed to [glyfun::enrich_ora_reactome()].
 #'
+#' @inheritParams glyfun::enrich_ora_reactome
 #' @template step-route
 #' @examples
 #' step_sig_enrich_reactome()
@@ -146,12 +182,22 @@ step_sig_enrich_kegg <- function(
 #' @export
 step_sig_enrich_reactome <- function(
   .upstream = NULL,
+  ...,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
-  ...
+  dea_p_cutoff = 0.05,
+  dea_log2fc_cutoff = c(-1, 1),
+  organism = "human",
+  p_adj_method = "BH",
+  p_cutoff = 0.05,
+  q_cutoff = 0.2,
+  min_gs_size = 10,
+  max_gs_size = 500
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
   step_sig_enrich(
     .upstream = .upstream,
@@ -162,7 +208,14 @@ step_sig_enrich_reactome <- function(
     plot_height = plot_height,
     retry = 2L,
     signature = signature,
-    ...
+    dea_p_cutoff = dea_p_cutoff,
+    dea_log2fc_cutoff = dea_log2fc_cutoff,
+    organism = organism,
+    p_adj_method = p_adj_method,
+    p_cutoff = p_cutoff,
+    q_cutoff = q_cutoff,
+    min_gs_size = min_gs_size,
+    max_gs_size = max_gs_size
   )
 }
 
@@ -191,8 +244,8 @@ step_sig_enrich_reactome <- function(
 #' @param plot_type Plot type for enrichment results ("dotplot", "barplot", etc.).
 #' @param plot_width Width of the plot in inches. Default is 7.
 #' @param plot_height Height of the plot in inches. Default is 7.
-#' @param ... Additional arguments passed to [glyfun::enrich_ora_ncg()].
 #'
+#' @inheritParams glyfun::enrich_ora_ncg
 #' @template step-route
 #' @examples
 #' step_sig_enrich_ncg()
@@ -201,12 +254,21 @@ step_sig_enrich_reactome <- function(
 #' @export
 step_sig_enrich_ncg <- function(
   .upstream = NULL,
+  ...,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
-  ...
+  dea_p_cutoff = 0.05,
+  dea_log2fc_cutoff = c(-1, 1),
+  p_adj_method = "BH",
+  p_cutoff = 0.05,
+  q_cutoff = 0.2,
+  min_gs_size = 10,
+  max_gs_size = 500
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
   step_sig_enrich(
     .upstream = .upstream,
@@ -217,7 +279,13 @@ step_sig_enrich_ncg <- function(
     plot_height = plot_height,
     retry = 2L,
     signature = signature,
-    ...
+    dea_p_cutoff = dea_p_cutoff,
+    dea_log2fc_cutoff = dea_log2fc_cutoff,
+    p_adj_method = p_adj_method,
+    p_cutoff = p_cutoff,
+    q_cutoff = q_cutoff,
+    min_gs_size = min_gs_size,
+    max_gs_size = max_gs_size
   )
 }
 
@@ -246,8 +314,8 @@ step_sig_enrich_ncg <- function(
 #' @param plot_type Plot type for enrichment results ("dotplot", "barplot", etc.).
 #' @param plot_width Width of the plot in inches. Default is 7.
 #' @param plot_height Height of the plot in inches. Default is 7.
-#' @param ... Additional arguments passed to [glyfun::enrich_ora_wp()].
 #'
+#' @inheritParams glyfun::enrich_ora_wp
 #' @template step-route
 #' @examples
 #' step_sig_enrich_wp()
@@ -256,12 +324,22 @@ step_sig_enrich_ncg <- function(
 #' @export
 step_sig_enrich_wp <- function(
   .upstream = NULL,
+  ...,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
-  ...
+  dea_p_cutoff = 0.05,
+  dea_log2fc_cutoff = c(-1, 1),
+  organism = "Homo sapiens",
+  p_adj_method = "BH",
+  p_cutoff = 0.05,
+  q_cutoff = 0.2,
+  min_gs_size = 10,
+  max_gs_size = 500
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
   step_sig_enrich(
     .upstream = .upstream,
@@ -272,7 +350,14 @@ step_sig_enrich_wp <- function(
     plot_height = plot_height,
     retry = 2L,
     signature = signature,
-    ...
+    dea_p_cutoff = dea_p_cutoff,
+    dea_log2fc_cutoff = dea_log2fc_cutoff,
+    organism = organism,
+    p_adj_method = p_adj_method,
+    p_cutoff = p_cutoff,
+    q_cutoff = q_cutoff,
+    min_gs_size = min_gs_size,
+    max_gs_size = max_gs_size
   )
 }
 
@@ -301,8 +386,8 @@ step_sig_enrich_wp <- function(
 #' @param plot_type Plot type for enrichment results ("dotplot", "barplot", etc.).
 #' @param plot_width Width of the plot in inches. Default is 7.
 #' @param plot_height Height of the plot in inches. Default is 7.
-#' @param ... Additional arguments passed to [glyfun::enrich_ora_do()].
 #'
+#' @inheritParams glyfun::enrich_ora_do
 #' @template step-route
 #' @examples
 #' step_sig_enrich_do()
@@ -311,12 +396,23 @@ step_sig_enrich_wp <- function(
 #' @export
 step_sig_enrich_do <- function(
   .upstream = NULL,
+  ...,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
-  ...
+  dea_p_cutoff = 0.05,
+  dea_log2fc_cutoff = c(-1, 1),
+  ont = "HDO",
+  organism = "hsa",
+  p_adj_method = "BH",
+  p_cutoff = 0.05,
+  q_cutoff = 0.2,
+  min_gs_size = 10,
+  max_gs_size = 500
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
   step_sig_enrich(
     .upstream = .upstream,
@@ -327,7 +423,15 @@ step_sig_enrich_do <- function(
     plot_height = plot_height,
     retry = 2L,
     signature = signature,
-    ...
+    dea_p_cutoff = dea_p_cutoff,
+    dea_log2fc_cutoff = dea_log2fc_cutoff,
+    ont = ont,
+    organism = organism,
+    p_adj_method = p_adj_method,
+    p_cutoff = p_cutoff,
+    q_cutoff = q_cutoff,
+    min_gs_size = min_gs_size,
+    max_gs_size = max_gs_size
   )
 }
 
@@ -415,7 +519,7 @@ step_sig_enrich <- function(
   exp <- ctx_get_data(ctx, "exp")
   check1 <- .get_exp_type(exp) == "glycoproteomics"
   reason1 <- "input is not a glycoproteomics experiment"
-  check2 <- length(unique(.get_sample_info(exp)[["group"]])) == 2
+  check2 <- length(unique(.get_sample_info(exp)[[ctx$group_col]])) == 2
   reason2 <- "input has more than 2 groups"
   if (check1 && check2) {
     list(check = TRUE, reason = NULL)

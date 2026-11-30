@@ -1,7 +1,7 @@
 #' Default group-comparison blueprint
 #'
 #' Summarize the input and analyze preprocessed abundances with QC, PCA and
-#' limma. Downstream routes visualize the fit and the significant variables.
+#' limma with Benjamini-Hochberg adjustment. Downstream routes visualize the fit and the significant variables.
 #' Optional trait analysis fits a separate model to the derived experiment.
 #'
 #' @param preprocess Whether to include [step_preprocess()].
@@ -32,12 +32,12 @@ blueprint_default <- function(preprocess = TRUE, enrich = TRUE, traits = TRUE) {
   routes <- list(
     qc = step_plot_qc(when = "post"),
     scores = step_pca(),
-    abundances = step_dea_limma() |> fork(!!!consumers)
+    abundances = step_dea_limma(p_adj_method = "BH") |> fork(!!!consumers)
   )
   if (traits) {
     routes$traits <-
       step_derive_traits() |>
-      step_dea_limma() |>
+      step_dea_limma(p_adj_method = "BH") |>
       step_filter_sig_vars() |>
       step_heatmap()
   }

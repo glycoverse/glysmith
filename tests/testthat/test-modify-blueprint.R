@@ -261,17 +261,17 @@ test_that("the AI editor round trips named nested routes with their original con
 test_that("repeated AI edits retain literal vector and list arguments", {
   bp <- blueprint(
     glysmith::step_subset_groups(groups = c("A", "B")) |>
-      step_heatmap(
-        annotation_colors = list(group = c(A = "grey20", B = "grey80"))
+      step_logo(
+        logo_args = list(namespace = c("A", "B"))
       )
   )
   exp <- glyexp::real_experiment2[1:2, 1:6]
   exp$group <- rep(c("A", "B", "C"), each = 2L)
   original <- .format_blueprint_for_prompt(bp)
-  local_mocked_bindings(.run_heatmap = function(ctx, ..., annotation_colors) {
+  local_mocked_bindings(.run_logo = function(ctx, ..., logo_args) {
     expect_identical(
-      annotation_colors,
-      list(group = c(A = "grey20", B = "grey80"))
+      logo_args,
+      list(namespace = c("A", "B"))
     )
     ctx
   })

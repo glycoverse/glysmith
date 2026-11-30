@@ -6,7 +6,8 @@
 #' of variables or samples.
 #' The upstream step supplies the experiment.
 #'
-#' @param on_cor A character string specifying what to correlate.
+#' @param on_cor Compatibility name for `on`. Supply only one of the two.
+#' @param on A character string specifying what to correlate.
 #'   Either "variable" (default) to correlate variables/features, or "sample" to correlate samples.
 #' @param method A character string indicating which correlation coefficient is to be computed.
 #'   One of "pearson" (default) or "spearman".
@@ -15,28 +16,55 @@
 #'   If NULL, no adjustment is performed.
 #' @param plot_width Width of the plot in inches. Default is 7.
 #' @param plot_height Height of the plot in inches. Default is 7.
-#' @param ... Additional arguments passed to `glystats::gly_cor()`.
 #'
+#' @inheritParams glystats::gly_cor
+#' @inheritParams glyvis::plot_corrplot
 #' @template step-route
 #' @examples
 #' step_correlation()
-#' step_correlation(on_cor = "sample", method = "spearman")
+#' step_correlation(on = "sample", method = "spearman")
 #' @seealso [glystats::gly_cor()], [glyvis::plot_corrplot()]
 #' @export
 step_correlation <- function(
   .upstream = NULL,
-  on_cor = c("variable", "sample"),
+  ...,
+  on = "variable",
+  on_cor = on,
   method = c("pearson", "spearman"),
   p_adj_method = "BH",
   plot_width = 7,
   plot_height = 7,
-  ...
+  log_transform = NULL,
+  label = FALSE,
+  digits = 2,
+  triangle = "lower",
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 ) {
-  .check_step_dots(sys.call())
-  on_cor <- rlang::arg_match(on_cor)
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
+  if (!missing(on) && !missing(on_cor)) {
+    cli::cli_abort("Supply only one of {.arg on} and {.arg on_cor}.")
+  }
+  on_cor <- rlang::arg_match(on_cor, c("variable", "sample"))
   method <- rlang::arg_match(method)
+  plot_args <- list(
+    label = label,
+    digits = digits,
+    triangle = triangle,
+    title = title,
+    width = width,
+    height = height,
+    fontsize = fontsize,
+    family = family,
+    palette = palette
+  )
   signature <- .step_signature(match.call())
-  cor_args <- rlang::list2(...)
+  cor_args <- list(log_transform = log_transform)
   id <- "correlation"
 
   step(
@@ -52,6 +80,7 @@ step_correlation <- function(
         method = method,
         p_adj_method = p_adj_method,
         plot_width = plot_width,
+        plot_args = plot_args,
         plot_height = plot_height,
         cor_args = cor_args
       )
@@ -90,7 +119,8 @@ step_correlation <- function(
   p_adj_method,
   plot_width,
   plot_height,
-  cor_args
+  cor_args,
+  plot_args = list()
 ) {
   exp <- ctx$data$exp
   cor_res <- rlang::exec(
@@ -114,7 +144,7 @@ step_correlation <- function(
     )
   )
 
-  p <- glyvis::plot_corrplot(cor_res)
+  p <- rlang::exec(glyvis::plot_corrplot, cor_res, !!!plot_args)
   ctx_add_plot(
     ctx,
     id,
@@ -151,8 +181,9 @@ step_correlation <- function(
     dplyr::slice_head(n = 1)
   highest_cor <- top_row$cor
 
-  col1 <- if ("variable1" %in% colnames(cor_tbl)) "variable1" else "sample1"
-  col2 <- if ("variable2" %in% colnames(cor_tbl)) "variable2" else "sample2"
+  prefix <- if (paste0(".", on_cor, "1") %in% names(cor_tbl)) "." else ""
+  col1 <- paste0(prefix, on_cor, "1")
+  col2 <- paste0(prefix, on_cor, "2")
 
   lines <- c(
     paste0(

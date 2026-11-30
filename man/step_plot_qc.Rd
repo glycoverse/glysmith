@@ -6,13 +6,17 @@
 \usage{
 step_plot_qc(
   .upstream = NULL,
+  ...,
   when = "post",
   batch_col = "batch",
   rep_col = NULL,
   plot_width = 7,
   plot_height = 5,
   method = NULL,
-  ...
+  on = "sample",
+  by = NULL,
+  n_pairs = 9,
+  seed = 123
 )
 }
 \arguments{
@@ -20,6 +24,8 @@ step_plot_qc(
 \verb{|>}. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
+\item{...}{Must be empty. Supply analysis options by their exact names.}
 
 \item{when}{Character string indicating when this QC step is run.
 Use \code{"pre"} for pre-preprocessing QC, \code{"post"} for post-preprocessing QC,
@@ -38,9 +44,13 @@ Default is \code{"post"}.}
 \code{"missing_heatmap"}, \code{"missing_bar"}, \code{"tic_bar"}, \code{"rank_abundance"},
 \code{"int_boxplot"}, \code{"rle"}, \code{"cv_dent"}, \code{"batch_pca"} or \code{"rep_scatter"}.}
 
-\item{...}{Arguments for the selected glyclean plot, such as \code{on = "variable"}
-for \code{"missing_bar"}, \code{by} for \code{"rle"}, or \code{n_pairs} and \code{seed} for
-\code{"rep_scatter"}. An individual plot uses its glyclean defaults.}
+\item{on}{Axis for a single missingness bar plot (sample or variable).}
+
+\item{by}{Grouping column or vector for a single intensity boxplot, RLE or CV density plot.}
+
+\item{n_pairs}{Number of pairs for a replicate scatter plot.}
+
+\item{seed}{Random seed for choosing replicate pairs.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

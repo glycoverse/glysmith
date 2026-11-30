@@ -13,6 +13,7 @@
 #'   Default is `TRUE`.
 #' @inheritParams glystats::gly_pca
 #'
+#' @inheritParams glyvis::plot_pca
 #' @template step-route
 #' @examples
 #' step_pca()
@@ -20,17 +21,58 @@
 #' @export
 step_pca <- function(
   .upstream = NULL,
+  ...,
   center = TRUE,
   scale = TRUE,
   loadings = FALSE,
   screeplot = TRUE,
   plot_width = 5,
   plot_height = 5,
-  ...
+  add_info = TRUE,
+  log_transform = NULL,
+  groups = NULL,
+  label = FALSE,
+  add_ellipse = FALSE,
+  point_size = 2,
+  alpha = 0.8,
+  group_col = NULL,
+  axes = c(1L, 2L),
+  top_n = NULL,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
+  if (!is.null(group_col) && !is.null(groups)) {
+    cli::cli_abort(
+      "Supply only one of {.arg group_col} and {.arg groups} for plot coloring."
+    )
+  }
+  if (!is.null(top_n) && !loadings) {
+    cli::cli_abort("{.arg top_n} requires {.code loadings = TRUE}.")
+  }
+  plot_args <- list(
+    groups = groups,
+    label = label,
+    add_ellipse = add_ellipse,
+    point_size = point_size,
+    alpha = alpha,
+    group_col = group_col,
+    axes = axes,
+    top_n = top_n,
+    title = title,
+    width = width,
+    height = height,
+    fontsize = fontsize,
+    family = family,
+    palette = palette
+  )
   signature <- .step_signature(match.call())
-  pca_args <- rlang::list2(...)
+  pca_args <- list(add_info = add_info, log_transform = log_transform)
   id <- "pca"
   step(
     .upstream = .upstream,
@@ -46,6 +88,7 @@ step_pca <- function(
         loadings = loadings,
         screeplot = screeplot,
         plot_width = plot_width,
+        plot_args = plot_args,
         plot_height = plot_height,
         pca_args = pca_args
       )
@@ -73,7 +116,8 @@ step_pca <- function(
   screeplot,
   plot_width,
   plot_height,
-  pca_args
+  pca_args,
+  plot_args = list()
 ) {
   exp <- ctx$data$exp
   pca_res <- rlang::exec(
@@ -101,7 +145,12 @@ step_pca <- function(
     glystats::get_tidy_result(pca_res, "eigenvalues"),
     paste0("PCA eigenvalues of the input experiment.")
   )
-  p_scores <- glyvis::plot_pca(pca_res, type = "individual")
+  p_scores <- rlang::exec(
+    glyvis::plot_pca,
+    pca_res,
+    type = "individual",
+    !!!plot_args
+  )
   ctx <- ctx_add_plot(
     ctx,
     paste0(id, "_scores"),
@@ -111,7 +160,12 @@ step_pca <- function(
     height = plot_height
   )
   if (loadings) {
-    p_loadings <- glyvis::plot_pca(pca_res, type = "variables")
+    p_loadings <- rlang::exec(
+      glyvis::plot_pca,
+      pca_res,
+      type = "variables",
+      !!!plot_args
+    )
     ctx <- ctx_add_plot(
       ctx,
       paste0(id, "_loadings"),
@@ -122,7 +176,12 @@ step_pca <- function(
     )
   }
   if (screeplot) {
-    p_screeplot <- glyvis::plot_pca(pca_res, type = "screeplot")
+    p_screeplot <- rlang::exec(
+      glyvis::plot_pca,
+      pca_res,
+      type = "screeplot",
+      !!!plot_args
+    )
     ctx <- ctx_add_plot(
       ctx,
       paste0(id, "_screeplot"),
@@ -150,6 +209,7 @@ step_pca <- function(
 #' @param plot_height Height of the plot in inches. Default is 5.
 #' @inheritParams glystats::gly_tsne
 #'
+#' @inheritParams glyvis::plot_tsne
 #' @template step-route
 #' @examples
 #' step_tsne()
@@ -158,15 +218,49 @@ step_pca <- function(
 #' @export
 step_tsne <- function(
   .upstream = NULL,
+  ...,
   dims = 2,
   perplexity = 30,
   plot_width = 5,
   plot_height = 5,
-  ...
+  add_info = TRUE,
+  log_transform = NULL,
+  groups = NULL,
+  label = FALSE,
+  add_ellipse = FALSE,
+  point_size = 2,
+  alpha = 0.8,
+  group_col = NULL,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
+  if (!is.null(group_col) && !is.null(groups)) {
+    cli::cli_abort(
+      "Supply only one of {.arg group_col} and {.arg groups} for plot coloring."
+    )
+  }
+  plot_args <- list(
+    groups = groups,
+    label = label,
+    add_ellipse = add_ellipse,
+    point_size = point_size,
+    alpha = alpha,
+    group_col = group_col,
+    title = title,
+    width = width,
+    height = height,
+    fontsize = fontsize,
+    family = family,
+    palette = palette
+  )
   signature <- .step_signature(match.call())
-  tsne_args <- rlang::list2(...)
+  tsne_args <- list(add_info = add_info, log_transform = log_transform)
   id <- "tsne"
 
   step(
@@ -181,6 +275,7 @@ step_tsne <- function(
         dims = dims,
         perplexity = perplexity,
         plot_width = plot_width,
+        plot_args = plot_args,
         plot_height = plot_height,
         tsne_args = tsne_args
       )
@@ -206,7 +301,8 @@ step_tsne <- function(
   perplexity,
   plot_width,
   plot_height,
-  tsne_args
+  tsne_args,
+  plot_args = list()
 ) {
   exp <- ctx$data$exp
   tsne <- rlang::exec(
@@ -222,7 +318,7 @@ step_tsne <- function(
     glystats::get_tidy_result(tsne),
     paste0("t-SNE result of the input experiment.")
   )
-  p <- glyvis::plot_tsne(tsne)
+  p <- rlang::exec(glyvis::plot_tsne, tsne, !!!plot_args)
   ctx_add_plot(
     ctx,
     id,
@@ -248,6 +344,7 @@ step_tsne <- function(
 #' @param plot_height Height of the plot in inches. Default is 5.
 #' @inheritParams glystats::gly_umap
 #'
+#' @inheritParams glyvis::plot_umap
 #' @template step-route
 #' @examples
 #' step_umap()
@@ -256,15 +353,49 @@ step_tsne <- function(
 #' @export
 step_umap <- function(
   .upstream = NULL,
+  ...,
   n_neighbors = 15,
   n_components = 2,
   plot_width = 5,
   plot_height = 5,
-  ...
+  add_info = TRUE,
+  log_transform = NULL,
+  groups = NULL,
+  label = FALSE,
+  add_ellipse = FALSE,
+  point_size = 2,
+  alpha = 0.8,
+  group_col = NULL,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
+  if (!is.null(group_col) && !is.null(groups)) {
+    cli::cli_abort(
+      "Supply only one of {.arg group_col} and {.arg groups} for plot coloring."
+    )
+  }
+  plot_args <- list(
+    groups = groups,
+    label = label,
+    add_ellipse = add_ellipse,
+    point_size = point_size,
+    alpha = alpha,
+    group_col = group_col,
+    title = title,
+    width = width,
+    height = height,
+    fontsize = fontsize,
+    family = family,
+    palette = palette
+  )
   signature <- .step_signature(match.call())
-  umap_args <- rlang::list2(...)
+  umap_args <- list(add_info = add_info, log_transform = log_transform)
   id <- "umap"
 
   step(
@@ -279,6 +410,7 @@ step_umap <- function(
         n_neighbors = n_neighbors,
         n_components = n_components,
         plot_width = plot_width,
+        plot_args = plot_args,
         plot_height = plot_height,
         umap_args = umap_args
       )
@@ -304,7 +436,8 @@ step_umap <- function(
   n_components,
   plot_width,
   plot_height,
-  umap_args
+  umap_args,
+  plot_args = list()
 ) {
   exp <- ctx$data$exp
   umap <- rlang::exec(
@@ -320,7 +453,7 @@ step_umap <- function(
     glystats::get_tidy_result(umap),
     paste0("UMAP result of the input experiment.")
   )
-  p <- glyvis::plot_umap(umap)
+  p <- rlang::exec(glyvis::plot_umap, umap, !!!plot_args)
   ctx_add_plot(
     ctx,
     id,
@@ -342,8 +475,11 @@ step_umap <- function(
 #' @param scale Logical indicating whether to scale the data. Default is TRUE.
 #' @param plot_width Width of plots in inches. Default is 5.
 #' @param plot_height Height of plots in inches. Default is 5.
-#' @param ... Additional arguments passed to `glystats::gly_plsda()`.
 #'
+#' @inheritParams glystats::gly_plsda
+#' @inheritParams glyvis::plot_plsda
+#' @param groups Optional sample-named vector for plot colors. By default the scores use the model's grouping column.
+#' @details Two-dimensional scores and loadings require the second plotted component in the fit. Variance and VIP plots also support one-component fits.
 #' @template step-route
 #' @examples
 #' step_plsda()
@@ -352,15 +488,49 @@ step_umap <- function(
 #' @export
 step_plsda <- function(
   .upstream = NULL,
+  ...,
   ncomp = 2,
   scale = TRUE,
   plot_width = 5,
   plot_height = 5,
-  ...
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  groups = NULL,
+  label = FALSE,
+  add_ellipse = FALSE,
+  point_size = 2,
+  alpha = 0.8,
+  top_n = NULL,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
+  plot_args <- list(
+    groups = groups,
+    label = label,
+    add_ellipse = add_ellipse,
+    point_size = point_size,
+    alpha = alpha,
+    top_n = top_n,
+    title = title,
+    width = width,
+    height = height,
+    fontsize = fontsize,
+    family = family,
+    palette = palette
+  )
   signature <- .step_signature(match.call())
-  plsda_args <- rlang::list2(...)
+  plsda_args <- list(
+    group_col = group_col,
+    add_info = add_info,
+    log_transform = log_transform
+  )
   id <- "plsda"
 
   step(
@@ -375,6 +545,7 @@ step_plsda <- function(
         ncomp = ncomp,
         scale = scale,
         plot_width = plot_width,
+        plot_args = plot_args,
         plot_height = plot_height,
         plsda_args = plsda_args
       )
@@ -403,7 +574,8 @@ step_plsda <- function(
   scale,
   plot_width,
   plot_height,
-  plsda_args
+  plsda_args,
+  plot_args = list()
 ) {
   exp <- ctx$data$exp
   plsda_res <- rlang::exec(
@@ -413,6 +585,12 @@ step_plsda <- function(
     scale = scale,
     !!!plsda_args
   )
+  if (is.null(plot_args$groups)) {
+    plot_args$groups <- rlang::set_names(
+      .get_sample_info(exp)[[plsda_args$group_col %||% ctx$group_col]],
+      plsda_res$tidy_result$samples[[.stats_id_column(plsda_res, "sample")]]
+    )
+  }
   tidy_res <- plsda_res$tidy_result
   ctx <- ctx_add_data(
     ctx,
@@ -452,25 +630,42 @@ step_plsda <- function(
     paste0("PLS-DA permutation test results of the input experiment.")
   )
 
-  p_scores <- glyvis::plot_plsda(plsda_res, type = "scores")
-  ctx <- ctx_add_plot(
-    ctx,
-    paste0(id, "_scores"),
-    p_scores,
-    paste0("PLS-DA score plot colored by group of the input experiment."),
-    width = plot_width,
-    height = plot_height
+  if ("p2" %in% names(tidy_res$samples)) {
+    p_scores <- rlang::exec(
+      glyvis::plot_plsda,
+      plsda_res,
+      type = "scores",
+      !!!plot_args
+    )
+    ctx <- ctx_add_plot(
+      ctx,
+      paste0(id, "_scores"),
+      p_scores,
+      paste0("PLS-DA score plot colored by group of the input experiment."),
+      width = plot_width,
+      height = plot_height
+    )
+    p_loadings <- rlang::exec(
+      glyvis::plot_plsda,
+      plsda_res,
+      type = "loadings",
+      !!!plot_args
+    )
+    ctx <- ctx_add_plot(
+      ctx,
+      paste0(id, "_loadings"),
+      p_loadings,
+      paste0("PLS-DA loading plot of the input experiment."),
+      width = plot_width,
+      height = plot_height
+    )
+  }
+  p_variance <- rlang::exec(
+    glyvis::plot_plsda,
+    plsda_res,
+    type = "variance",
+    !!!plot_args
   )
-  p_loadings <- glyvis::plot_plsda(plsda_res, type = "loadings")
-  ctx <- ctx_add_plot(
-    ctx,
-    paste0(id, "_loadings"),
-    p_loadings,
-    paste0("PLS-DA loading plot of the input experiment."),
-    width = plot_width,
-    height = plot_height
-  )
-  p_variance <- glyvis::plot_plsda(plsda_res, type = "variance")
   ctx <- ctx_add_plot(
     ctx,
     paste0(id, "_variance"),
@@ -479,7 +674,12 @@ step_plsda <- function(
     width = plot_width,
     height = plot_height
   )
-  p_vip <- glyvis::plot_plsda(plsda_res, type = "vip")
+  p_vip <- rlang::exec(
+    glyvis::plot_plsda,
+    plsda_res,
+    type = "vip",
+    !!!plot_args
+  )
   ctx_add_plot(
     ctx,
     paste0(id, "_vip"),
@@ -551,8 +751,11 @@ step_plsda <- function(
 #' @param scale Logical indicating whether to scale the data. Default is TRUE.
 #' @param plot_width Width of plots in inches. Default is 5.
 #' @param plot_height Height of plots in inches. Default is 5.
-#' @param ... Additional arguments passed to `glystats::gly_oplsda()`.
 #'
+#' @inheritParams glystats::gly_oplsda
+#' @inheritParams glyvis::plot_oplsda
+#' @param groups Optional sample-named vector for plot colors. By default the scores use the model's grouping column.
+#' @details Two-dimensional scores and loadings require the second plotted component in the fit. Variance and VIP plots also support one-component fits.
 #' @template step-route
 #' @examples
 #' step_oplsda()
@@ -561,16 +764,52 @@ step_plsda <- function(
 #' @export
 step_oplsda <- function(
   .upstream = NULL,
+  ...,
   pred_i = 1,
   ortho_i = NA,
   scale = TRUE,
   plot_width = 5,
   plot_height = 5,
-  ...
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  groups = NULL,
+  label = FALSE,
+  add_ellipse = FALSE,
+  point_size = 2,
+  alpha = 0.8,
+  top_n = NULL,
+  y_type = "o1",
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
+  plot_args <- list(
+    groups = groups,
+    label = label,
+    add_ellipse = add_ellipse,
+    point_size = point_size,
+    alpha = alpha,
+    top_n = top_n,
+    y_type = y_type,
+    title = title,
+    width = width,
+    height = height,
+    fontsize = fontsize,
+    family = family,
+    palette = palette
+  )
   signature <- .step_signature(match.call())
-  oplsda_args <- rlang::list2(...)
+  oplsda_args <- list(
+    group_col = group_col,
+    add_info = add_info,
+    log_transform = log_transform
+  )
   id <- "oplsda"
 
   step(
@@ -586,6 +825,7 @@ step_oplsda <- function(
         ortho_i = ortho_i,
         scale = scale,
         plot_width = plot_width,
+        plot_args = plot_args,
         plot_height = plot_height,
         oplsda_args = oplsda_args
       )
@@ -596,7 +836,7 @@ step_oplsda <- function(
       .report_oplsda(x, id = id)
     },
     condition = function(ctx) {
-      .condition_oplsda(ctx)
+      .condition_oplsda(ctx, group_col)
     }
   )
 }
@@ -618,7 +858,8 @@ step_oplsda <- function(
   scale,
   plot_width,
   plot_height,
-  oplsda_args
+  oplsda_args,
+  plot_args = list()
 ) {
   exp <- ctx$data$exp
   oplsda_res <- rlang::exec(
@@ -629,6 +870,12 @@ step_oplsda <- function(
     scale = scale,
     !!!oplsda_args
   )
+  if (is.null(plot_args$groups)) {
+    plot_args$groups <- rlang::set_names(
+      .get_sample_info(exp)[[oplsda_args$group_col %||% ctx$group_col]],
+      oplsda_res$tidy_result$samples[[.stats_id_column(oplsda_res, "sample")]]
+    )
+  }
   tidy_res <- oplsda_res$tidy_result
   ctx <- ctx_add_data(
     ctx,
@@ -668,25 +915,42 @@ step_oplsda <- function(
     paste0("OPLS-DA permutation test results of the input experiment.")
   )
 
-  p_scores <- glyvis::plot_oplsda(oplsda_res, type = "scores")
-  ctx <- ctx_add_plot(
-    ctx,
-    paste0(id, "_scores"),
-    p_scores,
-    paste0("OPLS-DA score plot colored by group of the input experiment."),
-    width = plot_width,
-    height = plot_height
+  if ((plot_args$y_type %||% "o1") %in% names(tidy_res$samples)) {
+    p_scores <- rlang::exec(
+      glyvis::plot_oplsda,
+      oplsda_res,
+      type = "scores",
+      !!!plot_args
+    )
+    ctx <- ctx_add_plot(
+      ctx,
+      paste0(id, "_scores"),
+      p_scores,
+      paste0("OPLS-DA score plot colored by group of the input experiment."),
+      width = plot_width,
+      height = plot_height
+    )
+    p_loadings <- rlang::exec(
+      glyvis::plot_oplsda,
+      oplsda_res,
+      type = "loadings",
+      !!!plot_args
+    )
+    ctx <- ctx_add_plot(
+      ctx,
+      paste0(id, "_loadings"),
+      p_loadings,
+      paste0("OPLS-DA loading plot of the input experiment."),
+      width = plot_width,
+      height = plot_height
+    )
+  }
+  p_variance <- rlang::exec(
+    glyvis::plot_oplsda,
+    oplsda_res,
+    type = "variance",
+    !!!plot_args
   )
-  p_loadings <- glyvis::plot_oplsda(oplsda_res, type = "loadings")
-  ctx <- ctx_add_plot(
-    ctx,
-    paste0(id, "_loadings"),
-    p_loadings,
-    paste0("OPLS-DA loading plot of the input experiment."),
-    width = plot_width,
-    height = plot_height
-  )
-  p_variance <- glyvis::plot_oplsda(oplsda_res, type = "variance")
   ctx <- ctx_add_plot(
     ctx,
     paste0(id, "_variance"),
@@ -695,7 +959,12 @@ step_oplsda <- function(
     width = plot_width,
     height = plot_height
   )
-  p_vip <- glyvis::plot_oplsda(oplsda_res, type = "vip")
+  p_vip <- rlang::exec(
+    glyvis::plot_oplsda,
+    oplsda_res,
+    type = "vip",
+    !!!plot_args
+  )
   ctx_add_plot(
     ctx,
     paste0(id, "_vip"),
@@ -761,13 +1030,12 @@ step_oplsda <- function(
 #'
 #' @returns A list with `check` and `reason`.
 #' @noRd
-.condition_oplsda <- function(ctx) {
+.condition_oplsda <- function(ctx, group_col = ctx$group_col) {
   exp <- tryCatch(ctx$data$exp, error = function(e) NULL)
   if (is.null(exp)) {
     return(list(check = FALSE, reason = "Experiment not found."))
   }
   sample_info <- .get_sample_info(exp)
-  group_col <- ctx$group_col
   if (!group_col %in% colnames(sample_info)) {
     return(list(
       check = FALSE,

@@ -331,7 +331,7 @@ print.glysmith_blueprint <- function(x, ...) {
 .connected_node <- function(node, wire, group_col) {
   step <- node$step
   port <- step$connected
-  ctx <- new_ctx(wire$exp, group_col)
+  ctx <- new_ctx(wire$exp, wire$group_col %||% group_col)
   if (!is.null(wire$fit)) {
     ctx$data$dea_res <- wire$fit
   }
@@ -370,9 +370,14 @@ print.glysmith_blueprint <- function(x, ...) {
       omnibus = list(
         exp = wire$exp,
         fit = value,
+        group_col = port$group_col,
         filter_args = port$filter_args
       ),
-      filtered_exp = list(exp = value, fit = wire$fit),
+      filtered_exp = list(
+        exp = value,
+        fit = wire$fit,
+        group_col = wire$group_col
+      ),
       exp = list(exp = value)
     )
   }

@@ -6,8 +6,15 @@
 \usage{
 step_correct_batch_effect(
   .upstream = NULL,
+  ...,
   method = c("auto", "combat", "limma"),
-  ...
+  group_col = "group",
+  batch_col = "batch",
+  prop_threshold = 0.3,
+  check_confounding = TRUE,
+  confounding_threshold = 0.4,
+  batch = "batch",
+  group = NULL
 )
 }
 \arguments{
@@ -16,12 +23,17 @@ step_correct_batch_effect(
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
+\item{...}{Must be empty. Supply analysis options by their exact names.}
+
 \item{method}{Batch correction method, one of \code{"auto"}, \code{"combat"} or \code{"limma"}.}
 
-\item{...}{Arguments for the selected method. Automatic correction uses
-\code{batch_col}, \code{group_col} and \code{prop_threshold}. ComBat and limma use
-\code{batch} and \code{group}. Both functions accept \code{check_confounding} and
-\code{confounding_threshold}.}
+\item{group_col, batch_col}{Group and batch columns for automatic correction.}
+
+\item{prop_threshold}{Proportion of batch-associated features required for automatic correction.}
+
+\item{check_confounding, confounding_threshold}{Whether to test for batch/group confounding and the threshold used by that test.}
+
+\item{batch, group}{Batch and group assignments for ComBat or limma.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

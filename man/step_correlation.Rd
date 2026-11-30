@@ -6,12 +6,23 @@
 \usage{
 step_correlation(
   .upstream = NULL,
-  on_cor = c("variable", "sample"),
+  ...,
+  on = "variable",
+  on_cor = on,
   method = c("pearson", "spearman"),
   p_adj_method = "BH",
   plot_width = 7,
   plot_height = 7,
-  ...
+  log_transform = NULL,
+  label = FALSE,
+  digits = 2,
+  triangle = "lower",
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 )
 }
 \arguments{
@@ -20,8 +31,12 @@ step_correlation(
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
-\item{on_cor}{A character string specifying what to correlate.
+\item{...}{Must be empty. Supply analysis options by their exact names.}
+
+\item{on}{A character string specifying what to correlate.
 Either "variable" (default) to correlate variables/features, or "sample" to correlate samples.}
+
+\item{on_cor}{Compatibility name for \code{on}. Supply only one of the two.}
 
 \item{method}{A character string indicating which correlation coefficient is to be computed.
 One of "pearson" (default) or "spearman".}
@@ -34,7 +49,36 @@ If NULL, no adjustment is performed.}
 
 \item{plot_height}{Height of the plot in inches. Default is 7.}
 
-\item{...}{Additional arguments passed to \code{glystats::gly_cor()}.}
+\item{log_transform}{\code{NULL} (default) uses \code{metadata(exp)$scale} to avoid
+logging data twice. \code{TRUE} requests the method's log transformation for
+raw data; if the input is already on \code{"log"}, \code{"log2"}, \code{"log10"}, or
+\code{"logx"}, it warns and uses the supplied values unchanged. \code{FALSE} always
+uses the supplied values unchanged. This argument must be named when it
+follows \code{...}.}
+
+\item{label}{Whether to display correlation coefficients in cells.}
+
+\item{digits}{Number of decimal places for coefficient labels.}
+
+\item{triangle}{Part of the matrix to display: \code{"lower"} (default), \code{"upper"},
+or \code{"full"}. Colors always span -1 to 1.}
+
+\item{title}{Optional plot title. Defaults to \code{NULL}.}
+
+\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
+tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
+These are not export-page dimensions.}
+
+\item{fontsize}{Base text size in points. Defaults to 9.}
+
+\item{family}{Font family. Defaults to \code{"sans"}.}
+
+\item{palette}{Color vector. A named vector maps group names to fixed colors
+across plots and subsets; unnamed palettes follow factor order. \code{NULL}
+uses tidyplots palettes. Heatmaps and correlation plots use the blue,
+near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
+for points that do not meet both cutoffs. Other plots use
+the tidyplots defaults for discrete and continuous values.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
@@ -49,7 +93,7 @@ The upstream step supplies the experiment.
 }
 \examples{
 step_correlation()
-step_correlation(on_cor = "sample", method = "spearman")
+step_correlation(on = "sample", method = "spearman")
 }
 \seealso{
 \code{\link[glystats:gly_cor]{glystats::gly_cor()}}, \code{\link[glyvis:plot_corrplot]{glyvis::plot_corrplot()}}

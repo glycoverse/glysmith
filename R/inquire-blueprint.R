@@ -317,10 +317,25 @@ inquire_blueprint <- function(
   # by hand-written routes before building the allowed route/literal values.
   ns <- environment(blueprint)
   constructor <- get(name, envir = ns, inherits = FALSE)
+  if (startsWith(name, "step_")) {
+    keys <- rlang::names2(as.list(expr)[-1L])
+    invalid <- setdiff(
+      keys[nzchar(keys)],
+      setdiff(names(formals(constructor)), "...")
+    )
+    if (length(invalid)) {
+      cli::cli_abort("Unknown step argument {.arg {invalid}} in {.fn {name}}.")
+    }
+  }
   args <- as.list(match.call(constructor, expr))[-1L]
   keys <- rlang::names2(args)
   values <- lapply(seq_along(args), function(i) {
     upstream <- keys[i] == ".upstream"
+    if (upstream && !is.null(args[[i]]) && is.atomic(args[[i]])) {
+      cli::cli_abort(
+        "The first positional argument must be an upstream route. Name all analysis options."
+      )
+    }
     if (upstream && is.null(args[[i]])) {
       return(NULL)
     }
@@ -357,7 +372,7 @@ inquire_blueprint <- function(
 
 .tree_prompt <- function() {
   paste(
-    "Each independent entry starts on the input experiment. Connect steps with the native R pipe |> and name all analysis arguments.",
+    "Each independent entry starts on the input experiment. Connect steps with the native R pipe |> and use the exact documented name of each analysis option. Supply only options supported by the selected method.",
     "Use upstream |> fork(a, b |> c) to give both branches the same upstream output. Branch fragments inherit this connection.",
     "Use upstream |> br(name = 'label', route = a) for a side route and continue piping from the same upstream output. Forks and terminal plots end their route.",
     "DEA produces a fit. Use step_filter_sig_vars() to obtain an experiment for a heatmap."
@@ -666,8 +681,13 @@ inquire_blueprint <- function(
   if (length(args) == 0) {
     return(args)
   }
-  # Placeholder for future filtering rules; keep all args for now.
-  args
+  constructor <- get(
+    func_name,
+    envir = environment(blueprint),
+    inherits = FALSE
+  )
+  options <- setdiff(names(formals(constructor)), c(".upstream", "..."))
+  args[intersect(options, names(args))]
 }
 
 #' Ask a single clarification question to the user
@@ -782,26 +802,13 @@ inquire_blueprint <- function(
       return(cache$rd_db)
     }
 
-    # Try to get Rd database from installed package
-    rd_db <- tryCatch(tools::Rd_db("glysmith"), error = function(e) NULL)
-
-    if (length(rd_db) == 0) {
-      # Fallback for devtools::load_all() environment
-      # Try to find man directory in package path
-      # We assume we are in the package root or standard structure
-      man_path <- system.file("man", package = "glysmith")
-      if (!nzchar(man_path)) {
-        # If system.file fails (e.g. not installed), try generic relative path if working dir is root
-        if (dir.exists("man")) man_path <- "man"
-      }
-
-      if (nzchar(man_path) && dir.exists(man_path)) {
-        rd_files <- list.files(man_path, pattern = "\\.Rd$", full.names = TRUE)
-        if (length(rd_files) > 0) {
-          rd_db <- lapply(rd_files, tools::parse_Rd)
-          names(rd_db) <- basename(rd_files)
-        }
-      }
+    # A development checkout can coexist with an older installed help database.
+    man_path <- system.file("man", package = "glysmith")
+    if (nzchar(man_path) && dir.exists(man_path)) {
+      files <- list.files(man_path, pattern = "\\.Rd$", full.names = TRUE)
+      rd_db <- rlang::set_names(lapply(files, tools::parse_Rd), basename(files))
+    } else {
+      rd_db <- tryCatch(tools::Rd_db("glysmith"), error = function(e) NULL)
     }
 
     # Store in cache for subsequent calls
@@ -918,7 +925,9 @@ inquire_blueprint <- function(
         "\\\\[a-zA-Z]+\\{(.*?)\\}",
         "\\1"
       )
-      items[[arg_name]] <- arg_desc
+      for (key in trimws(strsplit(arg_name, ",", fixed = TRUE)[[1L]])) {
+        items[[key]] <- arg_desc
+      }
     }
   }
   items

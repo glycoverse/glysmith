@@ -6,11 +6,19 @@
 \usage{
 step_sig_enrich_reactome(
   .upstream = NULL,
+  ...,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
   plot_height = 7,
-  ...
+  dea_p_cutoff = 0.05,
+  dea_log2fc_cutoff = c(-1, 1),
+  organism = "human",
+  p_adj_method = "BH",
+  p_cutoff = 0.05,
+  q_cutoff = 0.2,
+  min_gs_size = 10,
+  max_gs_size = 500
 )
 }
 \arguments{
@@ -18,6 +26,8 @@ step_sig_enrich_reactome(
 \verb{|>}. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
+\item{...}{Must be empty. Supply analysis options by their exact names.}
 
 \item{universe}{The universe (background) to use for enrichment analysis.
 One of "all" (all genes in OrgDb), "detected" (detected variables in \code{exp}).}
@@ -28,7 +38,35 @@ One of "all" (all genes in OrgDb), "detected" (detected variables in \code{exp})
 
 \item{plot_height}{Height of the plot in inches. Default is 7.}
 
-\item{...}{Additional arguments passed to \code{\link[glyfun:enrich_ora_reactome]{glyfun::enrich_ora_reactome()}}.}
+\item{dea_p_cutoff}{P-value cutoff for statistical significance. Defaults to 0.05.
+For \code{glystats} result input, adjusted p-values are used.}
+
+\item{dea_log2fc_cutoff}{Log2 fold change cutoff statistical significance.
+A length-2 numeric vector, being negative and positive boundaries, respectively.
+For example, \code{c(-1, 1)} means "log2fc < -1 or log2fc > 1", and \code{c(-Inf, 1)} means "log2fc > 1".
+Defaults to \code{c(-1, 1)}.}
+
+\item{organism}{Reactome organism name. Passed to \code{organism} of \code{\link[ReactomePA:enrichPathway]{ReactomePA::enrichPathway()}}.
+One of "human", "rat", "mouse", "celegans", "yeast", "zebrafish", "fly". Defaults to "human".}
+
+\item{p_adj_method}{P-value adjustment method.
+One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none".
+Passed to \code{pAdjustMethod} of downstream enrichment function.
+Defaults to "BH".}
+
+\item{p_cutoff}{P-value cutoff to filter significant terms.
+Passed to \code{pvalueCutoff} of downstream enrichment function. Defaults to 0.05.}
+
+\item{q_cutoff}{Q-value (FDR) cutoff to filter significant terms.
+Passed to \code{qvalueCutoff} of downstream enrichment function. Defaults to 0.2.}
+
+\item{min_gs_size}{Minimal size of each gene set for analyzing.
+Gene sets with fewer genes than this threshold will be excluded.
+Passed to \code{minGSSize} of downstream enrichment function. Defaults to 10.}
+
+\item{max_gs_size}{Maximum size of each gene set for analyzing.
+Gene sets with more genes than this threshold will be excluded.
+Passed to \code{maxGSSize} of downstream enrichment function. Defaults to 500.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

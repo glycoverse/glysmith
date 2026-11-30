@@ -6,12 +6,17 @@
 \usage{
 step_draw_glycans(
   .upstream = NULL,
+  ...,
   max_n = 36L,
   nrow = NULL,
   ncol = NULL,
   plot_width = NULL,
   plot_height = NULL,
-  ...
+  show_linkage = TRUE,
+  orient = "left",
+  highlight = NULL,
+  style = glydraw::style_glydraw(),
+  red_end = NULL
 )
 }
 \arguments{
@@ -19,6 +24,8 @@ step_draw_glycans(
 \verb{|>}. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
+\item{...}{Must be empty. Supply analysis options by their exact names.}
 
 \item{max_n}{Maximum number of glycan structures drawn per plot page.
 Must be a positive integer. Default is \code{36L}.}
@@ -31,8 +38,27 @@ each page holds at most \code{nrow * ncol} structures.}
 Default \code{NULL} preserves the native cartoon grid aspect ratio when saving
 via \code{\link[=quench_result]{quench_result()}}.}
 
-\item{...}{Additional arguments passed to \code{\link[glydraw:draw_cartoons]{glydraw::draw_cartoons()}}, such as
-\code{show_linkage}, \code{orient}, \code{highlight}, \code{style}, or \code{red_end}.}
+\item{show_linkage}{Show glycosidic linkage annotations or not. Default is
+TRUE. Substituent annotations are always shown.}
+
+\item{orient}{Direction in which the glycan extends from its reducing end:
+one of \code{"left"}, \code{"right"}, \code{"up"}, or \code{"down"}. Defaults to \code{"left"}.}
+
+\item{highlight}{An integer vector specifying the node indices to highlight.
+This argument is applicable only when \code{structure} is a \code{\link[glyrepr:glycan_structure]{glyrepr::glycan_structure()}}.
+Note that for a \code{\link[glyrepr:glycan_structure]{glyrepr::glycan_structure()}}, the node indices correspond exactly
+to the monosaccharides in its printed IUPAC nomenclature.
+For example, given \code{glyrepr::as_glycan_structure("Gal(b1-3)[GlcNAc(b1-6)]GalNAc(a1-")},
+setting \code{highlight = c(1, 3)} will highlight the "Gal" and "GalNAc" nodes.}
+
+\item{style}{A \code{\link[glydraw:style_glydraw]{style_glydraw()}} object that controls the cartoon's visual
+appearance.}
+
+\item{red_end}{Reducing-end annotation. \code{NULL}, the default, uses \code{red_end}
+from \code{style}. A non-\code{NULL} value overrides \code{style$red_end}. Ignored when
+\code{style$red_end_length} is \code{0} or the glycan is an alditol. To annotate an
+amino-acid sequence, tag its single glycosite as, for example,
+\code{"ABC<site>D</site>EFG"}.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

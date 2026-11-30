@@ -6,9 +6,8 @@
 \usage{
 step_preprocess(
   .upstream = NULL,
+  ...,
   batch_col = "batch",
-  normalize_to_try = NULL,
-  impute_to_try = NULL,
   remove_preset = "discovery",
   batch_prop_threshold = 0.3,
   check_batch_confounding = TRUE,
@@ -24,15 +23,11 @@ step_preprocess(
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
+\item{...}{Must be empty. Supply analysis options by their exact names.}
+
 \item{batch_col}{Column name for batch effect handling.}
 
-\item{normalize_to_try}{Legacy argument for versions of \code{auto_clean()} that
-accept candidate methods. Use \code{\link[=step_normalize]{step_normalize()}} to select a method.}
-
-\item{impute_to_try}{Legacy argument for versions of \code{auto_clean()} that
-accept candidate methods. Use \code{\link[=step_impute]{step_impute()}} to select a method.}
-
-\item{remove_preset}{Preset for data removal: "discovery", "biomarker", or NULL.}
+\item{remove_preset}{Removal preset: "simple", "discovery", or "biomarker".}
 
 \item{batch_prop_threshold}{Threshold for batch proportion filtering.}
 

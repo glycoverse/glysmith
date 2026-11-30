@@ -14,7 +14,7 @@ test_that("construction checks every link, including independent sub-blueprints"
   )
   expect_error(blueprint(step_dea_anova() |> step_volcano()), "requires")
   expect_error(blueprint(step_pca(), step_filter_sig_vars()), "requires")
-  expect_error(blueprint(step_heatmap(on = "trait_exp")), "argument")
+  expect_error(blueprint(step_heatmap(on = "trait_exp")), "on")
   bp <- blueprint(
     br(NULL, name = "overview", route = step_ident_overview()) |>
       step_derive_traits() |>

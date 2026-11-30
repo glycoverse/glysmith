@@ -4,7 +4,27 @@
 \alias{step_heatmap}
 \title{Step: Heatmap}
 \usage{
-step_heatmap(.upstream = NULL, plot_width = 7, plot_height = 7, ...)
+step_heatmap(
+  .upstream = NULL,
+  ...,
+  plot_width = 7,
+  plot_height = 7,
+  scale = "row",
+  cluster_rows = TRUE,
+  cluster_cols = TRUE,
+  row_cluster_tree = TRUE,
+  col_cluster_tree = TRUE,
+  show_rownames = FALSE,
+  show_colnames = NULL,
+  na_col = "grey90",
+  log_transform = NULL,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
+)
 }
 \arguments{
 \item{.upstream}{The route supplying input to this step, usually passed by
@@ -12,11 +32,52 @@ step_heatmap(.upstream = NULL, plot_width = 7, plot_height = 7, ...)
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
+\item{...}{Must be empty. Supply analysis options by their exact names.}
+
 \item{plot_width}{Width of the plot in inches. Default is 7.}
 
 \item{plot_height}{Height of the plot in inches. Default is 7.}
 
-\item{...}{Additional arguments passed to \code{\link[glyvis:plot_heatmap]{glyvis::plot_heatmap()}}.}
+\item{scale}{Standardize rows (\code{"row"}, the default), columns (\code{"column"}),
+or neither (\code{"none"}). Applied after and independently of \code{log_transform}.}
+
+\item{cluster_rows, cluster_cols}{Whether to cluster rows or columns, or
+compatible \code{hclust} objects. Clustering controls the heatmap order.}
+
+\item{row_cluster_tree, col_cluster_tree}{Whether to display the row or column
+clustering tree. Both default to \code{TRUE}. Hiding a tree preserves clustering
+order. No tree is drawn when clustering for that axis is disabled or cannot
+be computed.}
+
+\item{show_rownames}{Whether to display row labels. Defaults to \code{FALSE}.}
+
+\item{show_colnames}{Whether to display column labels. \code{NULL} displays them
+automatically for at most 40 samples.}
+
+\item{na_col}{Color for missing values.}
+
+\item{log_transform}{\code{NULL} (default) uses recorded abundance scale metadata:
+raw values are transformed with \code{log2(x + 1e-6)}, while already logged values
+are unchanged. \code{FALSE} always uses the supplied values unchanged. \code{TRUE}
+requests the same transformation for raw values, but warns and is ignored
+for already logged values. This argument must be named after \code{...}.}
+
+\item{title}{Optional plot title. Defaults to \code{NULL}.}
+
+\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
+tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
+These are not export-page dimensions.}
+
+\item{fontsize}{Base text size in points. Defaults to 9.}
+
+\item{family}{Font family. Defaults to \code{"sans"}.}
+
+\item{palette}{Color vector. A named vector maps group names to fixed colors
+across plots and subsets; unnamed palettes follow factor order. \code{NULL}
+uses tidyplots palettes. Heatmaps and correlation plots use the blue,
+near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
+for points that do not meet both cutoffs. Other plots use
+the tidyplots defaults for discrete and continuous values.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
@@ -28,7 +89,7 @@ The heatmap visualizes expression values across samples.
 The upstream step supplies the experiment.
 }
 \examples{
-step_heatmap()
+step_heatmap(cluster_cols = FALSE, show_rownames = TRUE)
 }
 \seealso{
 \code{\link[glyvis:plot_heatmap]{glyvis::plot_heatmap()}}

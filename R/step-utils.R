@@ -14,10 +14,32 @@
   identical(res$preprocessing$input_scale %||% res$meta_data$scale, "logx")
 }
 
-.check_step_dots <- function(call) {
-  if ("on" %in% names(call)) {
+.check_step_upstream <- function(.upstream, call) {
+  keys <- rlang::names2(as.list(call))[-1L]
+  if (any(nzchar(keys) & keys != ".upstream" & startsWith(".upstream", keys))) {
+    cli::cli_abort("Use the full argument name {.arg .upstream}.", call = call)
+  }
+  if (!is.null(.upstream) && !.connected_route(.upstream)) {
     cli::cli_abort(
-      "Unknown step argument `on`. Pass the upstream route as the first argument."
+      c(
+        "The first positional argument must be an upstream route.",
+        "i" = "Supply analysis options by their exact names."
+      ),
+      call = call
     )
   }
+}
+
+# Select only explicitly supplied options. A named NULL can override a
+# non-NULL backend default, whereas an omitted option uses that default.
+.method_options <- function(method, call, options, allowed) {
+  supplied <- intersect(names(call), names(options))
+  invalid <- setdiff(supplied, allowed)
+  if (length(invalid)) {
+    cli::cli_abort(
+      "{.arg {invalid}} cannot be used with method {.val {method}}.",
+      call = call
+    )
+  }
+  options[supplied]
 }

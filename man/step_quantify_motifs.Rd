@@ -6,6 +6,7 @@
 \usage{
 step_quantify_motifs(
   .upstream = NULL,
+  ...,
   motifs = NULL,
   method = "relative",
   alignments = NULL,
@@ -17,6 +18,8 @@ step_quantify_motifs(
 \verb{|>}. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
+\item{...}{Must be empty. Supply analysis options by their exact names.}
 
 \item{motifs}{Custom motif set passed to \code{\link[glydet:quantify_motifs]{glydet::quantify_motifs()}}. Can be
 a character vector of known motif names or glycan structure strings

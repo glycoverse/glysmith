@@ -6,10 +6,12 @@
 \usage{
 step_cox(
   .upstream = NULL,
+  ...,
   time_col = "time",
   event_col = "event",
   p_adj_method = "BH",
-  ...
+  add_info = TRUE,
+  log_transform = NULL
 )
 }
 \arguments{
@@ -17,6 +19,8 @@ step_cox(
 \verb{|>}. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
+\item{...}{Must be empty. Supply analysis options by their exact names.}
 
 \item{time_col}{Column name in sample information containing survival time.
 Default is "time".}
@@ -27,7 +31,15 @@ Default is "time".}
 \item{p_adj_method}{Method for adjusting p-values. See \code{p.adjust.methods}.
 Default is "BH". If NULL, no adjustment is performed.}
 
-\item{...}{Additional arguments passed to \code{glystats::gly_cox()}.}
+\item{add_info}{A logical value. If TRUE (default), variable information from the experiment
+will be added to the result tibble. If FALSE, only the Cox model results are returned.}
+
+\item{log_transform}{\code{NULL} (default) uses \code{metadata(exp)$scale} to avoid
+logging data twice. \code{TRUE} requests the method's log transformation for
+raw data; if the input is already on \code{"log"}, \code{"log2"}, \code{"log10"}, or
+\code{"logx"}, it warns and uses the supplied values unchanged. \code{FALSE} always
+uses the supplied values unchanged. This argument must be named when it
+follows \code{...}.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

@@ -6,6 +6,7 @@
 \usage{
 step_dea_limma(
   .upstream = NULL,
+  ...,
   p_adj_method = "BH",
   covariate_cols = NULL,
   subject_col = NULL,
@@ -14,7 +15,9 @@ step_dea_limma(
   filter_p_adj_cutoff = 0.05,
   filter_p_val_cutoff = NULL,
   filter_fc_cutoff = NULL,
-  ...
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL
 )
 }
 \arguments{
@@ -22,6 +25,8 @@ step_dea_limma(
 \verb{|>}. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
+\item{...}{Must be empty. Supply analysis options by their exact names.}
 
 \item{p_adj_method}{A character string specifying the method for multiple testing correction.
 Must be one of the methods supported by \code{stats::p.adjust()}. Default is "BH" (Benjamini-Hochberg).
@@ -47,7 +52,18 @@ Use the second format if group names contain hyphens.
 \item{filter_p_adj_cutoff, filter_p_val_cutoff, filter_fc_cutoff}{Default
 adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.}
 
-\item{...}{Additional arguments passed to \code{\link[glystats:gly_limma]{glystats::gly_limma()}}.}
+\item{group_col}{A character string specifying the column name in sample information
+that contains group labels. Default is "group".}
+
+\item{add_info}{A logical value. If TRUE (default), variable information from the experiment
+will be added to the result tibble. If FALSE, only the statistical results are returned.}
+
+\item{log_transform}{\code{NULL} (default) uses \code{metadata(exp)$scale} to avoid
+logging data twice. \code{TRUE} requests the method's log transformation for
+raw data; if the input is already on \code{"log"}, \code{"log2"}, \code{"log10"}, or
+\code{"logx"}, it warns and uses the supplied values unchanged. \code{FALSE} always
+uses the supplied values unchanged. This argument must be named when it
+follows \code{...}.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

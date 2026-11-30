@@ -36,10 +36,11 @@
 #' @param method A single QC plot to generate at any stage. Choose
 #'   `"missing_heatmap"`, `"missing_bar"`, `"tic_bar"`, `"rank_abundance"`,
 #'   `"int_boxplot"`, `"rle"`, `"cv_dent"`, `"batch_pca"` or `"rep_scatter"`.
-#' @param ... Arguments for the selected glyclean plot, such as `on = "variable"`
-#'   for `"missing_bar"`, `by` for `"rle"`, or `n_pairs` and `seed` for
-#'   `"rep_scatter"`. An individual plot uses its glyclean defaults.
 #'
+#' @param on Axis for a single missingness bar plot (sample or variable).
+#' @param by Grouping column or vector for a single intensity boxplot, RLE or CV density plot.
+#' @param n_pairs Number of pairs for a replicate scatter plot.
+#' @param seed Random seed for choosing replicate pairs.
 #' @template step-route
 #' @examples
 #' step_plot_qc(when = "pre")
@@ -49,18 +50,23 @@
 #' @export
 step_plot_qc <- function(
   .upstream = NULL,
+  ...,
   when = "post",
   batch_col = "batch",
   rep_col = NULL,
   plot_width = 7,
   plot_height = 5,
   method = NULL,
-  ...
+  on = "sample",
+  by = NULL,
+  n_pairs = 9,
+  seed = 123
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   checkmate::assert_choice(when, c("pre", "post", "generic"), null.ok = TRUE)
   when <- when %||% "generic"
   plots <- NULL
-  args <- rlang::list2(...)
   label <- switch(
     when,
     pre = "QC (pre-preprocessing)",
@@ -70,19 +76,38 @@ step_plot_qc <- function(
   id <- paste0("plot_qc_", when)
   if (!is.null(method)) {
     method <- rlang::arg_match(method, names(.qc_plot_descriptions))
-    if (method == "batch_pca") {
-      args$batch_col <- batch_col
-    }
-    if (method == "rep_scatter") {
-      args$rep_col <- rep_col
+  }
+  allowed <- switch(
+    method %||% "panel",
+    panel = c("batch_col", "rep_col"),
+    missing_bar = "on",
+    int_boxplot = ,
+    rle = ,
+    cv_dent = "by",
+    batch_pca = "batch_col",
+    rep_scatter = c("rep_col", "n_pairs", "seed"),
+    character()
+  )
+  args <- .method_options(
+    method %||% "panel",
+    match.call(),
+    list(
+      batch_col = batch_col,
+      rep_col = rep_col,
+      on = on,
+      by = by,
+      n_pairs = n_pairs,
+      seed = seed
+    ),
+    allowed
+  )
+  if (!is.null(method)) {
+    if (method == "rep_scatter" && is.null(rep_col)) {
+      cli::cli_abort("Supply {.arg rep_col} for a replicate scatter plot.")
     }
     plots <- rlang::set_names(list(args), method)
     id <- paste0(id, "_", .qc_plot_name(method, args))
     label <- paste(label, method)
-  } else if (length(args)) {
-    cli::cli_abort(
-      "Select a QC {.arg method} to supply plot-specific arguments."
-    )
   }
 
   step(
@@ -247,11 +272,7 @@ step_plot_qc <- function(
 #' with `rep_col`.
 #'
 #' @param batch_col Column name for batch effect handling.
-#' @param normalize_to_try Legacy argument for versions of `auto_clean()` that
-#'   accept candidate methods. Use [step_normalize()] to select a method.
-#' @param impute_to_try Legacy argument for versions of `auto_clean()` that
-#'   accept candidate methods. Use [step_impute()] to select a method.
-#' @param remove_preset Preset for data removal: "discovery", "biomarker", or NULL.
+#' @param remove_preset Removal preset: "simple", "discovery", or "biomarker".
 #' @param batch_prop_threshold Threshold for batch proportion filtering.
 #' @param check_batch_confounding Whether to check for batch confounding.
 #' @param batch_confounding_threshold Threshold for batch confounding detection.
@@ -267,9 +288,8 @@ step_plot_qc <- function(
 #' @export
 step_preprocess <- function(
   .upstream = NULL,
+  ...,
   batch_col = "batch",
-  normalize_to_try = NULL,
-  impute_to_try = NULL,
   remove_preset = "discovery",
   batch_prop_threshold = 0.3,
   check_batch_confounding = TRUE,
@@ -278,6 +298,8 @@ step_preprocess <- function(
   standardize_variable = TRUE,
   seed = 123
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
 
   step(
@@ -289,8 +311,6 @@ step_preprocess <- function(
       .run_preprocess(
         ctx,
         batch_col = batch_col,
-        normalize_to_try = normalize_to_try,
-        impute_to_try = impute_to_try,
         remove_preset = remove_preset,
         batch_prop_threshold = batch_prop_threshold,
         check_batch_confounding = check_batch_confounding,
@@ -318,18 +338,25 @@ step_preprocess <- function(
 .run_preprocess <- function(
   ctx,
   batch_col,
-  normalize_to_try,
-  impute_to_try,
   remove_preset,
   batch_prop_threshold,
   check_batch_confounding,
   batch_confounding_threshold,
   group_col = "group",
   standardize_variable = TRUE,
-  seed = 123
+  seed = 123,
+  normalize_to_try = NULL,
+  impute_to_try = NULL
 ) {
+  # Previously saved native routes call this helper with both legacy defaults.
+  if (!is.null(normalize_to_try) || !is.null(impute_to_try)) {
+    cli::cli_abort(
+      "Rebuild this preprocessing route using {.fn step_normalize} or {.fn step_impute} for explicit methods."
+    )
+  }
   exp <- ctx_get_data(ctx, "exp")
-  clean_args <- list(
+  clean_exp <- glyclean::auto_clean(
+    exp,
     batch_col = batch_col,
     remove_preset = remove_preset,
     batch_prop_threshold = batch_prop_threshold,
@@ -339,14 +366,6 @@ step_preprocess <- function(
     standardize_variable = standardize_variable,
     seed = seed
   )
-  supported_args <- names(formals(glyclean::auto_clean))
-  if ("normalize_to_try" %in% supported_args) {
-    clean_args[["normalize_to_try"]] <- normalize_to_try
-  }
-  if ("impute_to_try" %in% supported_args) {
-    clean_args[["impute_to_try"]] <- impute_to_try
-  }
-  clean_exp <- rlang::exec(glyclean::auto_clean, exp, !!!clean_args)
   .store_preprocessed_exp(ctx, clean_exp)
 }
 
@@ -380,9 +399,9 @@ step_preprocess <- function(
 #'   `"median"`, `"median_abs"`, `"median_quotient"`, `"total_area"`,
 #'   `"quantile"`, `"loessf"`, `"loesscyc"`, `"rlr"`, `"rlrma"`,
 #'   `"rlrmacyc"` or `"vsn"`.
-#' @param ... Arguments for the selected glyclean function. For example,
-#'   [glyclean::normalize_median_quotient()] accepts `by` to normalize
-#'   within groups, and [glyclean::normalize_rlrmacyc()] accepts `n_iter`.
+#' @param by Grouping column or vector for median quotient, quantile, loess, robust regression and VSN normalization.
+#' @param n_iter Number of cycles for `rlrmacyc`.
+#' @param seed Random seed for VSN.
 #' @template step-route
 #' @examples
 #' blueprint(
@@ -392,6 +411,7 @@ step_preprocess <- function(
 #' @export
 step_normalize <- function(
   .upstream = NULL,
+  ...,
   method = c(
     "auto",
     "median",
@@ -406,15 +426,35 @@ step_normalize <- function(
     "rlrmacyc",
     "vsn"
   ),
-  ...
+  by = NULL,
+  n_iter = 3,
+  seed = 123
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   method <- rlang::arg_match(method)
+  allowed <- switch(
+    method,
+    auto = character(),
+    median = ,
+    median_abs = ,
+    total_area = character(),
+    rlrmacyc = c("by", "n_iter"),
+    vsn = c("by", "seed"),
+    "by"
+  )
+  args <- .method_options(
+    method,
+    match.call(),
+    list(by = by, n_iter = n_iter, seed = seed),
+    allowed
+  )
   .clean_step(
     .upstream = .upstream,
     signature = .step_signature(match.call()),
     operation = .glyclean_method("normalize", method),
     label = paste0("Normalize abundances (", method, ")"),
-    args = rlang::list2(...),
+    args = args,
     packages = switch(method, vsn = "vsn", rlr = , rlrma = , rlrmacyc = "MASS")
   )
 }
@@ -422,18 +462,22 @@ step_normalize <- function(
 #' Impute missing abundances
 #'
 #' Use [glyclean::auto_impute()] or select an `impute_*` function by its
-#' suffix. The imputed experiment becomes the input to the next step.
+#' suffix. Automatic imputation uses the full sample set. For grouped
+#' imputation, select a method that accepts `by`.
 #'
 #' @param method Imputation method. `"auto"` selects by experiment type and
 #'   sample count. Explicit methods are `"zero"`, `"sample_min"`,
 #'   `"half_sample_min"`, `"sw_knn"`, `"fw_knn"`, `"bpca"`, `"ppca"`,
 #'   `"svd"`, `"min_prob"`, `"miss_forest"` and `"dreamai"`. DreamAI
 #'   requires a glyclean installation that exports `impute_dreamai()`.
-#' @param ... Arguments for the selected glyclean function, such as `k` for
-#'   nearest-neighbor imputation, or `by`, `q`, `tune.sigma` and `seed`
-#'   for [glyclean::impute_min_prob()].
 #' @param dreamai_methods Components passed to the DreamAI ensemble's
 #'   `method` argument. The default uses glyclean's choice of components.
+#' @param by Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb, missForest and DreamAI imputation.
+#' @param k Number of neighbors for `sw_knn` and `fw_knn` (default 5), or DreamAI KNN and ADMIN (omit to use DreamAI's default).
+#' @param q Lower quantile for `min_prob`.
+#' @param tune.sigma Scale factor for the standard deviation in `min_prob`.
+#' @param seed Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb, missForest and DreamAI imputation.
+#' @param iter_SpectroFM DreamAI SpectroFM iteration count. Omit to use the backend default.
 #' @template step-route
 #' @examples
 #' step_impute(method = "half_sample_min")
@@ -441,6 +485,7 @@ step_normalize <- function(
 #' @export
 step_impute <- function(
   .upstream = NULL,
+  ...,
   method = c(
     "auto",
     "zero",
@@ -455,19 +500,53 @@ step_impute <- function(
     "miss_forest",
     "dreamai"
   ),
-  ...,
-  dreamai_methods = NULL
+  dreamai_methods = NULL,
+  by = NULL,
+  k = 5,
+  q = 0.01,
+  tune.sigma = 1,
+  seed = 123,
+  iter_SpectroFM = NULL
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   method <- rlang::arg_match(method)
-  args <- rlang::list2(...)
-  if (!is.null(dreamai_methods)) {
-    if (method != "dreamai") {
-      cli::cli_abort(
-        "{.arg dreamai_methods} requires {.code method = \"dreamai\"}."
-      )
+  allowed <- switch(
+    method,
+    auto = "seed",
+    zero = ,
+    sample_min = ,
+    half_sample_min = character(),
+    sw_knn = ,
+    fw_knn = c("by", "k", "seed"),
+    min_prob = c("by", "q", "tune.sigma", "seed"),
+    dreamai = c("by", "k", "seed", "dreamai_methods", "iter_SpectroFM"),
+    c("by", "seed")
+  )
+  args <- .method_options(
+    method,
+    match.call(),
+    list(
+      by = by,
+      k = k,
+      q = q,
+      tune.sigma = tune.sigma,
+      seed = seed,
+      dreamai_methods = dreamai_methods,
+      iter_SpectroFM = iter_SpectroFM
+    ),
+    allowed
+  )
+  if (method == "dreamai" && !is.null(dreamai_methods)) {
+    if (!missing(iter_SpectroFM) && !"SpectroFM" %in% dreamai_methods) {
+      cli::cli_abort("{.arg iter_SpectroFM} requires the SpectroFM component.")
     }
-    args$method <- dreamai_methods
+    if (!missing(k) && !any(c("KNN", "ADMIN") %in% dreamai_methods)) {
+      cli::cli_abort("{.arg k} requires the KNN or ADMIN component of DreamAI.")
+    }
   }
+  args$method <- args$dreamai_methods
+  args$dreamai_methods <- NULL
   .clean_step(
     .upstream = .upstream,
     signature = .step_signature(match.call()),
@@ -487,9 +566,13 @@ step_impute <- function(
 #'   missingness, `"constant"` for invariant features, or `"low_var"`,
 #'   `"low_cv"` and `"low_expr"` for variance, coefficient of variation
 #'   and abundance thresholds.
-#' @param ... Arguments for the selected filter. For example,
-#'   [glyclean::remove_rare()] takes `prop`, `n`, `min_n`, `by` and
-#'   `strict`. [glyclean::auto_remove()] takes `preset` and `group_col`.
+#' @param group_col Grouping column for automatic filtering.
+#' @param preset Removal preset for automatic filtering.
+#' @param prop,n,min_n Missing proportion, missing count or minimum observed count for `rare`.
+#' @param by,strict Group assignments and whether any group can trigger removal for manual filters.
+#' @param var_cutoff Variance cutoff for `low_var`.
+#' @param cv_cutoff Coefficient of variation cutoff for `low_cv`.
+#' @param percentile Expression percentile for `low_expr`.
 #' @template step-route
 #' @examples
 #' blueprint(
@@ -499,16 +582,54 @@ step_impute <- function(
 #' @export
 step_remove <- function(
   .upstream = NULL,
+  ...,
   method = c("auto", "rare", "constant", "low_var", "low_cv", "low_expr"),
-  ...
+  preset = "discovery",
+  group_col = "group",
+  prop = NULL,
+  n = NULL,
+  by = NULL,
+  strict = FALSE,
+  min_n = NULL,
+  var_cutoff = 0,
+  cv_cutoff = 0,
+  percentile = 0.05
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   method <- rlang::arg_match(method)
+  allowed <- switch(
+    method,
+    auto = c("group_col", "preset"),
+    rare = c("prop", "n", "by", "strict", "min_n"),
+    constant = c("by", "strict"),
+    low_var = c("var_cutoff", "by", "strict"),
+    low_cv = c("cv_cutoff", "by", "strict"),
+    low_expr = c("percentile", "by", "strict")
+  )
+  args <- .method_options(
+    method,
+    match.call(),
+    list(
+      group_col = group_col,
+      preset = preset,
+      prop = prop,
+      n = n,
+      by = by,
+      strict = strict,
+      min_n = min_n,
+      var_cutoff = var_cutoff,
+      cv_cutoff = cv_cutoff,
+      percentile = percentile
+    ),
+    allowed
+  )
   .clean_step(
     .upstream = .upstream,
     signature = .step_signature(match.call()),
     operation = .glyclean_method("remove", method),
     label = paste0("Filter features (", method, ")"),
-    args = rlang::list2(...)
+    args = args
   )
 }
 
@@ -525,7 +646,12 @@ step_remove <- function(
 #'   step_impute(method = "min_prob")
 #' )
 #' @export
-step_zero_to_na <- function(.upstream = NULL) {
+step_zero_to_na <- function(
+  .upstream = NULL,
+  ...
+) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   .clean_step(
     .upstream = .upstream,
     signature = .step_signature(match.call()),
@@ -548,11 +674,14 @@ step_zero_to_na <- function(.upstream = NULL) {
 #' @export
 step_aggregate <- function(
   .upstream = NULL,
+  ...,
   to_level = NULL,
   standardize_variable = TRUE,
   f = sum,
   seed = 123
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   .clean_step(
     .upstream = .upstream,
     signature = .step_signature(match.call()),
@@ -574,10 +703,10 @@ step_aggregate <- function(
 #' limma to apply [glyclean::correct_batch_effect()] directly.
 #'
 #' @param method Batch correction method, one of `"auto"`, `"combat"` or `"limma"`.
-#' @param ... Arguments for the selected method. Automatic correction uses
-#'   `batch_col`, `group_col` and `prop_threshold`. ComBat and limma use
-#'   `batch` and `group`. Both functions accept `check_confounding` and
-#'   `confounding_threshold`.
+#' @param group_col,batch_col Group and batch columns for automatic correction.
+#' @param prop_threshold Proportion of batch-associated features required for automatic correction.
+#' @param batch,group Batch and group assignments for ComBat or limma.
+#' @param check_confounding,confounding_threshold Whether to test for batch/group confounding and the threshold used by that test.
 #' @template step-route
 #' @examples
 #' step_correct_batch_effect(method = "auto", batch_col = "plate", prop_threshold = 0.2)
@@ -585,11 +714,42 @@ step_aggregate <- function(
 #' @export
 step_correct_batch_effect <- function(
   .upstream = NULL,
+  ...,
   method = c("auto", "combat", "limma"),
-  ...
+  group_col = "group",
+  batch_col = "batch",
+  prop_threshold = 0.3,
+  check_confounding = TRUE,
+  confounding_threshold = 0.4,
+  batch = "batch",
+  group = NULL
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   method <- rlang::arg_match(method)
-  args <- rlang::list2(...)
+  allowed <- c(
+    "check_confounding",
+    "confounding_threshold",
+    if (method == "auto") {
+      c("group_col", "batch_col", "prop_threshold")
+    } else {
+      c("batch", "group")
+    }
+  )
+  args <- .method_options(
+    method,
+    match.call(),
+    list(
+      group_col = group_col,
+      batch_col = batch_col,
+      prop_threshold = prop_threshold,
+      check_confounding = check_confounding,
+      confounding_threshold = confounding_threshold,
+      batch = batch,
+      group = group
+    ),
+    allowed
+  )
   operation <- "auto_correct_batch_effect"
   if (method != "auto") {
     operation <- "correct_batch_effect"
@@ -618,9 +778,12 @@ step_correct_batch_effect <- function(
 #' @export
 step_detect_batch_effect <- function(
   .upstream = NULL,
+  ...,
   batch = "batch",
   group = NULL
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   step(
     .upstream = .upstream,
     id = "detect_batch_effect",
@@ -649,7 +812,13 @@ step_detect_batch_effect <- function(
 #' @examples
 #' step_transform_log(base = 10)
 #' @export
-step_transform_log <- function(.upstream = NULL, base = 2) {
+step_transform_log <- function(
+  .upstream = NULL,
+  ...,
+  base = 2
+) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   .clean_step(
     .upstream = .upstream,
     signature = .step_signature(match.call()),
@@ -687,11 +856,7 @@ step_transform_log <- function(.upstream = NULL, base = 2) {
         )
       }
       fun <- getExportedValue("glyclean", operation)
-      input <- rlang::set_names(
-        list(ctx_get_data(ctx, "exp")),
-        names(formals(fun))[1L]
-      )
-      result <- rlang::exec(fun, !!!input, !!!args)
+      result <- rlang::exec(fun, ctx_get_data(ctx, "exp"), !!!args)
       .store_preprocessed_exp(ctx, result)
     },
     packages = c("glyclean", packages),
@@ -732,12 +897,15 @@ step_transform_log <- function(.upstream = NULL, base = 2) {
 #' @export
 step_coda <- function(
   .upstream = NULL,
+  ...,
   method = "auto",
   by = NULL,
   gamma = 0.1,
   group_scales = NULL,
   seed = 123
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
   method <- rlang::arg_match(method, c("auto", "clr", "alr"))
   backup <- "pre_coda_exp"
@@ -796,7 +964,13 @@ step_coda <- function(
 #' @examples
 #' step_subset_groups(groups = c("H", "C"))
 #' @export
-step_subset_groups <- function(.upstream = NULL, groups = NULL) {
+step_subset_groups <- function(
+  .upstream = NULL,
+  ...,
+  groups = NULL
+) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   checkmate::assert_character(
     groups,
     min.len = 1,
@@ -976,10 +1150,13 @@ step_subset_groups <- function(.upstream = NULL, groups = NULL) {
 #' @export
 step_adjust_protein <- function(
   .upstream = NULL,
+  ...,
   pro_expr_path = NULL,
   method = "ratio",
   pro_scale = "raw"
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   if (!is.null(pro_expr_path)) {
     checkmate::assert_file_exists(
       pro_expr_path,
@@ -1100,7 +1277,13 @@ step_adjust_protein <- function(
 #' step_ident_overview()
 #' @seealso [glyexp::summarize_experiment()]
 #' @export
-step_ident_overview <- function(.upstream = NULL, count_struct = NULL) {
+step_ident_overview <- function(
+  .upstream = NULL,
+  ...,
+  count_struct = NULL
+) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
   step(
     .upstream = .upstream,

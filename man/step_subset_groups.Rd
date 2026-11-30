@@ -4,13 +4,15 @@
 \alias{step_subset_groups}
 \title{Step: Subset Groups}
 \usage{
-step_subset_groups(.upstream = NULL, groups = NULL)
+step_subset_groups(.upstream = NULL, ..., groups = NULL)
 }
 \arguments{
 \item{.upstream}{The route supplying input to this step, usually passed by
 \verb{|>}. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
+\item{...}{Must be empty. Supply analysis options by their exact names.}
 
 \item{groups}{Group names to keep. If \code{NULL}, this step will be skipped.}
 }

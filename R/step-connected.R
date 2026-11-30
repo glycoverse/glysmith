@@ -5,26 +5,29 @@
 #' filter can return an experiment with zero rows.
 #'
 #' @inheritParams glystats::filter_sig_vars
-#' @param ... Method-specific arguments for [glystats::filter_sig_vars()],
-#'   such as `on = "post_hoc_test"` and `comparison` for ANOVA.
 #' @template step-route
 #' @examples
 #' blueprint(step_dea_anova() |> step_filter_sig_vars())
 #' @export
 step_filter_sig_vars <- function(
   .upstream = NULL,
+  ...,
   p_adj_cutoff = 0.05,
   p_val_cutoff = NULL,
   fc_cutoff = NULL,
-  ...
+  on = "main_test",
+  comparison = NULL
 ) {
-  args <- rlang::list2(
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
+  args <- list(
     p_adj_cutoff = p_adj_cutoff,
     p_val_cutoff = p_val_cutoff,
     fc_cutoff = fc_cutoff,
-    ...
+    on = on,
+    comparison = comparison
   )
-  supplied <- names(as.list(match.call(expand.dots = TRUE))[-1L])
+  supplied <- names(match.call())
   args <- args[intersect(names(args), supplied)]
   step(
     .upstream = .upstream,

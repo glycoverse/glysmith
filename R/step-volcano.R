@@ -20,7 +20,6 @@
 #'
 #' @param plot_width Width of the plot in inches. Default is 5.
 #' @param plot_height Height of the plot in inches. Default is 6.
-#' @param ... Additional named plotting options passed to [glyvis::plot_volcano()].
 #' @inheritParams glyvis::plot_volcano
 #'
 #' @template step-route
@@ -31,13 +30,24 @@
 #' @export
 step_volcano <- function(
   .upstream = NULL,
+  ...,
   log2fc_cutoff = 1,
   p_cutoff = 0.05,
   p_col = "p_adj",
   plot_width = 5,
   plot_height = 6,
-  ...
+  label = FALSE,
+  point_size = 1.5,
+  alpha = 0.7,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
   step(
     .upstream = .upstream,
@@ -55,7 +65,15 @@ step_volcano <- function(
         p_col = p_col,
         plot_width = plot_width,
         plot_height = plot_height,
-        ...
+        label = label,
+        point_size = point_size,
+        alpha = alpha,
+        title = title,
+        width = width,
+        height = height,
+        fontsize = fontsize,
+        family = family,
+        palette = palette
       )
     },
     packages = c("glystats", "glyvis", "EnhancedVolcano"),

@@ -11,8 +11,8 @@
 #'   (1 for event, 0 for censoring). Default is "event".
 #' @param p_adj_method Method for adjusting p-values. See `p.adjust.methods`.
 #'   Default is "BH". If NULL, no adjustment is performed.
-#' @param ... Additional arguments passed to `glystats::gly_cox()`.
 #'
+#' @inheritParams glystats::gly_cox
 #' @template step-route
 #' @examples
 #' step_cox()
@@ -21,14 +21,17 @@
 #' @export
 step_cox <- function(
   .upstream = NULL,
+  ...,
   time_col = "time",
   event_col = "event",
   p_adj_method = "BH",
-  ...
+  add_info = TRUE,
+  log_transform = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
-  cox_args <- rlang::list2(...)
+  cox_args <- list(add_info = add_info, log_transform = log_transform)
   id <- "cox"
 
   step(
@@ -109,16 +112,18 @@ step_cox <- function(
     return("No Cox regression results available.")
   }
 
-  n_sig <- sum(cox_tbl$p_adj < 0.05, na.rm = TRUE)
+  p_col <- if ("p_adj" %in% names(cox_tbl)) "p_adj" else "p_val"
+  p_label <- if (p_col == "p_adj") "adjusted p" else "unadjusted p"
+  n_sig <- sum(cox_tbl[[p_col]] < 0.05, na.rm = TRUE)
   n_total <- nrow(cox_tbl)
 
   top_row <- cox_tbl |>
-    dplyr::arrange(.data$p_adj) |>
+    dplyr::arrange(.data[[p_col]]) |>
     dplyr::slice_head(n = 1)
   id_col <- x$data[[paste0(id, "_id_column")]] %||% "variable"
   top_var <- top_row[[id_col]]
   top_hr <- top_row$hr
-  top_p_adj <- top_row$p_adj
+  top_p <- top_row[[p_col]]
 
   lines <- c(
     paste0(
@@ -126,7 +131,9 @@ step_cox <- function(
     ),
     paste0("Number of variables analyzed: ", n_total, "."),
     paste0(
-      "Number of significant variables (adjusted p < 0.05): ",
+      "Number of significant variables (",
+      p_label,
+      " < 0.05): ",
       n_sig,
       "."
     ),
@@ -135,8 +142,10 @@ step_cox <- function(
       top_var,
       " (HR = ",
       round(top_hr, 3),
-      ", adjusted p = ",
-      format(top_p_adj, scientific = TRUE, digits = 3),
+      ", ",
+      p_label,
+      " = ",
+      format(top_p, scientific = TRUE, digits = 3),
       ")."
     )
   )

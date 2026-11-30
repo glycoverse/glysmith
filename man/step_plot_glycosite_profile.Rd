@@ -6,9 +6,17 @@
 \usage{
 step_plot_glycosite_profile(
   .upstream = NULL,
+  ...,
   glycan_col = NULL,
   plot_width = 4,
-  plot_height = 4
+  plot_height = 4,
+  weight = "equal",
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 )
 }
 \arguments{
@@ -17,6 +25,8 @@ step_plot_glycosite_profile(
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
+\item{...}{Must be empty. Supply analysis options by their exact names.}
+
 \item{glycan_col}{Row-annotation column identifying glycans. With \code{NULL}
 (default), complete \code{glycan_structure} annotations are used. If structures
 are absent or incomplete, a message is printed and \code{glycan_composition}
@@ -24,6 +34,29 @@ is used for the whole experiment, so structure and composition identifiers
 are never mixed. Supply a column name to select it explicitly.}
 
 \item{plot_width, plot_height}{Export width and height of each plot in inches.}
+
+\item{weight}{Either \code{"equal"} (default), counting sites or proteins in each
+bin, or \code{"abundance"}, summing their glycoform abundances over all rows and
+samples with \code{\link[glydet:wsum]{glydet::wsum()}}. Abundance weighting requires non-negative,
+finite, linear-scale abundances; missing values are omitted. These sums
+describe measured glycoforms, not independently measured protein abundance.}
+
+\item{title}{Optional plot title. Defaults to \code{NULL}.}
+
+\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
+tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
+These are not export-page dimensions.}
+
+\item{fontsize}{Base text size in points. Defaults to 9.}
+
+\item{family}{Font family. Defaults to \code{"sans"}.}
+
+\item{palette}{Color vector. A named vector maps group names to fixed colors
+across plots and subsets; unnamed palettes follow factor order. \code{NULL}
+uses tidyplots palettes. Heatmaps and correlation plots use the blue,
+near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
+for points that do not meet both cutoffs. Other plots use
+the tidyplots defaults for discrete and continuous values.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

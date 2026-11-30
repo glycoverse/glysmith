@@ -6,9 +6,12 @@
 \usage{
 step_normalize(
   .upstream = NULL,
+  ...,
   method = c("auto", "median", "median_abs", "median_quotient", "total_area", "quantile",
     "loessf", "loesscyc", "rlr", "rlrma", "rlrmacyc", "vsn"),
-  ...
+  by = NULL,
+  n_iter = 3,
+  seed = 123
 )
 }
 \arguments{
@@ -17,14 +20,18 @@ step_normalize(
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
+\item{...}{Must be empty. Supply analysis options by their exact names.}
+
 \item{method}{Use \code{"auto"} to choose by experiment type, or select
 \code{"median"}, \code{"median_abs"}, \code{"median_quotient"}, \code{"total_area"},
 \code{"quantile"}, \code{"loessf"}, \code{"loesscyc"}, \code{"rlr"}, \code{"rlrma"},
 \code{"rlrmacyc"} or \code{"vsn"}.}
 
-\item{...}{Arguments for the selected glyclean function. For example,
-\code{\link[glyclean:normalize_median_quotient]{glyclean::normalize_median_quotient()}} accepts \code{by} to normalize
-within groups, and \code{\link[glyclean:normalize_rlrmacyc]{glyclean::normalize_rlrmacyc()}} accepts \code{n_iter}.}
+\item{by}{Grouping column or vector for median quotient, quantile, loess, robust regression and VSN normalization.}
+
+\item{n_iter}{Number of cycles for \code{rlrmacyc}.}
+
+\item{seed}{Random seed for VSN.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

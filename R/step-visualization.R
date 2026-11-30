@@ -6,20 +6,36 @@
 #'
 #' @param plot_width Width of the plot in inches. Default is 7.
 #' @param plot_height Height of the plot in inches. Default is 7.
-#' @param ... Additional arguments passed to [glyvis::plot_heatmap()].
 #'
+#' @inheritParams glyvis::plot_heatmap
 #' @template step-route
 #' @examples
-#' step_heatmap()
+#' step_heatmap(cluster_cols = FALSE, show_rownames = TRUE)
 #' @seealso [glyvis::plot_heatmap()]
 #' @export
 step_heatmap <- function(
   .upstream = NULL,
+  ...,
   plot_width = 7,
   plot_height = 7,
-  ...
+  scale = "row",
+  cluster_rows = TRUE,
+  cluster_cols = TRUE,
+  row_cluster_tree = TRUE,
+  col_cluster_tree = TRUE,
+  show_rownames = FALSE,
+  show_colnames = NULL,
+  na_col = "grey90",
+  log_transform = NULL,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
 
   plot_name <- "heatmap"
@@ -36,7 +52,21 @@ step_heatmap <- function(
         plot_name = plot_name,
         plot_width = plot_width,
         plot_height = plot_height,
-        ...
+        scale = scale,
+        cluster_rows = cluster_rows,
+        cluster_cols = cluster_cols,
+        row_cluster_tree = row_cluster_tree,
+        col_cluster_tree = col_cluster_tree,
+        show_rownames = show_rownames,
+        show_colnames = show_colnames,
+        na_col = na_col,
+        log_transform = log_transform,
+        title = title,
+        width = width,
+        height = height,
+        fontsize = fontsize,
+        family = family,
+        palette = palette
       )
     },
     packages = c("glyvis", "pheatmap"),
@@ -91,16 +121,26 @@ step_heatmap <- function(
 #' @export
 step_plot_glycosite_profile <- function(
   .upstream = NULL,
+  ...,
   glycan_col = NULL,
   plot_width = 4,
-  plot_height = 4
+  plot_height = 4,
+  weight = "equal",
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   step(
     .upstream = .upstream,
     id = "plot_glycosite_profile",
     connected = .exp_port(),
     label = "Glycosite profile",
-    packages = "glyvis",
+    packages = c("glyvis", if (identical(weight, "abundance")) "glydet"),
     condition = function(ctx) {
       list(
         check = inherits(ctx_get_data(ctx, "exp"), "GlycoproteomicSE"),
@@ -112,15 +152,42 @@ step_plot_glycosite_profile <- function(
       ctx |>
         ctx_add_plot(
           "glycans_per_site",
-          glyvis::plot_glycans_per_site(exp, glycan_col = glycan_col),
-          "Number of sites carrying each observed number of distinct glycans.",
+          glyvis::plot_glycans_per_site(
+            exp,
+            glycan_col = glycan_col,
+            weight = weight,
+            title = title,
+            width = width,
+            height = height,
+            fontsize = fontsize,
+            family = family,
+            palette = palette
+          ),
+          if (weight == "abundance") {
+            "Pooled glycoform abundance by glycan count per site."
+          } else {
+            "Number of sites carrying each observed number of distinct glycans."
+          },
           width = plot_width,
           height = plot_height
         ) |>
         ctx_add_plot(
           "sites_per_protein",
-          glyvis::plot_sites_per_protein(exp),
-          "Number of proteins carrying each observed number of glycosylation sites.",
+          glyvis::plot_sites_per_protein(
+            exp,
+            weight = weight,
+            title = title,
+            width = width,
+            height = height,
+            fontsize = fontsize,
+            family = family,
+            palette = palette
+          ),
+          if (weight == "abundance") {
+            "Pooled glycoform abundance by site count per protein."
+          } else {
+            "Number of proteins carrying each observed number of glycosylation sites."
+          },
           width = plot_width,
           height = plot_height
         )
@@ -148,13 +215,22 @@ step_plot_glycosite_profile <- function(
 #' @export
 step_logo <- function(
   .upstream = NULL,
+  ...,
   n_aa = 5L,
   fasta = NULL,
   plot_width = 5,
   plot_height = 3,
-  ...
+  tax_id = 9606L,
+  logo_args = list(),
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
 
   plot_name <- "logo"
@@ -176,7 +252,14 @@ step_logo <- function(
         fasta = fasta,
         plot_width = plot_width,
         plot_height = plot_height,
-        ...
+        tax_id = tax_id,
+        logo_args = logo_args,
+        title = title,
+        width = width,
+        height = height,
+        fontsize = fontsize,
+        family = family,
+        palette = palette
       )
     },
     packages = c("glyvis", "ggseqlogo", "UniProt.ws"),
@@ -234,8 +317,8 @@ step_logo <- function(
 #'
 #' Create boxplots for the most significant variables from DEA analysis using
 #' `glyvis::plot_boxplot()`. The function selects the top `n_top` variables with
-#' the lowest adjusted p-values from the DEA results and plots their expression
-#' values grouped by sample groups.
+#' the lowest adjusted p-values (raw p-values when adjustment is disabled)
+#' and plots their expression values by sample group.
 #' The upstream step supplies the experiment.
 #'
 #' @param n_top Number of top significant variables to plot.
@@ -247,8 +330,8 @@ step_logo <- function(
 #' @param min_height Minimum plot height in inches. Default is 3.
 #' @param max_width Maximum plot width in inches. Default is 14.
 #' @param max_height Maximum plot height in inches. Default is 12.
-#' @param ... Additional arguments passed to [glyvis::plot_boxplot()].
 #'
+#' @inheritParams glyvis::plot_boxplot
 #' @template step-route
 #' @examples
 #' step_sig_boxplot()
@@ -257,6 +340,7 @@ step_logo <- function(
 #' @export
 step_sig_boxplot <- function(
   .upstream = NULL,
+  ...,
   n_top = 25,
   panel_width = 1.5,
   panel_height = 1.2,
@@ -264,9 +348,20 @@ step_sig_boxplot <- function(
   min_height = 3,
   max_width = 14,
   max_height = 12,
-  ...
+  ncol = NULL,
+  label_width = 24,
+  scales = "free_y",
+  log_transform = NULL,
+  points = TRUE,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   checkmate::assert_int(n_top, lower = 1L, upper = 25L)
   checkmate::assert_number(panel_width, lower = 0.5)
   checkmate::assert_number(panel_height, lower = 0.5)
@@ -295,7 +390,17 @@ step_sig_boxplot <- function(
         min_height = min_height,
         max_width = max_width,
         max_height = max_height,
-        ...
+        ncol = ncol,
+        label_width = label_width,
+        scales = scales,
+        log_transform = log_transform,
+        points = points,
+        title = title,
+        width = width,
+        height = height,
+        fontsize = fontsize,
+        family = family,
+        palette = palette
       )
     },
     packages = c("glystats", "glyvis"),
@@ -321,12 +426,13 @@ step_sig_boxplot <- function(
   min_height,
   max_width,
   max_height,
+  ncol = NULL,
   ...
 ) {
   exp <- ctx$data$exp
   n_vars <- nrow(exp)
 
-  if (nrow(exp) > 25) {
+  if (nrow(exp) > n_top) {
     dea_res <- ctx$data$dea_res
     tidy_res <- .get_sig_boxplot_tidy_result(dea_res)
 
@@ -337,8 +443,9 @@ step_sig_boxplot <- function(
       )
     }
     tidy_res <- dplyr::filter(tidy_res, .data[[id_col]] %in% rownames(exp))
+    p_col <- if ("p_adj" %in% names(tidy_res)) "p_adj" else "p_val"
     top_vars <- tidy_res |>
-      dplyr::arrange(dplyr::across(dplyr::matches("p_adj"))) |>
+      dplyr::arrange(.data[[p_col]]) |>
       dplyr::distinct(.data[[id_col]], .keep_all = TRUE) |>
       dplyr::slice_head(n = min(n_top, 25)) |>
       dplyr::pull(dplyr::all_of(id_col))
@@ -347,7 +454,7 @@ step_sig_boxplot <- function(
     n_vars <- length(top_vars)
   }
 
-  p <- glyvis::plot_boxplot(exp, group_col = ctx$group_col, ...)
+  p <- glyvis::plot_boxplot(exp, group_col = ctx$group_col, ncol = ncol, ...)
 
   dims <- .calc_boxplot_dims(
     n_vars,
@@ -356,7 +463,8 @@ step_sig_boxplot <- function(
     min_width,
     min_height,
     max_width,
-    max_height
+    max_height,
+    ncol = ncol
   )
 
   ctx_add_plot(
@@ -388,10 +496,11 @@ step_sig_boxplot <- function(
   min_width,
   min_height,
   max_width,
-  max_height
+  max_height,
+  ncol = NULL
 ) {
   # Calculate optimal ncol to make the plot roughly square per panel
-  ncol <- ceiling(sqrt(n_vars))
+  ncol <- ncol %||% ceiling(sqrt(n_vars))
   nrow <- ceiling(n_vars / ncol)
 
   # Calculate total dimensions
@@ -443,9 +552,8 @@ step_sig_boxplot <- function(
 #' @param plot_width,plot_height Optional export width and height in inches.
 #'   Default `NULL` preserves the native cartoon grid aspect ratio when saving
 #'   via [quench_result()].
-#' @param ... Additional arguments passed to [glydraw::draw_cartoons()], such as
-#'   `show_linkage`, `orient`, `highlight`, `style`, or `red_end`.
 #'
+#' @inheritParams glydraw::draw_cartoons
 #' @template step-route
 #' @examples
 #' step_draw_glycans()
@@ -458,14 +566,20 @@ step_sig_boxplot <- function(
 #' @export
 step_draw_glycans <- function(
   .upstream = NULL,
+  ...,
   max_n = 36L,
   nrow = NULL,
   ncol = NULL,
   plot_width = NULL,
   plot_height = NULL,
-  ...
+  show_linkage = TRUE,
+  orient = "left",
+  highlight = NULL,
+  style = glydraw::style_glydraw(),
+  red_end = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   checkmate::assert_count(max_n, positive = TRUE)
   checkmate::assert_count(nrow, positive = TRUE, null.ok = TRUE)
   checkmate::assert_count(ncol, positive = TRUE, null.ok = TRUE)
@@ -497,7 +611,11 @@ step_draw_glycans <- function(
         ncol = ncol,
         plot_width = plot_width,
         plot_height = plot_height,
-        ...
+        show_linkage = show_linkage,
+        orient = orient,
+        highlight = highlight,
+        style = style,
+        red_end = red_end
       )
     },
     packages = "glydraw",
