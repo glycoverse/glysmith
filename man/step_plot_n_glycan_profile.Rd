@@ -7,7 +7,6 @@
 step_plot_n_glycan_profile(
   .upstream = NULL,
   ...,
-  view = "all",
   weight = "equal",
   plot_width = 4,
   plot_height = 4,
@@ -26,12 +25,6 @@ receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis(
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
 \item{...}{Must be empty. Supply analysis options by their exact names.}
-
-\item{view}{Use \code{"all"} (default) to draw all four views, or select one of
-\code{"type"} (oligomannose, hybrid and complex), \code{"core"}
-(core fucosylation and bisecting GlcNAc), \code{"antennae"} (a pie of antenna
-counts), or \code{"branch_motifs"} (a bar plot of branch motif frequencies).
-A glycan can contribute to several branch motif bars.}
 
 \item{weight}{Either \code{"equal"} (default) or \code{"abundance"}. Equal weighting
 counts distinct glycan structures in glycomics, or distinct combinations
@@ -69,13 +62,19 @@ Summarize annotated structures in an experiment with \code{glycan_type = "N"}.
 Glycoproteomic inputs also require protein and site annotations.
 }
 \details{
-By default, this terminal step stores four plots in the result, each under
-\verb{<node>__n_glycan_<view>}.
+This terminal step stores four plots, each prefixed by its node ID:
+\itemize{
+\item \code{n_glycan_type}: proportions of oligomannose, hybrid and complex glycans.
+\item \code{n_glycan_core}: core fucosylation and bisecting GlcNAc.
+\item \code{n_glycan_antennae}: distribution of antenna counts.
+\item \code{n_glycan_branch_motifs}: branch motif frequencies. A glycan can
+contribute to several motif bars.
+}
+
 Abundance weighting requires raw, linear-scale abundances.
 }
 \examples{
 blueprint(step_plot_n_glycan_profile())
-blueprint(step_plot_n_glycan_profile(view = "antennae"))
 }
 \seealso{
 \code{\link[glyvis:plot_n_core_pie]{glyvis::plot_n_core_pie()}}, \code{\link[glyvis:plot_n_core_pie]{glyvis::plot_n_branch_pie()}},

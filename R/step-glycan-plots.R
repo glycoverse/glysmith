@@ -60,15 +60,16 @@ step_plot_fuc_sia <- function(
 #' Summarize annotated structures in an experiment with `glycan_type = "N"`.
 #' Glycoproteomic inputs also require protein and site annotations.
 #'
-#' By default, this terminal step stores four plots in the result, each under
-#' `<node>__n_glycan_<view>`.
+#' This terminal step stores four plots, each prefixed by its node ID:
+#'
+#' - `n_glycan_type`: proportions of oligomannose, hybrid and complex glycans.
+#' - `n_glycan_core`: core fucosylation and bisecting GlcNAc.
+#' - `n_glycan_antennae`: distribution of antenna counts.
+#' - `n_glycan_branch_motifs`: branch motif frequencies. A glycan can
+#'   contribute to several motif bars.
+#'
 #' Abundance weighting requires raw, linear-scale abundances.
 #'
-#' @param view Use `"all"` (default) to draw all four views, or select one of
-#'   `"type"` (oligomannose, hybrid and complex), `"core"`
-#'   (core fucosylation and bisecting GlcNAc), `"antennae"` (a pie of antenna
-#'   counts), or `"branch_motifs"` (a bar plot of branch motif frequencies).
-#'   A glycan can contribute to several branch motif bars.
 #' @seealso [glyvis::plot_n_core_pie()], [glyvis::plot_n_branch_pie()],
 #'   [glyvis::plot_n_branch_bar()], [glyvis::plot_n_type_pie()].
 #'
@@ -77,12 +78,10 @@ step_plot_fuc_sia <- function(
 #' @template step-route
 #' @examples
 #' blueprint(step_plot_n_glycan_profile())
-#' blueprint(step_plot_n_glycan_profile(view = "antennae"))
 #' @export
 step_plot_n_glycan_profile <- function(
   .upstream = NULL,
   ...,
-  view = "all",
   weight = "equal",
   plot_width = 4,
   plot_height = 4,
@@ -101,8 +100,6 @@ step_plot_n_glycan_profile <- function(
     antennae = "Number of antennae on annotated N-glycans.",
     branch_motifs = "Branch motif frequencies in annotated N-glycans."
   )
-  checkmate::assert_choice(view, c("all", names(explanations)))
-  views <- if (view == "all") names(explanations) else view
   .step_glycan_plot(
     .upstream = .upstream,
     signature = .step_signature(match.call()),
@@ -113,10 +110,10 @@ step_plot_n_glycan_profile <- function(
       core = glyvis::plot_n_core_pie,
       antennae = glyvis::plot_n_branch_pie,
       branch_motifs = glyvis::plot_n_branch_bar
-    )[views],
+    ),
     glycan_type = "N",
-    plot_names = paste0("n_glycan_", views),
-    explanation = explanations[views],
+    plot_names = paste0("n_glycan_", names(explanations)),
+    explanation = explanations,
     weight = weight,
     plot_width = plot_width,
     plot_height = plot_height,
