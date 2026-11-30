@@ -1,5 +1,7 @@
 # ----- step_infer_structure -----
-make_structure_inference_exp <- function() {
+make_structure_inference_exp <- function(
+  comps = c("Man(2)GlcNAc(2)Fuc(1)", "Man(2)GlcNAc(3)", "Man(9)")
+) {
   expr_mat <- matrix(
     seq_len(12),
     nrow = 3,
@@ -14,11 +16,7 @@ make_structure_inference_exp <- function() {
   )
   var_info <- tibble::tibble(
     variable = c("V1", "V2", "V3"),
-    glycan_composition = glyrepr::as_glycan_composition(c(
-      "Man(2)GlcNAc(2)Fuc(1)",
-      "Man(2)GlcNAc(3)",
-      "Man(9)"
-    ))
+    glycan_composition = glyrepr::as_glycan_composition(comps)
   )
   glyexp::experiment(
     expr_mat = expr_mat,
@@ -366,4 +364,27 @@ test_that("step_roc generates results", {
 
   expect_true("node_1__roc_auc" %in% names(res$tables))
   expect_true("node_1__roc_curves" %in% names(res$plots))
+})
+
+test_that("structure inference runs a nondefault filter on released backends", {
+  skip_if_not_installed("glyanno", "0.7.0")
+  skip_if_not_installed("glydb", "0.7.2")
+
+  exp <- make_structure_inference_exp(c(
+    "Man(3)GlcNAc(6)Fuc(1)",
+    "Man(6)GlcNAc(2)",
+    "Man(9)"
+  ))
+  mono_range <- list(Man = c(3L, 3L), GlcNAc = c(6L, 6L), Fuc = c(1L, 1L))
+  bp <- blueprint(step_infer_structure(
+    species = "Homo sapiens",
+    structure_level = "intact",
+    mono_range = mono_range
+  ))
+
+  suppressMessages(result <- forge_analysis_se(exp, bp))
+  expect_identical(rownames(result$exp), "V1")
+  expect_false(is.na(
+    SummarizedExperiment::rowData(result$exp)$glycan_structure[[1]]
+  ))
 })

@@ -11,7 +11,7 @@
     step_zero_to_na = "Use when zero values represent missing measurements, before filtering or imputation.",
     step_remove = "Use the requested feature filters in order. For rare features, pass the missingness threshold as prop or n and the minimum observed count as min_n. Use by and strict for group-wise filtering.",
     step_normalize = "Select the requested normalization method. For within-group normalization, select a manual method that accepts by. Automatic normalization uses the whole experiment.",
-    step_impute = "Select the requested imputation method. Use by with a supported manual method for grouped imputation. Automatic imputation accepts seed. For DreamAI use dreamai_methods to select components.",
+    step_impute = "Select the requested imputation method. Use by with a supported manual method for grouped imputation. Automatic imputation accepts seed.",
     step_aggregate = "Use to combine features at the requested glycan, glycoform, or glycopeptide level.",
     step_detect_batch_effect = "Use when the user asks for per-feature batch effect p-values.",
     step_correct_batch_effect = "Use batch_col, group_col and prop_threshold for automatic correction. For combat or limma, pass the batch and group arguments of the correction method.",

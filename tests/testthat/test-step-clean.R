@@ -33,7 +33,6 @@ test_that("every glyclean normalization, imputation and filtering method is sele
     expect_identical(constructor()$id, paste0("auto_", family))
     expect_error(constructor(method = "unknown"), class = "rlang_error")
   }
-  expect_error(step_impute(method = "bpca", dreamai_methods = "KNN"), "dreamai")
 })
 
 test_that("custom preprocessing composes in order and retains the raw data", {
@@ -263,25 +262,10 @@ test_that("a selected QC plot uses its arguments and its requested stage", {
   expect_error(step_plot_qc(method = "unknown"), class = "rlang_error")
 })
 
-test_that("DreamAI forwards component selection on glyclean versions that provide it", {
-  skip_if_not_installed("glyclean")
-  exp <- clean_input()[1:12, 1:6]
-  SummarizedExperiment::assay(exp)[2, 3] <- NA_real_
-  s <- step_impute(
-    method = "dreamai",
-    dreamai_methods = "SpectroFM",
-    iter_SpectroFM = 2,
-    seed = 73
+test_that("unreleased DreamAI options are rejected before execution", {
+  expect_error(step_impute(method = "dreamai"), "dreamai")
+  expect_error(
+    step_impute(method = "bpca", dreamai_methods = "KNN"),
+    class = "rlib_error_dots_nonempty"
   )
-  ctx <- new_ctx(exp, "group")
-  if (!"impute_dreamai" %in% getNamespaceExports("glyclean")) {
-    expect_error(s$run(ctx), "impute_dreamai")
-  } else {
-    skip_if_not_installed("callr")
-    impute <- getExportedValue("glyclean", "impute_dreamai")
-    expect_identical(
-      s$run(ctx)$data$exp,
-      impute(exp, method = "SpectroFM", iter_SpectroFM = 2, seed = 73)
-    )
-  }
 })

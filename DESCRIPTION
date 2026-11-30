@@ -24,7 +24,7 @@ License: MIT + file LICENSE
 Suggests:
     glyclean (>= 0.17.1),
     glyanno (>= 0.7.0),
-    glydb (>= 0.7.0),
+    glydb (>= 0.7.2),
     glydet (>= 0.14.0),
     glydraw (>= 0.10.0),
     glyfun (>= 0.2.0),
