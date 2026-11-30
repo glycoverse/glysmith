@@ -352,6 +352,9 @@ test_that("step_draw_glycans validates parameters and is catalogued", {
   expect_error(step_draw_glycans(ncol = 0))
   expect_error(step_draw_glycans(plot_width = 0))
   expect_error(step_draw_glycans(plot_height = 0))
-  expect_error(step_draw_glycans(on = "exp"), class = "rlib_error_dots_nonempty")
+  expect_error(
+    step_draw_glycans(on = "exp"),
+    class = "rlib_error_dots_nonempty"
+  )
   expect_true("draw_glycans" %in% names(all_steps()))
 })
