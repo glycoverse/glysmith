@@ -3,14 +3,14 @@ test_that("modify_blueprint includes current blueprint in prompt", {
   local_mock_glycan_fact()
 
   bp <- blueprint(
-    step_preprocess() %=>%
-      step_pca()
+    step_preprocess() |>
+    step_pca()
   )
 
   prompt_received <- NULL
   mock_chat_fun <- function(prompt) {
     prompt_received <<- prompt
-    "{\"explanation\":\"Add heatmap.\",\"steps\":[\"step_preprocess() %=>% fork(step_pca(), step_heatmap())\"]}"
+    "{\"explanation\":\"Add heatmap.\",\"steps\":[\"step_preprocess() |> fork(step_pca(), step_heatmap())\"]}"
   }
 
   local_mocked_bindings(
@@ -37,7 +37,7 @@ test_that("modify_blueprint accepts new and legacy glyco containers", {
     prompts <<- c(prompts, prompt)
     paste0(
       '{"explanation":"Add PCA.",',
-      '"steps":["step_preprocess() %=>% step_pca()"]}'
+      '"steps":["step_preprocess() |> step_pca()"]}'
     )
   }
   local_mocked_bindings(
@@ -67,7 +67,7 @@ test_that("modify_blueprint can use a non-DeepSeek provider", {
   captured <- list()
   mock_chat_fun <- function(prompt) {
     captured$prompt <<- prompt
-    "{\"explanation\":\"Add PCA.\",\"steps\":[\"step_preprocess() %=>% step_pca()\"]}"
+    "{\"explanation\":\"Add PCA.\",\"steps\":[\"step_preprocess() |> step_pca()\"]}"
   }
 
   local_mocked_bindings(
@@ -116,7 +116,7 @@ test_that("modify_blueprint retries on invalid output", {
     ) {
       error_feedback_received <<- TRUE
     }
-    "{\"explanation\":\"Valid JSON\",\"steps\":[\"step_preprocess() %=>% step_pca()\"]}"
+    "{\"explanation\":\"Valid JSON\",\"steps\":[\"step_preprocess() |> step_pca()\"]}"
   }
 
   local_mocked_bindings(
@@ -147,7 +147,7 @@ test_that("modify_blueprint prints retry feedback only for invalid outputs", {
       "invalid_code",
       '{"question":"What is your main research objective?"}',
       '{"question":"Which groups do you want to compare?"}',
-      '{"explanation":"Add PCA.","steps":["step_preprocess() %=>% step_pca()"]}'
+      '{"explanation":"Add PCA.","steps":["step_preprocess() |> step_pca()"]}'
     )
   }
 
@@ -208,7 +208,7 @@ test_that("modify_blueprint handles single clarification question from LLM", {
     }
     # Second call should include the clarification
     expect_true(grepl(pro_expr_path, prompt, fixed = TRUE))
-    '{"explanation":"Add protein adjustment step.","steps":["step_preprocess() %=>% step_adjust_protein()"]}'
+    '{"explanation":"Add protein adjustment step.","steps":["step_preprocess() |> step_adjust_protein()"]}'
   }
 
   local_mocked_bindings(
@@ -240,14 +240,14 @@ test_that("modify_blueprint handles single clarification question from LLM", {
 
 test_that("the AI editor round trips named nested routes with their original connections", {
   bp <- blueprint(
-    br("overview", step_ident_overview()) %=>%
-      fork(
-        traits = blueprint(
-          step_derive_traits() %=>%
-            fork(step_pca(), step_dea_anova())
-        ),
-        abundance = step_dea_limma()
-      )
+    br(NULL, name = "overview", route = step_ident_overview()) |>
+    fork(
+      traits = blueprint(
+        step_derive_traits() |>
+        fork(step_pca(), step_dea_anova())
+      ),
+      abundance = fork(NULL, step_dea_limma(), step_heatmap())
+    )
   )
   response <- jsonlite::toJSON(list(steps = .format_blueprint_for_prompt(bp)))
   parsed <- .process_blueprint_response(response)
@@ -256,4 +256,26 @@ test_that("the AI editor round trips named nested routes with their original con
     capture.output(print(parsed$blueprint)),
     capture.output(print(bp))
   )
+})
+
+test_that("repeated AI edits retain literal vector and list arguments", {
+  bp <- blueprint(
+    glysmith::step_subset_groups(groups = c("A", "B")) |>
+    step_heatmap(annotation_colors = list(group = c(A = "grey20", B = "grey80")))
+  )
+  exp <- glyexp::real_experiment2[1:2, 1:6]
+  exp$group <- rep(c("A", "B", "C"), each = 2L)
+  original <- .format_blueprint_for_prompt(bp)
+  local_mocked_bindings(.run_heatmap = function(ctx, ..., annotation_colors) {
+    expect_identical(annotation_colors, list(group = c(A = "grey20", B = "grey80")))
+    ctx
+  })
+  for (i in 1:2) {
+    bp <- .build_ai_route(.parse_step_expr(.format_blueprint_for_prompt(bp)))
+    expect_identical(.format_blueprint_for_prompt(bp), original)
+    nodes <- .compile_blueprint(bp)$nodes
+    ctx <- nodes$node_1$step$run(new_ctx(exp, "group"))
+    expect_identical(colnames(ctx$data$exp), colnames(exp)[1:4])
+    nodes$node_2$step$run(ctx)
+  }
 })

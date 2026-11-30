@@ -1,7 +1,7 @@
 test_that("step package dependencies are collected from a blueprint", {
   bp <- blueprint(
-    br("overview", step_ident_overview()) %=>%
-      step_infer_structure()
+    br(NULL, name = "overview", route = step_ident_overview()) |>
+    step_infer_structure()
   )
 
   pkgs <- collect_blueprint_packages(bp)
@@ -100,8 +100,9 @@ test_that("branch steps retain dependencies for blueprint preflight checks", {
   missing <- "this_package_definitely_does_not_exist_12345"
   bp <- blueprint(
     br(
-      "analysis",
-      step(
+      NULL,
+      name = "analysis",
+      route = step(
         "custom",
         "Custom step",
         function(ctx) ctx,

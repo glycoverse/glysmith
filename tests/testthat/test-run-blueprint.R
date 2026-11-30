@@ -10,7 +10,7 @@ test_that("run_blueprint captures nested warnings, output and messages per node"
     ctx
   })
   x <- run_blueprint(
-    blueprint(fork(s, s)),
+    blueprint(s, s),
     new_ctx(glyexp::real_experiment2, "group"),
     quiet = TRUE
   )

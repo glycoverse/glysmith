@@ -124,7 +124,6 @@ test_that("step_cox report function works with results", {
   bp <- blueprint(step_cox())
   suppressMessages(res <- forge_analysis_se(exp, bp))
 
-  step <- bp[[1]]
   report_output <- res$meta$reports$node_1
   expect_type(report_output, "character")
   expect_true(nchar(report_output) > 0)
@@ -153,8 +152,7 @@ test_that("step_cox report handles empty results", {
     class = "glysmith_result"
   )
 
-  step <- bp[[1]]
-  report_output <- step$report(res)
+  report_output <- step_cox()$report(res)
   expect_equal(report_output, "No Cox regression results available.")
 })
 

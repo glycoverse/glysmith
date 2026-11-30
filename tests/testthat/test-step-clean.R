@@ -27,13 +27,13 @@ test_that("every glyclean normalization, imputation and filtering method is sele
     prefix <- paste0(family, "_")
     methods <- exports[startsWith(exports, prefix)]
     for (operation in methods) {
-      selected <- constructor(substring(operation, nchar(prefix) + 1L))
+      selected <- constructor(method = substring(operation, nchar(prefix) + 1L))
       expect_identical(selected$id, operation)
     }
     expect_identical(constructor()$id, paste0("auto_", family))
-    expect_error(constructor("unknown"), class = "rlang_error")
+    expect_error(constructor(method = "unknown"), class = "rlang_error")
   }
-  expect_error(step_impute("bpca", dreamai_methods = "KNN"), "dreamai")
+  expect_error(step_impute(method = "bpca", dreamai_methods = "KNN"), "dreamai")
 })
 
 test_that("custom preprocessing composes in order and retains the raw data", {
@@ -42,12 +42,12 @@ test_that("custom preprocessing composes in order and retains the raw data", {
   SummarizedExperiment::assay(exp)[1, 1:11] <- 0
   SummarizedExperiment::assay(exp)[2, 2] <- NA_real_
   bp <- blueprint(
-    step_zero_to_na() %=>%
-      step_remove("rare", prop = 0.5, by = "group") %=>%
-      step_impute("min_prob", by = "group", q = 0.03, seed = 73) %=>%
-      step_normalize("median_quotient", by = "plate") %=>%
-      step_remove("constant") %=>%
-      step_transform_log(base = 10)
+    step_zero_to_na() |>
+    step_remove(method = "rare", prop = 0.5, by = "group") |>
+    step_impute(method = "min_prob", by = "group", q = 0.03, seed = 73) |>
+    step_normalize(method = "median_quotient", by = "plate") |>
+    step_remove(method = "constant") |>
+    step_transform_log(base = 10)
   )
   result <- suppressMessages(forge_analysis(exp, bp))
   expected <- suppressMessages(
@@ -80,8 +80,8 @@ test_that("automatic operations and manual batch correction use the selected arg
       seed = 37
     ),
     step_correct_batch_effect(batch_col = "plate", prop_threshold = 1),
-    step_correct_batch_effect("limma", batch = "plate", group = "group"),
-    step_correct_batch_effect("combat", batch = "plate", group = "group")
+    step_correct_batch_effect(method = "limma", batch = "plate", group = "group"),
+    step_correct_batch_effect(method = "combat", batch = "plate", group = "group")
   )
   expected <- suppressMessages(list(
     glyclean::auto_remove(exp, preset = "discovery", group_col = "group"),
@@ -118,7 +118,7 @@ test_that("automatic operations and manual batch correction use the selected arg
       expected[[i]]
     )
   }
-  batch <- suppressMessages(step_detect_batch_effect("plate", "group")$run(ctx))
+  batch <- suppressMessages(step_detect_batch_effect(batch = "plate", group = "group")$run(ctx))
   p <- suppressMessages(glyclean::detect_batch_effect(
     exp,
     batch = "plate",
@@ -136,7 +136,7 @@ test_that("saved blueprints retain preprocessing parameters inside branches", {
   exp <- clean_input()
   base <- 10
   bp <- blueprint(
-    br("logged", step_transform_log(base = base) %=>% step_remove("constant"))
+    br(NULL, name = "logged", route = step_transform_log(base = base) |> step_remove(method = "constant"))
   )
   base <- 2
   file <- withr::local_tempfile()
@@ -159,10 +159,10 @@ test_that("granular and automatic preprocessing share the first input", {
   res <- suppressMessages(forge_analysis(
     exp,
     blueprint(
-      step_normalize("median") %=>%
-        step_preprocess(standardize_variable = FALSE, seed = 19) %=>%
-        step_remove("constant") %=>%
-        step_remove("constant")
+      step_normalize(method = "median") |>
+      step_preprocess(standardize_variable = FALSE, seed = 19) |>
+      step_remove(method = "constant") |>
+      step_remove(method = "constant")
     )
   ))
   expect_identical(res$data$root, exp)
@@ -182,9 +182,10 @@ test_that("invalid preprocessing stops dependent analysis and legacy inputs keep
   skip_if_not_installed("glyclean")
   exp <- clean_input()
   invalid <- blueprint(br(
-    "bad",
-    step_transform_log(base = 3) %=>%
-      step_normalize()
+    NULL,
+    name = "bad",
+    route = step_transform_log(base = 3) |>
+    step_normalize()
   ))
   failed <- suppressMessages(forge_analysis(exp, invalid))
   expect_match(failed$meta$nodes$node_1$reason, "base")
@@ -213,13 +214,13 @@ test_that("a selected QC plot uses its arguments and its requested stage", {
   }
   exp <- clean_input()
   bp <- blueprint(
-    br("pre", step_plot_qc("pre", method = "rle", by = "plate")) %=>%
-      step_plot_qc(
-        "post",
-        method = "missing_bar",
-        on = "variables",
-        plot_width = 9
-      )
+    br(NULL, name = "pre", route = step_plot_qc(when = "pre", method = "rle", by = "plate")) |>
+    step_plot_qc(
+      when = "post",
+      method = "missing_bar",
+      on = "variables",
+      plot_width = 9
+    )
   )
   result <- suppressMessages(forge_analysis(exp, bp))
   expect_named(
@@ -243,7 +244,7 @@ test_that("DreamAI forwards component selection on glyclean versions that provid
   exp <- clean_input()[1:12, 1:6]
   SummarizedExperiment::assay(exp)[2, 3] <- NA_real_
   s <- step_impute(
-    "dreamai",
+    method = "dreamai",
     dreamai_methods = "SpectroFM",
     iter_SpectroFM = 2,
     seed = 73
