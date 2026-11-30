@@ -13,14 +13,12 @@ step_impute(
   .upstream = NULL,
   ...,
   method = c("auto", "zero", "sample_min", "half_sample_min", "sw_knn", "fw_knn", "bpca",
-    "ppca", "svd", "min_prob", "miss_forest", "dreamai"),
-  dreamai_methods = NULL,
+    "ppca", "svd", "min_prob", "miss_forest"),
   by = NULL,
   k = 5,
   q = 0.01,
   tune.sigma = 1,
-  seed = 123,
-  iter_SpectroFM = NULL
+  seed = 123
 )
 ```
 
@@ -46,23 +44,16 @@ step_impute(
   Imputation method. `"auto"` selects by experiment type and sample
   count. Explicit methods are `"zero"`, `"sample_min"`,
   `"half_sample_min"`, `"sw_knn"`, `"fw_knn"`, `"bpca"`, `"ppca"`,
-  `"svd"`, `"min_prob"`, `"miss_forest"` and `"dreamai"`. DreamAI
-  requires a glyclean installation that exports `impute_dreamai()`.
-
-- dreamai_methods:
-
-  Components passed to the DreamAI ensemble's `method` argument. The
-  default uses glyclean's choice of components.
+  `"svd"`, `"min_prob"` and `"miss_forest"`.
 
 - by:
 
-  Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb,
-  missForest and DreamAI imputation.
+  Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb and
+  missForest imputation.
 
 - k:
 
-  Number of neighbors for `sw_knn` and `fw_knn` (default 5), or DreamAI
-  KNN and ADMIN (omit to use DreamAI's default).
+  Number of neighbors for `sw_knn` and `fw_knn` (default 5).
 
 - q:
 
@@ -74,12 +65,8 @@ step_impute(
 
 - seed:
 
-  Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb,
-  missForest and DreamAI imputation.
-
-- iter_SpectroFM:
-
-  DreamAI SpectroFM iteration count. Omit to use the backend default.
+  Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb and
+  missForest imputation.
 
 ## Value
 

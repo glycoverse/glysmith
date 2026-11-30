@@ -53,14 +53,12 @@ imputation, select a method that accepts <code>by</code>.</p>
 <span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"zero"</span>, <span class="st">"sample_min"</span>, <span class="st">"half_sample_min"</span>, <span class="st">"sw_knn"</span>, <span class="st">"fw_knn"</span>, <span class="st">"bpca"</span>,</span>
-<span>    <span class="st">"ppca"</span>, <span class="st">"svd"</span>, <span class="st">"min_prob"</span>, <span class="st">"miss_forest"</span>, <span class="st">"dreamai"</span><span class="op">)</span>,</span>
-<span>  dreamai_methods <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>    <span class="st">"ppca"</span>, <span class="st">"svd"</span>, <span class="st">"min_prob"</span>, <span class="st">"miss_forest"</span><span class="op">)</span>,</span>
 <span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  k <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>  q <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>  tune.sigma <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">123</span>,</span>
-<span>  iter_SpectroFM <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  seed <span class="op">=</span> <span class="fl">123</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -83,21 +81,15 @@ receives the experiment supplied to <code><a href="forge_analysis.html">forge_an
 <dd><p>Imputation method. <code>"auto"</code> selects by experiment type and
 sample count. Explicit methods are <code>"zero"</code>, <code>"sample_min"</code>,
 <code>"half_sample_min"</code>, <code>"sw_knn"</code>, <code>"fw_knn"</code>, <code>"bpca"</code>, <code>"ppca"</code>,
-<code>"svd"</code>, <code>"min_prob"</code>, <code>"miss_forest"</code> and <code>"dreamai"</code>. DreamAI
-requires a glyclean installation that exports <code>impute_dreamai()</code>.</p></dd>
-
-
-<dt id="arg-dreamai-methods">dreamai_methods<a class="anchor" aria-label="anchor" href="#arg-dreamai-methods"></a></dt>
-<dd><p>Components passed to the DreamAI ensemble's
-<code>method</code> argument. The default uses glyclean's choice of components.</p></dd>
+<code>"svd"</code>, <code>"min_prob"</code> and <code>"miss_forest"</code>.</p></dd>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
-<dd><p>Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb, missForest and DreamAI imputation.</p></dd>
+<dd><p>Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb and missForest imputation.</p></dd>
 
 
 <dt id="arg-k">k<a class="anchor" aria-label="anchor" href="#arg-k"></a></dt>
-<dd><p>Number of neighbors for <code>sw_knn</code> and <code>fw_knn</code> (default 5), or DreamAI KNN and ADMIN (omit to use DreamAI's default).</p></dd>
+<dd><p>Number of neighbors for <code>sw_knn</code> and <code>fw_knn</code> (default 5).</p></dd>
 
 
 <dt id="arg-q">q<a class="anchor" aria-label="anchor" href="#arg-q"></a></dt>
@@ -109,11 +101,7 @@ requires a glyclean installation that exports <code>impute_dreamai()</code>.</p>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
-<dd><p>Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb, missForest and DreamAI imputation.</p></dd>
-
-
-<dt id="arg-iter-spectrofm">iter_SpectroFM<a class="anchor" aria-label="anchor" href="#arg-iter-spectrofm"></a></dt>
-<dd><p>DreamAI SpectroFM iteration count. Omit to use the backend default.</p></dd>
+<dd><p>Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb and missForest imputation.</p></dd>
 
 </dl></div>
     <div class="section level2">
