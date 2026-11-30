@@ -50,6 +50,7 @@ and available structural annotations, as in its former <code>auto_aggregate()</c
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_aggregate</span><span class="op">(</span></span>
+<span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  to_level <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  standardize_variable <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  f <span class="op">=</span> <span class="va">sum</span>,</span>
@@ -61,7 +62,14 @@ and available structural annotations, as in its former <code>auto_aggregate()</c
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-to-level">to_level<a class="anchor" aria-label="anchor" href="#arg-to-level"></a></dt>
+<dl><dt id="arg--upstream">.upstream<a class="anchor" aria-label="anchor" href="#arg--upstream"></a></dt>
+<dd><p>The route supplying input to this step, usually passed by
+<code>|&gt;</code>. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to <code><a href="forge_analysis.html">forge_analysis()</a></code>. In a <code><a href="fork.html">fork()</a></code> or
+<code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
+
+
+<dt id="arg-to-level">to_level<a class="anchor" aria-label="anchor" href="#arg-to-level"></a></dt>
 <dd><p>The aggregation level. If <code>NULL</code> (the default), glycomics data
 uses "gs" when <code>glycan_structure</code> is present and "g" otherwise;
 glycoproteomics data uses "gfs" when <code>glycan_structure</code> is present and "gf"
@@ -93,7 +101,8 @@ are missing. For example, use <code>mean</code>, <code>max</code>, or <code>func
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>glysmith_step</code> object.</p>
+    <p>A <code>glysmith_step</code> when <code>.upstream</code> is <code>NULL</code>, or a route with
+this step connected to its upstream.</p>
     </div>
 
     <div class="section level2">
@@ -101,8 +110,8 @@ are missing. For example, use <code>mean</code>, <code>max</code>, or <code>func
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">step_aggregate</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> &lt;step <span style="color: #0000BB;">"step_aggregate()"</span>&gt; <span style="font-style: italic;">Aggregate abundances</span></span>
 <span class="r-in"><span><span class="fu">step_aggregate</span><span class="op">(</span>to_level <span class="op">=</span> <span class="st">"gf"</span>, f <span class="op">=</span> <span class="va">mean</span>, standardize_variable <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &lt;step <span style="color: #0000BB;">"step_aggregate(to_level = \"gf\", f = mean, standardize_variable =</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">FALSE)"</span>&gt; <span style="font-style: italic;">Aggregate abundances</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &lt;step <span style="color: #0000BB;">"step_aggregate(to_level = \"gf\", standardize_variable = FALSE, f =</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">mean)"</span>&gt; <span style="font-style: italic;">Aggregate abundances</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

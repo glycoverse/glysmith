@@ -13,6 +13,7 @@ experiment.
 
 ``` r
 step_oplsda(
+  .upstream = NULL,
   pred_i = 1,
   ortho_i = NA,
   scale = TRUE,
@@ -23,6 +24,17 @@ step_oplsda(
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
+  or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
+  branch it receives the output of the branch's upstream route.
 
 - pred_i:
 
@@ -51,7 +63,8 @@ step_oplsda(
 
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## See also
 

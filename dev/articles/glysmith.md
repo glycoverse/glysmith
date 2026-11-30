@@ -180,18 +180,18 @@ blueprint_default()
 #>         └─ node_15  step_heatmap() [traits] (terminal)
 ```
 
-The `%=>%` operator connects steps through their main outputs. Use
+Connect steps in a custom blueprint with R’s native pipe `|>`. Use
 [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
-when several analyses share one input. You can use
-[`blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md)
-with `step_` functions to create your own custom blueprint. For
-instance, if you’d just like to perform differential expression analysis
-and plot the volcano plot, you could do:
+when several analyses share one input. For instance, if you’d just like
+to perform differential expression analysis and plot the volcano plot,
+you could do:
 
 ``` r
 
 bp <- blueprint(
-  step_preprocess() %=>% step_dea_limma() %=>% step_volcano()
+  step_preprocess() |>
+  step_dea_limma() |>
+  step_volcano()
 )
 result <- forge_analysis(real_experiment, bp)
 result

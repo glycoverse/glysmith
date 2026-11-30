@@ -12,6 +12,7 @@ upstream step supplies the experiment.
 
 ``` r
 step_pca(
+  .upstream = NULL,
   center = TRUE,
   scale = TRUE,
   loadings = FALSE,
@@ -23,6 +24,17 @@ step_pca(
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
+  or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
+  branch it receives the output of the branch's upstream route.
 
 - center:
 
@@ -57,7 +69,8 @@ step_pca(
 
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## See also
 

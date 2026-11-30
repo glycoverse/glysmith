@@ -10,6 +10,7 @@ in its former `auto_aggregate()`.
 
 ``` r
 step_aggregate(
+  .upstream = NULL,
   to_level = NULL,
   standardize_variable = TRUE,
   f = sum,
@@ -18,6 +19,17 @@ step_aggregate(
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
+  or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
+  branch it receives the output of the branch's upstream route.
 
 - to_level:
 
@@ -51,7 +63,8 @@ step_aggregate(
 
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## Examples
 
@@ -59,6 +72,6 @@ A `glysmith_step` object.
 step_aggregate()
 #> <step "step_aggregate()"> Aggregate abundances
 step_aggregate(to_level = "gf", f = mean, standardize_variable = FALSE)
-#> <step "step_aggregate(to_level = \"gf\", f = mean, standardize_variable =
-#> FALSE)"> Aggregate abundances
+#> <step "step_aggregate(to_level = \"gf\", standardize_variable = FALSE, f =
+#> mean)"> Aggregate abundances
 ```

@@ -9,10 +9,21 @@ scale and records the new scale. For log-ratio coordinates use
 ## Usage
 
 ``` r
-step_transform_log(base = 2)
+step_transform_log(.upstream = NULL, base = 2)
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
+  or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
+  branch it receives the output of the branch's upstream route.
 
 - base:
 
@@ -21,7 +32,8 @@ step_transform_log(base = 2)
 
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## Examples
 

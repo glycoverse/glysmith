@@ -47,6 +47,7 @@ step_filter_sig_vars() to select variables or attach a compatible plot."><meta p
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_dea_limma</span><span class="op">(</span></span>
+<span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  p_adj_method <span class="op">=</span> <span class="st">"BH"</span>,</span>
 <span>  covariate_cols <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  subject_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -63,7 +64,14 @@ step_filter_sig_vars() to select variables or attach a compatible plot."><meta p
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-p-adj-method">p_adj_method<a class="anchor" aria-label="anchor" href="#arg-p-adj-method"></a></dt>
+<dl><dt id="arg--upstream">.upstream<a class="anchor" aria-label="anchor" href="#arg--upstream"></a></dt>
+<dd><p>The route supplying input to this step, usually passed by
+<code>|&gt;</code>. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to <code><a href="forge_analysis.html">forge_analysis()</a></code>. In a <code><a href="fork.html">fork()</a></code> or
+<code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
+
+
+<dt id="arg-p-adj-method">p_adj_method<a class="anchor" aria-label="anchor" href="#arg-p-adj-method"></a></dt>
 <dd><p>A character string specifying the method for multiple testing correction.
 Must be one of the methods supported by <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code>. Default is "BH" (Benjamini-Hochberg).
 Set to NULL to skip p-value adjustment.</p></dd>
@@ -105,12 +113,16 @@ adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.</p
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A step producing a fitted differential result.</p>
+    <p>A <code>glysmith_step</code> when <code>.upstream</code> is <code>NULL</code>, or a route with
+this step connected to its upstream.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu">step_dea_limma</span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="blueprint.html">%=&gt;%</a></span> <span class="fu"><a href="step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="blueprint.html">blueprint</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu">step_dea_limma</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Blueprint</span> (root accepts exp)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> └─ <span style="font-weight: 100;">node_1</span>  <span style="color: #00BBBB;">step_dea_limma()</span> (<span style="color: #BB00BB;">contrast</span>)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   └─ <span style="font-weight: 100;">node_2</span>  <span style="color: #00BBBB;">step_filter_sig_vars()</span> (<span style="color: #00BB00;">filtered_exp</span>)</span>

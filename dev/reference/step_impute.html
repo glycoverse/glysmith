@@ -47,6 +47,7 @@ suffix. The imputed experiment becomes the input to the next step.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_impute</span><span class="op">(</span></span>
+<span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"zero"</span>, <span class="st">"sample_min"</span>, <span class="st">"half_sample_min"</span>, <span class="st">"sw_knn"</span>, <span class="st">"fw_knn"</span>, <span class="st">"bpca"</span>,</span>
 <span>    <span class="st">"ppca"</span>, <span class="st">"svd"</span>, <span class="st">"min_prob"</span>, <span class="st">"miss_forest"</span>, <span class="st">"dreamai"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
@@ -58,7 +59,14 @@ suffix. The imputed experiment becomes the input to the next step.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
+<dl><dt id="arg--upstream">.upstream<a class="anchor" aria-label="anchor" href="#arg--upstream"></a></dt>
+<dd><p>The route supplying input to this step, usually passed by
+<code>|&gt;</code>. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to <code><a href="forge_analysis.html">forge_analysis()</a></code>. In a <code><a href="fork.html">fork()</a></code> or
+<code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
+
+
+<dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
 <dd><p>Imputation method. <code>"auto"</code> selects by experiment type and
 sample count. Explicit methods are <code>"zero"</code>, <code>"sample_min"</code>,
 <code>"half_sample_min"</code>, <code>"sw_knn"</code>, <code>"fw_knn"</code>, <code>"bpca"</code>, <code>"ppca"</code>,
@@ -79,17 +87,18 @@ for <code><a href="https://glycoverse.github.io/glyclean/reference/impute_min_pr
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>glysmith_step</code> object.</p>
+    <p>A <code>glysmith_step</code> when <code>.upstream</code> is <code>NULL</code>, or a route with
+this step connected to its upstream.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">step_impute</span><span class="op">(</span><span class="st">"half_sample_min"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &lt;step <span style="color: #0000BB;">"step_impute(\"half_sample_min\")"</span>&gt; <span style="font-style: italic;">Impute missing abundances</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">step_impute</span><span class="op">(</span>method <span class="op">=</span> <span class="st">"half_sample_min"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &lt;step <span style="color: #0000BB;">"step_impute(method = \"half_sample_min\")"</span>&gt; <span style="font-style: italic;">Impute missing abundances</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">(half_sample_min)</span></span>
-<span class="r-in"><span><span class="fu">step_impute</span><span class="op">(</span><span class="st">"min_prob"</span>, by <span class="op">=</span> <span class="st">"group"</span>, q <span class="op">=</span> <span class="fl">0.02</span>, seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> &lt;step <span style="color: #0000BB;">"step_impute(\"min_prob\", by = \"group\", q = 0.02, seed = 42)"</span>&gt; <span style="font-style: italic;">Impute</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">missing abundances (min_prob)</span></span>
+<span class="r-in"><span><span class="fu">step_impute</span><span class="op">(</span>method <span class="op">=</span> <span class="st">"min_prob"</span>, by <span class="op">=</span> <span class="st">"group"</span>, q <span class="op">=</span> <span class="fl">0.02</span>, seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> &lt;step <span style="color: #0000BB;">"step_impute(method = \"min_prob\", by = \"group\", q = 0.02, seed =</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">42)"</span>&gt; <span style="font-style: italic;">Impute missing abundances (min_prob)</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

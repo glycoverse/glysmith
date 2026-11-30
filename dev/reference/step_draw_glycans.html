@@ -47,6 +47,7 @@ experiment using <code><a href="https://glycoverse.github.io/glydraw/reference/d
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_draw_glycans</span><span class="op">(</span></span>
+<span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  max_n <span class="op">=</span> <span class="fl">36L</span>,</span>
 <span>  nrow <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ncol <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -60,7 +61,14 @@ experiment using <code><a href="https://glycoverse.github.io/glydraw/reference/d
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-max-n">max_n<a class="anchor" aria-label="anchor" href="#arg-max-n"></a></dt>
+<dl><dt id="arg--upstream">.upstream<a class="anchor" aria-label="anchor" href="#arg--upstream"></a></dt>
+<dd><p>The route supplying input to this step, usually passed by
+<code>|&gt;</code>. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to <code><a href="forge_analysis.html">forge_analysis()</a></code>. In a <code><a href="fork.html">fork()</a></code> or
+<code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
+
+
+<dt id="arg-max-n">max_n<a class="anchor" aria-label="anchor" href="#arg-max-n"></a></dt>
 <dd><p>Maximum number of glycan structures drawn per plot page.
 Must be a positive integer. Default is <code>36L</code>.</p></dd>
 
@@ -84,7 +92,8 @@ via <code><a href="quench_result.html">quench_result()</a></code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>glysmith_step</code> object.</p>
+    <p>A <code>glysmith_step</code> when <code>.upstream</code> is <code>NULL</code>, or a route with
+this step connected to its upstream.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

@@ -44,37 +44,52 @@ the details.
 
 ## Connect steps by their outputs
 
-Use `%=>%` to pass the output of one step to the next. Each
-comma-separated argument to
+Each top-level route in
 [`blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md)
-starts a route on the original experiment. Glysmith reserves `%=>%` for
-blueprint composition. Ordinary R and magrittr data pipelines keep their
-own operators. The following routes each fit one model and give its
-result to two consumers. Use a two-group experiment for the t-test.
+begins on the experiment supplied to `forge_analysis(exp, bp)`. The
+native R pipe `|>` passes a route to the first argument of the next
+call. Use named arguments for analysis options. In this blueprint,
+preprocessing runs once, and both branches receive the same limma fit.
 
 ``` r
 
-dea_bp1 <- blueprint(
-  step_dea_limma() %=>% fork(
+bp <- blueprint(
+  step_preprocess() |>
+  step_dea_limma() |>
+  fork(
     step_volcano(),
-    step_filter_sig_vars() %=>% step_heatmap()
+    step_filter_sig_vars() |> step_heatmap()
   )
 )
-dea_bp2 <- blueprint(
-  step_dea_ttest() %=>% fork(
-    step_volcano(),
-    step_filter_sig_vars() %=>% step_heatmap()
-  )
-)
+print(bp)
+#> Blueprint (root accepts exp)
+#> └─ node_1  step_preprocess() (exp)
+#>   └─ node_2  step_dea_limma() (contrast)
+#>     ├─ node_3  step_volcano() (terminal)
+#>     └─ node_4  step_filter_sig_vars() (filtered_exp)
+#>       └─ node_5  step_heatmap() (terminal)
+```
 
-# Two independent entry routes run preprocessing twice.
+The first argument to
+[`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
+supplies every branch. Give a branch a name to identify it in the
+printed tree and in the result. You can also save an unbound route and
+use it wherever a branch accepts that input.
+
+``` r
+
+selected <- step_filter_sig_vars() |> step_heatmap()
 independent <- blueprint(
-  limma = step_preprocess() %=>% dea_bp1,
-  ttest = step_preprocess() %=>% dea_bp2,
+  limma = step_preprocess() |> step_dea_limma(),
+  ttest = step_preprocess() |> step_dea_ttest()
 )
-
-# One preprocessing step supplies both saved analysis routes.
-shared <- blueprint(step_preprocess() %=>% fork(limma = dea_bp1, ttest = dea_bp2))
+shared <- blueprint(
+  step_preprocess() |>
+  fork(
+    limma = step_dea_limma() |> fork(step_volcano(), selected),
+    ttest = step_dea_ttest() |> fork(step_volcano(), selected)
+  )
+)
 print(shared)
 #> Blueprint (root accepts exp)
 #> └─ node_1  step_preprocess() (exp)
@@ -88,26 +103,39 @@ print(shared)
 #>       └─ node_9  step_heatmap() [ttest] (terminal)
 ```
 
-Each argument of
-[`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
-receives the current output. A fork can be nested or start at the inlet,
-and ends its route. A side route preserves that output for the next
-step. For example, `br("scores", step_pca()) %=>% step_dea_limma()`
-supplies the same experiment to PCA and limma.
+The two top-level routes in `independent` each preprocess the input
+experiment. In `shared`, both models receive the output of one
+preprocessing step. Use a two-group experiment for the t-test. The
+unbound `selected` route filters the fit from each model and sends the
+selected experiment to its own heatmap.
 
-This blueprint derives traits once and fits ANOVA to both the abundance
-and trait experiments. PCA receives the same traits as the second ANOVA.
+A fork ends its route. Use
+[`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md) to
+attach a single side analysis and continue from the same output. The
+following example reuses a complete ANOVA blueprint for both abundances
+and derived traits. Its ANOVA step receives the experiment at each point
+of use. The PCA side branch leaves the traits available to the second
+ANOVA.
 
 ``` r
 
 inspect_fit <- blueprint(
-  step_dea_anova() %=>% fork(
-    strict = step_filter_sig_vars(0.01),
-    selected = step_filter_sig_vars() %=>% step_heatmap()
+  step_dea_anova() |>
+  fork(
+    strict = step_filter_sig_vars(p_adj_cutoff = 0.01),
+    selected = step_filter_sig_vars() |> step_heatmap()
   )
 )
-traits <- step_derive_traits() %=>% fork(step_pca(), inspect_fit)
-bp <- blueprint(step_preprocess() %=>% fork(abundances = inspect_fit, traits = traits))
+bp <- blueprint(
+  step_preprocess() |>
+  fork(
+    abundances = inspect_fit,
+    traits =
+      step_derive_traits() |>
+      br(name = "scores", route = step_pca()) |>
+      fork(inspect_fit)
+  )
+)
 print(bp)
 #> Blueprint (root accepts exp)
 #> └─ node_1  step_preprocess() (exp)
@@ -116,7 +144,7 @@ print(bp)
 #>   │ └─ node_4  step_filter_sig_vars() [abundances/selected] (filtered_exp)
 #>   │   └─ node_5  step_heatmap() [abundances/selected] (terminal)
 #>   └─ node_6  step_derive_traits() [traits] (exp)
-#>     ├─ node_7  step_pca() [traits] (terminal)
+#>     ├─ node_7  step_pca() [traits/scores] (terminal)
 #>     └─ node_8  step_dea_anova() [traits] (omnibus)
 #>       ├─ node_9  step_filter_sig_vars(p_adj_cutoff = 0.01) [traits/strict] (filtered_exp)
 #>       └─ node_10  step_filter_sig_vars() [traits/selected] (filtered_exp)
@@ -137,12 +165,11 @@ print(bp)
 DEA steps fit the experiment on their incoming wire. Set cutoffs on
 [`step_filter_sig_vars()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_sig_vars.md).
 A fit’s `filter_*` arguments supply defaults that each filter can
-override. To compare thresholds, use
-`blueprint(step_dea_anova() %=>% fork(step_filter_sig_vars(0.01), step_filter_sig_vars(0.05)))`.
-Each filter uses the exact experiment that produced the fit. A filter
-that selects zero variables succeeds and returns a zero-row experiment.
-Downstream analyses skip an empty input. A skipped or failed step blocks
-its descendants, and independent branches continue.
+override, as the `strict` branch does above. Each filter uses the exact
+experiment that produced the fit. A filter that selects zero variables
+succeeds and returns a zero-row experiment. Downstream analyses skip an
+empty input. A skipped or failed step blocks its descendants, and
+independent branches continue.
 
 ``` r
 
@@ -244,10 +271,10 @@ sample to its total abundance.
 ``` r
 
 bp <- blueprint(
-  step_zero_to_na() %=>%
-  step_remove("rare", prop = 0.5, by = "group") %=>%
-  step_impute("min_prob", seed = 42) %=>%
-  step_normalize("total_area") %=>%
+  step_zero_to_na() |>
+  step_remove(method = "rare", prop = 0.5, by = "group") |>
+  step_impute(method = "min_prob", seed = 42) |>
+  step_normalize(method = "total_area") |>
   step_plot_qc(when = "post", method = "rle", by = "group")
 )
 ```
@@ -257,7 +284,7 @@ root input and intermediate experiments are available through
 [`cast_data()`](https://glycoverse.github.io/glysmith/dev/reference/cast_exp.md).
 Use `method = "auto"` for automatic selection within a single operation,
 such as imputation. For an explicit method, supply the arguments of the
-matching glyclean function. For example, `step_impute("fw_knn", k = 3)`
-calls
+matching glyclean function. For example,
+`step_impute(method = "fw_knn", k = 3)` calls
 [`glyclean::impute_fw_knn()`](https://glycoverse.github.io/glyclean/reference/impute_fw_knn.html)
 with three neighbors.

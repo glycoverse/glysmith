@@ -5,15 +5,21 @@
 ### Breaking changes
 
 - [`blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md)
-  now connects steps by type. Rebuild saved blueprints and replace the
-  `on` step input selector with direct connections. Join successive
-  steps with `%=>%`. Commas in
-  [`blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md)
-  start independent routes on the original experiment. Use
-  [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
-  to share an intermediate output and
+  connects successive steps with the native R pipe `|>`. Rebuild saved
+  blueprints with the new syntax and use direct connections in place of
+  the `on` step input selector. Supply independent entry routes as
+  separate arguments to
+  [`blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md).
+  (#44)
+- Step constructors,
+  [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md),
+  and
   [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
-  for a single side route. (#40)
+  take their upstream route as the first argument. Name analysis options
+  such as `step_impute(method = "min_prob")`. Use
+  `upstream |> fork(a, b)` for sibling branches and
+  `upstream |> br(name = "scores", route = step_pca())` to add a side
+  branch and continue the main route. (#44)
 - Differential steps now emit their fit. Use
   [`step_filter_sig_vars()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_sig_vars.md)
   for the selected experiment. Result names identify the producing node

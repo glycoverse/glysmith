@@ -52,14 +52,28 @@ The upstream step supplies the experiment.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_logo</span><span class="op">(</span>n_aa <span class="op">=</span> <span class="fl">5L</span>, fasta <span class="op">=</span> <span class="cn">NULL</span>, plot_width <span class="op">=</span> <span class="fl">5</span>, plot_height <span class="op">=</span> <span class="fl">3</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_logo</span><span class="op">(</span></span>
+<span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n_aa <span class="op">=</span> <span class="fl">5L</span>,</span>
+<span>  fasta <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  plot_width <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>  plot_height <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-n-aa">n_aa<a class="anchor" aria-label="anchor" href="#arg-n-aa"></a></dt>
+<dl><dt id="arg--upstream">.upstream<a class="anchor" aria-label="anchor" href="#arg--upstream"></a></dt>
+<dd><p>The route supplying input to this step, usually passed by
+<code>|&gt;</code>. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to <code><a href="forge_analysis.html">forge_analysis()</a></code>. In a <code><a href="fork.html">fork()</a></code> or
+<code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
+
+
+<dt id="arg-n-aa">n_aa<a class="anchor" aria-label="anchor" href="#arg-n-aa"></a></dt>
 <dd><p>The number of amino acids to the left and right of the glycosylation site.
 For example, if <code>n_aa = 5</code>, the resulting sequence will contain 11 amino acids.</p></dd>
 
@@ -85,7 +99,8 @@ is <code>NULL</code>, UniProt.ws is used to fetch protein sequences automaticall
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>glysmith_step</code> object.</p>
+    <p>A <code>glysmith_step</code> when <code>.upstream</code> is <code>NULL</code>, or a route with
+this step connected to its upstream.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -8,10 +8,15 @@ to end a route with multiple siblings.
 ## Usage
 
 ``` r
-br(name, route)
+br(.upstream = NULL, name, route)
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying both the side route and the next main-route step.
+  Use `NULL` to create a reusable branch fragment.
 
 - name:
 
@@ -29,7 +34,10 @@ A branch for use inside
 ## Examples
 
 ``` r
-blueprint(br("scores", step_pca()) %=>% step_dea_limma())
+blueprint(
+  br(NULL, name = "scores", route = step_pca()) |>
+  step_dea_limma()
+)
 #> Blueprint (root accepts exp)
 #> ├─ node_1  step_pca() [scores] (terminal)
 #> └─ node_2  step_dea_limma() (contrast)

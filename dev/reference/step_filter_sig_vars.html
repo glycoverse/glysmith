@@ -50,6 +50,7 @@ filter can return an experiment with zero rows.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_filter_sig_vars</span><span class="op">(</span></span>
+<span>  .upstream <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  p_adj_cutoff <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  p_val_cutoff <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fc_cutoff <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -61,7 +62,14 @@ filter can return an experiment with zero rows.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-p-adj-cutoff">p_adj_cutoff<a class="anchor" aria-label="anchor" href="#arg-p-adj-cutoff"></a></dt>
+<dl><dt id="arg--upstream">.upstream<a class="anchor" aria-label="anchor" href="#arg--upstream"></a></dt>
+<dd><p>The route supplying input to this step, usually passed by
+<code>|&gt;</code>. Omit it for the first step of a route. At the top level this step
+receives the experiment supplied to <code><a href="forge_analysis.html">forge_analysis()</a></code>. In a <code><a href="fork.html">fork()</a></code> or
+<code><a href="br.html">br()</a></code> branch it receives the output of the branch's upstream route.</p></dd>
+
+
+<dt id="arg-p-adj-cutoff">p_adj_cutoff<a class="anchor" aria-label="anchor" href="#arg-p-adj-cutoff"></a></dt>
 <dd><p>The threshold for p-adjusted values. Default is 0.05.</p></dd>
 
 
@@ -88,12 +96,13 @@ such as <code>on = "post_hoc_test"</code> and <code>comparison</code> for ANOVA.
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A connected step with a filtered experiment as its main output.</p>
+    <p>A <code>glysmith_step</code> when <code>.upstream</code> is <code>NULL</code>, or a route with
+this step connected to its upstream.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="step_dea_anova.html">step_dea_anova</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="blueprint.html">%=&gt;%</a></span> <span class="fu">step_filter_sig_vars</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="step_dea_anova.html">step_dea_anova</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">step_filter_sig_vars</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Blueprint</span> (root accepts exp)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> └─ <span style="font-weight: 100;">node_1</span>  <span style="color: #00BBBB;">step_dea_anova()</span> (<span style="color: #BB00BB;">omnibus</span>)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   └─ <span style="font-weight: 100;">node_2</span>  <span style="color: #00BBBB;">step_filter_sig_vars()</span> (<span style="color: #00BB00;">filtered_exp</span>)</span>

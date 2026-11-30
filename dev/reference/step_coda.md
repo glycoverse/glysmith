@@ -6,6 +6,7 @@ Analyze the experiment supplied by the upstream step.
 
 ``` r
 step_coda(
+  .upstream = NULL,
   method = "auto",
   by = NULL,
   gamma = 0.1,
@@ -15,6 +16,17 @@ step_coda(
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
+  or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
+  branch it receives the output of the branch's upstream route.
 
 - method:
 
@@ -54,12 +66,16 @@ step_coda(
 
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## Examples
 
 ``` r
-blueprint(step_coda(by = "group", gamma = 0) %=>% fork(step_pca(), step_dea_limma()))
+blueprint(
+  step_coda(by = "group", gamma = 0) |>
+  fork(step_pca(), step_dea_limma())
+)
 #> Blueprint (root accepts exp)
 #> └─ node_1  step_coda(by = "group", gamma = 0) (exp)
 #>   ├─ node_2  step_pca() (terminal)
@@ -68,7 +84,9 @@ step_coda(method = "clr", gamma = 0)
 #> <step "step_coda(method = \"clr\", gamma = 0)"> Compositional data
 #> transformation
 blueprint(
-  step_quantify_branch_motifs() %=>% step_coda() %=>% step_dea_limma()
+  step_quantify_branch_motifs() |>
+  step_coda() |>
+  step_dea_limma()
 )
 #> Blueprint (root accepts exp)
 #> └─ node_1  step_quantify_branch_motifs() (exp)

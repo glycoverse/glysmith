@@ -11,6 +11,7 @@ of variables or samples. The upstream step supplies the experiment.
 
 ``` r
 step_correlation(
+  .upstream = NULL,
   on_cor = c("variable", "sample"),
   method = c("pearson", "spearman"),
   p_adj_method = "BH",
@@ -21,6 +22,17 @@ step_correlation(
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
+  or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
+  branch it receives the output of the branch's upstream route.
 
 - on_cor:
 
@@ -54,7 +66,8 @@ step_correlation(
 
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## See also
 

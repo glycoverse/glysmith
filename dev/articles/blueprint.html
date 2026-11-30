@@ -97,34 +97,45 @@ vignette</a> for the details.</p>
 <div class="section level2">
 <h2 id="connect-steps-by-their-outputs">Connect steps by their outputs<a class="anchor" aria-label="anchor" href="#connect-steps-by-their-outputs"></a>
 </h2>
-<p>Use <code>%=&gt;%</code> to pass the output of one step to the next.
-Each comma-separated argument to <code><a href="../reference/blueprint.html">blueprint()</a></code> starts a route
-on the original experiment. Glysmith reserves <code>%=&gt;%</code> for
-blueprint composition. Ordinary R and magrittr data pipelines keep their
-own operators. The following routes each fit one model and give its
-result to two consumers. Use a two-group experiment for the t-test.</p>
+<p>Each top-level route in <code><a href="../reference/blueprint.html">blueprint()</a></code> begins on the
+experiment supplied to <code>forge_analysis(exp, bp)</code>. The native
+R pipe <code>|&gt;</code> passes a route to the first argument of the
+next call. Use named arguments for analysis options. In this blueprint,
+preprocessing runs once, and both branches receive the same limma
+fit.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dea_bp1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/step_dea_limma.html">step_dea_limma</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span> <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/step_dea_limma.html">step_dea_limma</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/step_volcano.html">step_volcano</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span> <span class="fu"><a href="../reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">dea_bp2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/step_dea_ttest.html">step_dea_ttest</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span> <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="../reference/step_volcano.html">step_volcano</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span> <span class="fu"><a href="../reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Two independent entry routes run preprocessing twice.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">bp</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Blueprint</span> (root accepts exp)</span></span>
+<span><span class="co">#&gt; └─ <span style="font-weight: 100;">node_1</span>  <span style="color: #00BBBB;">step_preprocess()</span> (<span style="color: #00BB00;">exp</span>)</span></span>
+<span><span class="co">#&gt;   └─ <span style="font-weight: 100;">node_2</span>  <span style="color: #00BBBB;">step_dea_limma()</span> (<span style="color: #BB00BB;">contrast</span>)</span></span>
+<span><span class="co">#&gt;     ├─ <span style="font-weight: 100;">node_3</span>  <span style="color: #00BBBB;">step_volcano()</span> (<span style="font-weight: 100;">terminal</span>)</span></span>
+<span><span class="co">#&gt;     └─ <span style="font-weight: 100;">node_4</span>  <span style="color: #00BBBB;">step_filter_sig_vars()</span> (<span style="color: #00BB00;">filtered_exp</span>)</span></span>
+<span><span class="co">#&gt;       └─ <span style="font-weight: 100;">node_5</span>  <span style="color: #00BBBB;">step_heatmap()</span> (<span style="font-weight: 100;">terminal</span>)</span></span></code></pre></div>
+<p>The first argument to <code><a href="../reference/fork.html">fork()</a></code> supplies every branch. Give
+a branch a name to identify it in the printed tree and in the result.
+You can also save an unbound route and use it wherever a branch accepts
+that input.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">independent</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
-<span>  limma <span class="op">=</span> <span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span> <span class="va">dea_bp1</span>,</span>
-<span>  ttest <span class="op">=</span> <span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span> <span class="va">dea_bp2</span>,</span>
+<span>  limma <span class="op">=</span> <span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/step_dea_limma.html">step_dea_limma</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  ttest <span class="op">=</span> <span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/step_dea_ttest.html">step_dea_ttest</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># One preprocessing step supplies both saved analysis routes.</span></span>
-<span><span class="va">shared</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span> <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span>limma <span class="op">=</span> <span class="va">dea_bp1</span>, ttest <span class="op">=</span> <span class="va">dea_bp2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">shared</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
+<span>    limma <span class="op">=</span> <span class="fu"><a href="../reference/step_dea_limma.html">step_dea_limma</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span><span class="fu"><a href="../reference/step_volcano.html">step_volcano</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">selected</span><span class="op">)</span>,</span>
+<span>    ttest <span class="op">=</span> <span class="fu"><a href="../reference/step_dea_ttest.html">step_dea_ttest</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span><span class="fu"><a href="../reference/step_volcano.html">step_volcano</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">selected</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">shared</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Blueprint</span> (root accepts exp)</span></span>
 <span><span class="co">#&gt; └─ <span style="font-weight: 100;">node_1</span>  <span style="color: #00BBBB;">step_preprocess()</span> (<span style="color: #00BB00;">exp</span>)</span></span>
@@ -136,23 +147,34 @@ result to two consumers. Use a two-group experiment for the t-test.</p>
 <span><span class="co">#&gt;     ├─ <span style="font-weight: 100;">node_7</span>  <span style="color: #00BBBB;">step_volcano()</span><span style="color: #BBBB00;"> [ttest]</span> (<span style="font-weight: 100;">terminal</span>)</span></span>
 <span><span class="co">#&gt;     └─ <span style="font-weight: 100;">node_8</span>  <span style="color: #00BBBB;">step_filter_sig_vars()</span><span style="color: #BBBB00;"> [ttest]</span> (<span style="color: #00BB00;">filtered_exp</span>)</span></span>
 <span><span class="co">#&gt;       └─ <span style="font-weight: 100;">node_9</span>  <span style="color: #00BBBB;">step_heatmap()</span><span style="color: #BBBB00;"> [ttest]</span> (<span style="font-weight: 100;">terminal</span>)</span></span></code></pre></div>
-<p>Each argument of <code><a href="../reference/fork.html">fork()</a></code> receives the current output. A
-fork can be nested or start at the inlet, and ends its route. A side
-route preserves that output for the next step. For example,
-<code>br("scores", step_pca()) %=&gt;% step_dea_limma()</code> supplies
-the same experiment to PCA and limma.</p>
-<p>This blueprint derives traits once and fits ANOVA to both the
-abundance and trait experiments. PCA receives the same traits as the
-second ANOVA.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<p>The two top-level routes in <code>independent</code> each preprocess
+the input experiment. In <code>shared</code>, both models receive the
+output of one preprocessing step. Use a two-group experiment for the
+t-test. The unbound <code>selected</code> route filters the fit from
+each model and sends the selected experiment to its own heatmap.</p>
+<p>A fork ends its route. Use <code><a href="../reference/br.html">br()</a></code> to attach a single side
+analysis and continue from the same output. The following example reuses
+a complete ANOVA blueprint for both abundances and derived traits. Its
+ANOVA step receives the experiment at each point of use. The PCA side
+branch leaves the traits available to the second ANOVA.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">inspect_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/step_dea_anova.html">step_dea_anova</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span> <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
-<span>    strict <span class="op">=</span> <span class="fu"><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span><span class="fl">0.01</span><span class="op">)</span>,</span>
-<span>    selected <span class="op">=</span> <span class="fu"><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span> <span class="fu"><a href="../reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/step_dea_anova.html">step_dea_anova</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
+<span>    strict <span class="op">=</span> <span class="fu"><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span>p_adj_cutoff <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span>,</span>
+<span>    selected <span class="op">=</span> <span class="fu"><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">traits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/step_derive_traits.html">step_derive_traits</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span> <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span><span class="fu"><a href="../reference/step_pca.html">step_pca</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">inspect_fit</span><span class="op">)</span></span>
-<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span> <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span>abundances <span class="op">=</span> <span class="va">inspect_fit</span>, traits <span class="op">=</span> <span class="va">traits</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
+<span>    abundances <span class="op">=</span> <span class="va">inspect_fit</span>,</span>
+<span>    traits <span class="op">=</span></span>
+<span>      <span class="fu"><a href="../reference/step_derive_traits.html">step_derive_traits</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="../reference/br.html">br</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"scores"</span>, route <span class="op">=</span> <span class="fu"><a href="../reference/step_pca.html">step_pca</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span><span class="va">inspect_fit</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">bp</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Blueprint</span> (root accepts exp)</span></span>
 <span><span class="co">#&gt; └─ <span style="font-weight: 100;">node_1</span>  <span style="color: #00BBBB;">step_preprocess()</span> (<span style="color: #00BB00;">exp</span>)</span></span>
@@ -161,7 +183,7 @@ second ANOVA.</p>
 <span><span class="co">#&gt;   │ └─ <span style="font-weight: 100;">node_4</span>  <span style="color: #00BBBB;">step_filter_sig_vars()</span><span style="color: #BBBB00;"> [abundances/selected]</span> (<span style="color: #00BB00;">filtered_exp</span>)</span></span>
 <span><span class="co">#&gt;   │   └─ <span style="font-weight: 100;">node_5</span>  <span style="color: #00BBBB;">step_heatmap()</span><span style="color: #BBBB00;"> [abundances/selected]</span> (<span style="font-weight: 100;">terminal</span>)</span></span>
 <span><span class="co">#&gt;   └─ <span style="font-weight: 100;">node_6</span>  <span style="color: #00BBBB;">step_derive_traits()</span><span style="color: #BBBB00;"> [traits]</span> (<span style="color: #00BB00;">exp</span>)</span></span>
-<span><span class="co">#&gt;     ├─ <span style="font-weight: 100;">node_7</span>  <span style="color: #00BBBB;">step_pca()</span><span style="color: #BBBB00;"> [traits]</span> (<span style="font-weight: 100;">terminal</span>)</span></span>
+<span><span class="co">#&gt;     ├─ <span style="font-weight: 100;">node_7</span>  <span style="color: #00BBBB;">step_pca()</span><span style="color: #BBBB00;"> [traits/scores]</span> (<span style="font-weight: 100;">terminal</span>)</span></span>
 <span><span class="co">#&gt;     └─ <span style="font-weight: 100;">node_8</span>  <span style="color: #00BBBB;">step_dea_anova()</span><span style="color: #BBBB00;"> [traits]</span> (<span style="color: #BB00BB;">omnibus</span>)</span></span>
 <span><span class="co">#&gt;       ├─ <span style="font-weight: 100;">node_9</span>  <span style="color: #00BBBB;">step_filter_sig_vars(p_adj_cutoff = 0.01)</span><span style="color: #BBBB00;"> [traits/strict]</span> (<span style="color: #00BB00;">filtered_exp</span>)</span></span>
 <span><span class="co">#&gt;       └─ <span style="font-weight: 100;">node_10</span>  <span style="color: #00BBBB;">step_filter_sig_vars()</span><span style="color: #BBBB00;"> [traits/selected]</span> (<span style="color: #00BB00;">filtered_exp</span>)</span></span>
@@ -226,14 +248,13 @@ correlation, Cox and other summaries</td>
 </table>
 <p>DEA steps fit the experiment on their incoming wire. Set cutoffs on
 <code><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars()</a></code>. A fit’s <code>filter_*</code>
-arguments supply defaults that each filter can override. To compare
-thresholds, use
-<code>blueprint(step_dea_anova() %=&gt;% fork(step_filter_sig_vars(0.01), step_filter_sig_vars(0.05)))</code>.
-Each filter uses the exact experiment that produced the fit. A filter
-that selects zero variables succeeds and returns a zero-row experiment.
-Downstream analyses skip an empty input. A skipped or failed step blocks
-its descendants, and independent branches continue.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+arguments supply defaults that each filter can override, as the
+<code>strict</code> branch does above. Each filter uses the exact
+experiment that produced the fit. A filter that selects zero variables
+succeeds and returns a zero-row experiment. Downstream analyses skip an
+empty input. A skipped or failed step blocks its descendants, and
+independent branches continue.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/forge_analysis.html">forge_analysis</a></span><span class="op">(</span><span class="fu">glyexp</span><span class="fu">::</span><span class="va"><a href="https://glycoverse.github.io/glyexp/reference/real_experiment2.html" class="external-link">real_experiment2</a></span>, <span class="va">bp</span><span class="op">)</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">nodes</span>        <span class="co"># step, producer, route, status and reason</span></span>
 <span><span class="fu"><a href="../reference/cast_exp.html">cast_data</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>        <span class="co"># node outputs and auxiliary objects</span></span>
@@ -610,12 +631,12 @@ directly in the blueprint. For example, when zeros encode missing
 measurements, you can filter by missingness within each group, impute
 the retained features, and normalize each sample to its total
 abundance.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/step_zero_to_na.html">step_zero_to_na</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span></span>
-<span>  <span class="fu"><a href="../reference/step_remove.html">step_remove</a></span><span class="op">(</span><span class="st">"rare"</span>, prop <span class="op">=</span> <span class="fl">0.5</span>, by <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span></span>
-<span>  <span class="fu"><a href="../reference/step_impute.html">step_impute</a></span><span class="op">(</span><span class="st">"min_prob"</span>, seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span></span>
-<span>  <span class="fu"><a href="../reference/step_normalize.html">step_normalize</a></span><span class="op">(</span><span class="st">"total_area"</span><span class="op">)</span> <span class="op"><a href="../reference/blueprint.html">%=&gt;%</a></span></span>
+<span>  <span class="fu"><a href="../reference/step_zero_to_na.html">step_zero_to_na</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/step_remove.html">step_remove</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"rare"</span>, prop <span class="op">=</span> <span class="fl">0.5</span>, by <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/step_impute.html">step_impute</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"min_prob"</span>, seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/step_normalize.html">step_normalize</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"total_area"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/step_plot_qc.html">step_plot_qc</a></span><span class="op">(</span>when <span class="op">=</span> <span class="st">"post"</span>, method <span class="op">=</span> <span class="st">"rle"</span>, by <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>Each cleaning step reads the experiment on its incoming connection.
@@ -623,7 +644,7 @@ The root input and intermediate experiments are available through
 <code><a href="../reference/cast_exp.html">cast_data()</a></code>. Use <code>method = "auto"</code> for automatic
 selection within a single operation, such as imputation. For an explicit
 method, supply the arguments of the matching glyclean function. For
-example, <code>step_impute("fw_knn", k = 3)</code> calls
+example, <code>step_impute(method = "fw_knn", k = 3)</code> calls
 <code><a href="https://glycoverse.github.io/glyclean/reference/impute_fw_knn.html" class="external-link">glyclean::impute_fw_knn()</a></code> with three neighbors.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

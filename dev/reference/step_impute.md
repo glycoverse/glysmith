@@ -9,6 +9,7 @@ becomes the input to the next step.
 
 ``` r
 step_impute(
+  .upstream = NULL,
   method = c("auto", "zero", "sample_min", "half_sample_min", "sw_knn", "fw_knn", "bpca",
     "ppca", "svd", "min_prob", "miss_forest", "dreamai"),
   ...,
@@ -17,6 +18,17 @@ step_impute(
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
+  or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
+  branch it receives the output of the branch's upstream route.
 
 - method:
 
@@ -39,15 +51,16 @@ step_impute(
 
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## Examples
 
 ``` r
-step_impute("half_sample_min")
-#> <step "step_impute(\"half_sample_min\")"> Impute missing abundances
+step_impute(method = "half_sample_min")
+#> <step "step_impute(method = \"half_sample_min\")"> Impute missing abundances
 #> (half_sample_min)
-step_impute("min_prob", by = "group", q = 0.02, seed = 42)
-#> <step "step_impute(\"min_prob\", by = \"group\", q = 0.02, seed = 42)"> Impute
-#> missing abundances (min_prob)
+step_impute(method = "min_prob", by = "group", q = 0.02, seed = 42)
+#> <step "step_impute(method = \"min_prob\", by = \"group\", q = 0.02, seed =
+#> 42)"> Impute missing abundances (min_prob)
 ```

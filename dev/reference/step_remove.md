@@ -9,12 +9,24 @@ order in which their criteria should apply.
 
 ``` r
 step_remove(
+  .upstream = NULL,
   method = c("auto", "rare", "constant", "low_var", "low_cv", "low_expr"),
   ...
 )
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
+  or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
+  branch it receives the output of the branch's upstream route.
 
 - method:
 
@@ -33,13 +45,17 @@ step_remove(
 
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## Examples
 
 ``` r
-blueprint(step_remove("rare", prop = 0.4) %=>% step_remove("constant"))
+blueprint(
+  step_remove(method = "rare", prop = 0.4) |>
+  step_remove(method = "constant")
+)
 #> Blueprint (root accepts exp)
-#> └─ node_1  step_remove("rare", prop = 0.4) (exp)
-#>   └─ node_2  step_remove("constant") (exp)
+#> └─ node_1  step_remove(method = "rare", prop = 0.4) (exp)
+#>   └─ node_2  step_remove(method = "constant") (exp)
 ```

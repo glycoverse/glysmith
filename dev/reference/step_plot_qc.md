@@ -11,6 +11,7 @@ This step requires `exp` (experiment data).
 
 ``` r
 step_plot_qc(
+  .upstream = NULL,
   when = "post",
   batch_col = "batch",
   rep_col = NULL,
@@ -22,6 +23,17 @@ step_plot_qc(
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
+  or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
+  branch it receives the output of the branch's upstream route.
 
 - when:
 
@@ -62,7 +74,8 @@ step_plot_qc(
 
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## Details
 

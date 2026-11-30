@@ -3,7 +3,6 @@
 ## All functions
 
 - [`blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md)
-  [`` `%=>%` ``](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md)
   : Compose a tree of analytical steps
 - [`blueprint_default()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint_default.md)
   : Default group-comparison blueprint

@@ -11,10 +11,26 @@ This step requires `exp` (experiment data).
 ## Usage
 
 ``` r
-step_adjust_protein(pro_expr_path = NULL, method = "ratio", pro_scale = "raw")
+step_adjust_protein(
+  .upstream = NULL,
+  pro_expr_path = NULL,
+  method = "ratio",
+  pro_scale = "raw"
+)
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
+  or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
+  branch it receives the output of the branch's upstream route.
 
 - pro_expr_path:
 
@@ -44,7 +60,8 @@ step_adjust_protein(pro_expr_path = NULL, method = "ratio", pro_scale = "raw")
 
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## Details
 
@@ -74,7 +91,7 @@ rownames(fake_pro_expr_mat) <- paste0("P", seq_len(10))
 colnames(fake_pro_expr_mat) <- paste0("S", seq_len(10))
 fake_pro_expr_path <- tempfile(fileext = ".rds")
 saveRDS(fake_pro_expr_mat, fake_pro_expr_path)
-step_adjust_protein(fake_pro_expr_path)
+step_adjust_protein(pro_expr_path = fake_pro_expr_path)
 #> <step "step_adjust_protein(pro_expr_path = fake_pro_expr_path)"> Protein
 #> adjustment
 ```
