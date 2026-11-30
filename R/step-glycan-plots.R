@@ -39,7 +39,7 @@ step_plot_fuc_sia <- function(
     signature = .step_signature(match.call()),
     name = "fuc_sia",
     label = "Fucosylation and sialylation",
-    plot = glyvis::plot_fuc_sia_pie,
+    plots = list(glyvis::plot_fuc_sia_pie),
     annotations = "glycan_composition",
     packages = "glyrepr",
     explanation = "Fucose and sialic acid categories pooled across samples.",
@@ -60,10 +60,12 @@ step_plot_fuc_sia <- function(
 #' Summarize annotated structures in an experiment with `glycan_type = "N"`.
 #' Glycoproteomic inputs also require protein and site annotations.
 #'
-#' This terminal step stores one plot under `<node>__n_glycan_<view>`.
+#' By default, this terminal step stores four plots in the result, each under
+#' `<node>__n_glycan_<view>`.
 #' Abundance weighting requires raw, linear-scale abundances.
 #'
-#' @param view One of `"type"` (oligomannose, hybrid and complex), `"core"`
+#' @param view Use `"all"` (default) to draw all four views, or select one of
+#'   `"type"` (oligomannose, hybrid and complex), `"core"`
 #'   (core fucosylation and bisecting GlcNAc), `"antennae"` (a pie of antenna
 #'   counts), or `"branch_motifs"` (a bar plot of branch motif frequencies).
 #'   A glycan can contribute to several branch motif bars.
@@ -74,12 +76,13 @@ step_plot_fuc_sia <- function(
 #' @param plot_width,plot_height Export width and height in inches.
 #' @template step-route
 #' @examples
+#' blueprint(step_plot_n_glycan_profile())
 #' blueprint(step_plot_n_glycan_profile(view = "antennae"))
 #' @export
 step_plot_n_glycan_profile <- function(
   .upstream = NULL,
   ...,
-  view = "type",
+  view = "all",
   weight = "equal",
   plot_width = 4,
   plot_height = 4,
@@ -92,28 +95,28 @@ step_plot_n_glycan_profile <- function(
 ) {
   .check_step_upstream(.upstream, sys.call())
   rlang::check_dots_empty()
-  checkmate::assert_choice(view, c("type", "core", "antennae", "branch_motifs"))
+  explanations <- c(
+    type = "N-glycan types pooled across samples.",
+    core = "Core fucosylation and bisecting GlcNAc in annotated N-glycans.",
+    antennae = "Number of antennae on annotated N-glycans.",
+    branch_motifs = "Branch motif frequencies in annotated N-glycans."
+  )
+  checkmate::assert_choice(view, c("all", names(explanations)))
+  views <- if (view == "all") names(explanations) else view
   .step_glycan_plot(
     .upstream = .upstream,
     signature = .step_signature(match.call()),
     name = "n_glycan_profile",
     label = "N-glycan profile",
-    plot = switch(
-      view,
+    plots = list(
       type = glyvis::plot_n_type_pie,
       core = glyvis::plot_n_core_pie,
       antennae = glyvis::plot_n_branch_pie,
       branch_motifs = glyvis::plot_n_branch_bar
-    ),
+    )[views],
     glycan_type = "N",
-    plot_name = paste0("n_glycan_", view),
-    explanation = switch(
-      view,
-      type = "N-glycan types pooled across samples.",
-      core = "Core fucosylation and bisecting GlcNAc in annotated N-glycans.",
-      antennae = "Number of antennae on annotated N-glycans.",
-      branch_motifs = "Branch motif frequencies in annotated N-glycans."
-    ),
+    plot_names = paste0("n_glycan_", views),
+    explanation = explanations[views],
     weight = weight,
     plot_width = plot_width,
     plot_height = plot_height,
@@ -165,7 +168,7 @@ step_plot_o_glycan_profile <- function(
     signature = .step_signature(match.call()),
     name = "o_glycan_profile",
     label = "O-GalNAc core profile",
-    plot = glyvis::plot_o_type_pie,
+    plots = list(glyvis::plot_o_type_pie),
     glycan_type = "O",
     core_set = core_set,
     explanation = paste(
@@ -223,7 +226,7 @@ step_plot_isomers_per_comp <- function(
     signature = .step_signature(match.call()),
     name = "isomers_per_comp",
     label = "Annotated structures per composition",
-    plot = glyvis::plot_isomers_per_comp,
+    plots = list(glyvis::plot_isomers_per_comp),
     annotations = c("glycan_composition", "glycan_structure"),
     site_specific = FALSE,
     packages = if (identical(weight, "abundance")) "glydet",
@@ -278,7 +281,7 @@ step_plot_top_n_glycans <- function(
     signature = .step_signature(match.call()),
     name = "top_n_glycans",
     label = "Top ten N-glycans",
-    plot = glyvis::plot_top10_bar,
+    plots = list(glyvis::plot_top10_bar),
     glycan_type = "N",
     proteomics_only = TRUE,
     explanation = "Top ten N-glycans ranked independently with and without oligomannose.",
@@ -299,13 +302,13 @@ step_plot_top_n_glycans <- function(
   signature,
   name,
   label,
-  plot,
+  plots,
   explanation,
   weight,
   plot_width,
   plot_height,
   ...,
-  plot_name = name,
+  plot_names = name,
   annotations = "glycan_structure",
   glycan_type = NULL,
   site_specific = TRUE,
@@ -340,15 +343,19 @@ step_plot_top_n_glycans <- function(
       )
     },
     run = function(ctx) {
-      p <- plot(ctx_get_data(ctx, "exp"), weight = weight, ...)
-      ctx_add_plot(
-        ctx,
-        plot_name,
-        p,
-        explanation,
-        width = plot_width,
-        height = plot_height
-      )
+      exp <- ctx_get_data(ctx, "exp")
+      for (i in seq_along(plot_names)) {
+        p <- plots[[i]](exp, weight = weight, ...)
+        ctx <- ctx_add_plot(
+          ctx,
+          plot_names[[i]],
+          p,
+          explanation[[i]],
+          width = plot_width,
+          height = plot_height
+        )
+      }
+      ctx
     }
   )
 }

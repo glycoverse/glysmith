@@ -1,13 +1,11 @@
-test_that("N-glycan views produce distinct plots on the same experiment branch", {
+test_that("one N-glycan profile node produces all four plots by default", {
   exp <- glyexp::real_experiment2[1:3, 1:4]
   exp$group <- c("A", "A", "B", "B")
   bp <- blueprint(
     step_subset_groups(groups = "A") |>
       fork(
         step_plot_n_glycan_profile(),
-        step_plot_n_glycan_profile(view = "core"),
         step_plot_n_glycan_profile(view = "antennae"),
-        step_plot_n_glycan_profile(view = "branch_motifs"),
         step_plot_fuc_sia(
           weight = "abundance",
           plot_width = 6,
@@ -21,10 +19,11 @@ test_that("N-glycan views produce distinct plots on the same experiment branch",
   selected <- exp[, 1:2]
   reference <- list(
     node_2__n_glycan_type = glyvis::plot_n_type_pie(selected),
-    node_3__n_glycan_core = glyvis::plot_n_core_pie(selected),
-    node_4__n_glycan_antennae = glyvis::plot_n_branch_pie(selected),
-    node_5__n_glycan_branch_motifs = glyvis::plot_n_branch_bar(selected),
-    node_6__fuc_sia = glyvis::plot_fuc_sia_pie(selected, weight = "abundance")
+    node_2__n_glycan_core = glyvis::plot_n_core_pie(selected),
+    node_2__n_glycan_antennae = glyvis::plot_n_branch_pie(selected),
+    node_2__n_glycan_branch_motifs = glyvis::plot_n_branch_bar(selected),
+    node_3__n_glycan_antennae = glyvis::plot_n_branch_pie(selected),
+    node_4__fuc_sia = glyvis::plot_fuc_sia_pie(selected, weight = "abundance")
   )
   expect_named(res$plots, names(reference))
   for (key in names(reference)) {
@@ -32,9 +31,9 @@ test_that("N-glycan views produce distinct plots on the same experiment branch",
     expect_equal(p$data, reference[[key]]$data)
     expect_s3_class(ggplot2::ggplotGrob(p), "gtable")
   }
-  expect_identical(res$plots$node_6__fuc_sia$width, 6)
-  expect_identical(cast_plot(res, "node_6__fuc_sia")$labels$title, "Group A")
-  expect_false(any(paste0("node_", 2:6) %in% names(res$data)))
+  expect_identical(res$plots$node_4__fuc_sia$width, 6)
+  expect_identical(cast_plot(res, "node_4__fuc_sia")$labels$title, "Group A")
+  expect_false(any(paste0("node_", 2:4) %in% names(res$data)))
 })
 
 test_that("O-GalNAc plots honor both core sets", {

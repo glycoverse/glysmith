@@ -35,7 +35,7 @@
     step_oplsda = "Include this step when users explicitly ask for OPLS-DA. This step only works with binary classification (exactly 2 groups). If multiple groups are found, ask if `step_subset_groups()` should be run first.",
     step_pca = "Include this step if needed.",
     step_plot_fuc_sia = "Use for fucose and sialic acid combinations from glycan_composition. Use abundance weighting only on raw linear abundances.",
-    step_plot_n_glycan_profile = "For annotated N-glycans use view = 'type' for glycan classes, 'core' for core fucose and bisection, 'antennae' for antenna counts, or 'branch_motifs' for overlapping branch motifs. Use abundance weighting only on raw linear abundances.",
+    step_plot_n_glycan_profile = "Use a single step with the default view = 'all' for a complete N-glycan profile. For an individual plot use view = 'type' for glycan classes, 'core' for core fucose and bisection, 'antennae' for antenna counts, or 'branch_motifs' for overlapping branch motifs. Use abundance weighting only on raw linear abundances.",
     step_plot_o_glycan_profile = "For O-GalNAc structures use core_set = '4cores' or '8cores' to select core 1-4 or 1-8. Use abundance weighting only on raw linear abundances.",
     step_plot_isomers_per_comp = "Use when both composition and structure are available. Report distinct annotated structures per composition. Inferred structures are candidate isomers. Use abundance weighting only on raw linear abundances.",
     step_plot_top_n_glycans = "Use only for N-glycoproteomics with structure, protein and site annotations. Each side independently ranks up to ten structures including or excluding oligomannose. Use abundance weighting only on raw linear abundances.",

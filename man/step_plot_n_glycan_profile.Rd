@@ -7,7 +7,7 @@
 step_plot_n_glycan_profile(
   .upstream = NULL,
   ...,
-  view = "type",
+  view = "all",
   weight = "equal",
   plot_width = 4,
   plot_height = 4,
@@ -27,7 +27,8 @@ receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis(
 
 \item{...}{Must be empty. Supply analysis options by their exact names.}
 
-\item{view}{One of \code{"type"} (oligomannose, hybrid and complex), \code{"core"}
+\item{view}{Use \code{"all"} (default) to draw all four views, or select one of
+\code{"type"} (oligomannose, hybrid and complex), \code{"core"}
 (core fucosylation and bisecting GlcNAc), \code{"antennae"} (a pie of antenna
 counts), or \code{"branch_motifs"} (a bar plot of branch motif frequencies).
 A glycan can contribute to several branch motif bars.}
@@ -68,10 +69,12 @@ Summarize annotated structures in an experiment with \code{glycan_type = "N"}.
 Glycoproteomic inputs also require protein and site annotations.
 }
 \details{
-This terminal step stores one plot under \verb{<node>__n_glycan_<view>}.
+By default, this terminal step stores four plots in the result, each under
+\verb{<node>__n_glycan_<view>}.
 Abundance weighting requires raw, linear-scale abundances.
 }
 \examples{
+blueprint(step_plot_n_glycan_profile())
 blueprint(step_plot_n_glycan_profile(view = "antennae"))
 }
 \seealso{
