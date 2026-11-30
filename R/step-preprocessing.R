@@ -244,7 +244,7 @@ step_plot_qc <- function(
 #'
 #' Subsequent steps read the processed experiment from `exp`.
 #'
-#' @param batch_col Column name for batch information (for QC plots and batch effect handling).
+#' @param batch_col Column name for batch effect handling.
 #' @param normalize_to_try Legacy argument for versions of `auto_clean()` that
 #'   accept candidate methods. Use [step_normalize()] to select a method.
 #' @param impute_to_try Legacy argument for versions of `auto_clean()` that
@@ -253,13 +253,15 @@ step_plot_qc <- function(
 #' @param batch_prop_threshold Threshold for batch proportion filtering.
 #' @param check_batch_confounding Whether to check for batch confounding.
 #' @param batch_confounding_threshold Threshold for batch confounding detection.
-#' @param rep_col Column name for replicate information (for QC plots).
+#' @param rep_col Retired. Omit this argument, including explicit `NULL`.
+#'   To plot replicates, pass their sample metadata column to [step_plot_qc()].
 #' @inheritParams glyclean::auto_clean
 #'
 #' @template step-route
 #' @examples
 #' step_preprocess()
 #' step_preprocess(remove_preset = "discovery")
+#' blueprint(step_preprocess() |> step_plot_qc(rep_col = "specimen"))
 #' @seealso [glyclean::auto_clean()], [step_remove()], [step_normalize()],
 #'   [step_impute()], [step_aggregate()], [step_correct_batch_effect()]
 #' @export
@@ -277,6 +279,12 @@ step_preprocess <- function(
   standardize_variable = TRUE,
   seed = 123
 ) {
+  if (!missing(rep_col)) {
+    cli::cli_abort(c(
+      "Omit {.arg rep_col} from {.fun step_preprocess}.",
+      "i" = "For replicate scatter plots, use {.code step_plot_qc(rep_col = ...)}."
+    ))
+  }
   signature <- .step_signature(match.call())
 
   step(

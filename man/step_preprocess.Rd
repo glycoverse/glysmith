@@ -25,7 +25,7 @@ step_preprocess(
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
-\item{batch_col}{Column name for batch information (for QC plots and batch effect handling).}
+\item{batch_col}{Column name for batch effect handling.}
 
 \item{normalize_to_try}{Legacy argument for versions of \code{auto_clean()} that
 accept candidate methods. Use \code{\link[=step_normalize]{step_normalize()}} to select a method.}
@@ -41,7 +41,8 @@ accept candidate methods. Use \code{\link[=step_impute]{step_impute()}} to selec
 
 \item{batch_confounding_threshold}{Threshold for batch confounding detection.}
 
-\item{rep_col}{Column name for replicate information (for QC plots).}
+\item{rep_col}{Retired. Omit this argument, including explicit \code{NULL}.
+To plot replicates, pass their sample metadata column to \code{\link[=step_plot_qc]{step_plot_qc()}}.}
 
 \item{group_col}{The column name in sample_info for groups. Default is "group".
 Can be NULL when no group information is available.}
@@ -79,6 +80,7 @@ Subsequent steps read the processed experiment from \code{exp}.
 \examples{
 step_preprocess()
 step_preprocess(remove_preset = "discovery")
+blueprint(step_preprocess() |> step_plot_qc(rep_col = "specimen"))
 }
 \seealso{
 \code{\link[glyclean:auto_clean]{glyclean::auto_clean()}}, \code{\link[=step_remove]{step_remove()}}, \code{\link[=step_normalize]{step_normalize()}},
