@@ -4,7 +4,7 @@ test_that("modify_blueprint includes current blueprint in prompt", {
 
   bp <- blueprint(
     step_preprocess() |>
-    step_pca()
+      step_pca()
   )
 
   prompt_received <- NULL
@@ -241,13 +241,13 @@ test_that("modify_blueprint handles single clarification question from LLM", {
 test_that("the AI editor round trips named nested routes with their original connections", {
   bp <- blueprint(
     br(NULL, name = "overview", route = step_ident_overview()) |>
-    fork(
-      traits = blueprint(
-        step_derive_traits() |>
-        fork(step_pca(), step_dea_anova())
-      ),
-      abundance = fork(NULL, step_dea_limma(), step_heatmap())
-    )
+      fork(
+        traits = blueprint(
+          step_derive_traits() |>
+            fork(step_pca(), step_dea_anova())
+        ),
+        abundance = fork(NULL, step_dea_limma(), step_heatmap())
+      )
   )
   response <- jsonlite::toJSON(list(steps = .format_blueprint_for_prompt(bp)))
   parsed <- .process_blueprint_response(response)
@@ -261,13 +261,18 @@ test_that("the AI editor round trips named nested routes with their original con
 test_that("repeated AI edits retain literal vector and list arguments", {
   bp <- blueprint(
     glysmith::step_subset_groups(groups = c("A", "B")) |>
-    step_heatmap(annotation_colors = list(group = c(A = "grey20", B = "grey80")))
+      step_heatmap(
+        annotation_colors = list(group = c(A = "grey20", B = "grey80"))
+      )
   )
   exp <- glyexp::real_experiment2[1:2, 1:6]
   exp$group <- rep(c("A", "B", "C"), each = 2L)
   original <- .format_blueprint_for_prompt(bp)
   local_mocked_bindings(.run_heatmap = function(ctx, ..., annotation_colors) {
-    expect_identical(annotation_colors, list(group = c(A = "grey20", B = "grey80")))
+    expect_identical(
+      annotation_colors,
+      list(group = c(A = "grey20", B = "grey80"))
+    )
     ctx
   })
   for (i in 1:2) {

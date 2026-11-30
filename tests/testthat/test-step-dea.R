@@ -21,8 +21,8 @@ test_that("step_dea_limma works on trait_exp", {
   )
   bp <- blueprint(
     step_derive_traits() |>
-    step_dea_limma() |>
-    step_filter_sig_vars()
+      step_dea_limma() |>
+      step_filter_sig_vars()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
 

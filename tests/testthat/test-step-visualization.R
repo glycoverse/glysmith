@@ -19,8 +19,8 @@ test_that("step_heatmap works on sig_exp", {
   # We need DEA to get sig_exp
   bp <- blueprint(
     step_dea_limma() |>
-    step_filter_sig_vars() |>
-    step_heatmap()
+      step_filter_sig_vars() |>
+      step_heatmap()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_3__heatmap" %in% names(res$plots))
@@ -79,8 +79,8 @@ test_that("step_sig_boxplot generates plot", {
   )
   bp <- blueprint(
     step_dea_limma() |>
-    step_filter_sig_vars() |>
-    step_sig_boxplot()
+      step_filter_sig_vars() |>
+      step_sig_boxplot()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_3__sig_boxplot" %in% names(res$plots))
@@ -94,8 +94,8 @@ test_that("step_sig_boxplot with n_top limit", {
   )
   bp <- blueprint(
     step_dea_limma() |>
-    step_filter_sig_vars() |>
-    step_sig_boxplot(n_top = 10)
+      step_filter_sig_vars() |>
+      step_sig_boxplot(n_top = 10)
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_3__sig_boxplot" %in% names(res$plots))
@@ -115,8 +115,8 @@ test_that("step_sig_boxplot works with step_dea_limma", {
   )
   bp <- blueprint(
     step_dea_limma() |>
-    step_filter_sig_vars() |>
-    step_sig_boxplot()
+      step_filter_sig_vars() |>
+      step_sig_boxplot()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_3__sig_boxplot" %in% names(res$plots))
@@ -132,8 +132,8 @@ test_that("step_sig_boxplot works with step_dea_ttest", {
   )
   bp <- blueprint(
     step_dea_ttest(filter_p_adj_cutoff = 1) |>
-    step_filter_sig_vars() |>
-    step_sig_boxplot()
+      step_filter_sig_vars() |>
+      step_sig_boxplot()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_3__sig_boxplot" %in% names(res$plots))
@@ -149,8 +149,8 @@ test_that("step_sig_boxplot works with step_dea_wilcox", {
   )
   bp <- blueprint(
     step_dea_wilcox(filter_p_adj_cutoff = 1) |>
-    step_filter_sig_vars() |>
-    step_sig_boxplot()
+      step_filter_sig_vars() |>
+      step_sig_boxplot()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_3__sig_boxplot" %in% names(res$plots))
@@ -164,8 +164,8 @@ test_that("step_sig_boxplot works with step_dea_anova", {
   )
   bp <- blueprint(
     step_dea_anova() |>
-    step_filter_sig_vars() |>
-    step_sig_boxplot()
+      step_filter_sig_vars() |>
+      step_sig_boxplot()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_3__sig_boxplot" %in% names(res$plots))
@@ -179,8 +179,8 @@ test_that("step_sig_boxplot ranks top variables after step_dea_anova", {
   )
   bp <- blueprint(
     step_dea_anova(filter_p_adj_cutoff = 1) |>
-    step_filter_sig_vars() |>
-    step_sig_boxplot()
+      step_filter_sig_vars() |>
+      step_sig_boxplot()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true(nrow(res$data$node_2) > 25)
@@ -196,8 +196,8 @@ test_that("step_sig_boxplot works with step_dea_kruskal", {
   )
   bp <- blueprint(
     step_dea_kruskal(filter_p_adj_cutoff = 1) |>
-    step_filter_sig_vars() |>
-    step_sig_boxplot()
+      step_filter_sig_vars() |>
+      step_sig_boxplot()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_3__sig_boxplot" %in% names(res$plots))
@@ -212,8 +212,8 @@ test_that("step_sig_boxplot ranks top variables after step_dea_kruskal", {
   )
   bp <- blueprint(
     step_dea_kruskal(filter_p_adj_cutoff = 1) |>
-    step_filter_sig_vars() |>
-    step_sig_boxplot()
+      step_filter_sig_vars() |>
+      step_sig_boxplot()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true(nrow(res$data$node_2) > 25)
@@ -305,8 +305,8 @@ test_that("step_draw_glycans works downstream of step_filter_sig_vars", {
   )
   bp <- blueprint(
     step_dea_limma(filter_p_adj_cutoff = 1) |>
-    step_filter_sig_vars() |>
-    step_draw_glycans(max_n = 4)
+      step_filter_sig_vars() |>
+      step_draw_glycans(max_n = 4)
   )
 
   suppressMessages(res <- forge_analysis_se(exp, bp))

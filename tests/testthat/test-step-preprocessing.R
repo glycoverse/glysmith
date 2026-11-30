@@ -133,8 +133,8 @@ test_that("step_plot_qc can appear twice in a blueprint", {
 
   bp <- blueprint(
     br(NULL, name = "before", route = step_plot_qc(when = "pre")) |>
-    step_preprocess() |>
-    step_plot_qc(when = "post")
+      step_preprocess() |>
+      step_plot_qc(when = "post")
   )
   nodes <- .compile_blueprint(bp)$nodes
   expect_length(nodes, 3)

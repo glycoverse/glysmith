@@ -39,8 +39,8 @@ test_that("step_pca works on sig_exp", {
   )
   bp <- blueprint(
     step_dea_limma() |>
-    step_filter_sig_vars() |>
-    step_pca(loadings = TRUE)
+      step_filter_sig_vars() |>
+      step_pca(loadings = TRUE)
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_3__pca_samples" %in% names(res$tables))

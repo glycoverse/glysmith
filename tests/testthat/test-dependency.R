@@ -1,7 +1,7 @@
 test_that("step package dependencies are collected from a blueprint", {
   bp <- blueprint(
     br(NULL, name = "overview", route = step_ident_overview()) |>
-    step_infer_structure()
+      step_infer_structure()
   )
 
   pkgs <- collect_blueprint_packages(bp)

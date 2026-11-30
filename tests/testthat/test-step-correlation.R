@@ -100,7 +100,7 @@ test_that("step_correlation on trait_exp works", {
   )
   bp <- blueprint(
     step_derive_traits() |>
-    step_correlation()
+      step_correlation()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
 
@@ -115,7 +115,7 @@ test_that("step_correlation on dynamic_motif_exp works", {
   )
   bp <- blueprint(
     step_quantify_dynamic_motifs() |>
-    step_correlation()
+      step_correlation()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_2__correlation" %in% names(res$tables))

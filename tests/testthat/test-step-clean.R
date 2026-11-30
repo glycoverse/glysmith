@@ -43,11 +43,11 @@ test_that("custom preprocessing composes in order and retains the raw data", {
   SummarizedExperiment::assay(exp)[2, 2] <- NA_real_
   bp <- blueprint(
     step_zero_to_na() |>
-    step_remove(method = "rare", prop = 0.5, by = "group") |>
-    step_impute(method = "min_prob", by = "group", q = 0.03, seed = 73) |>
-    step_normalize(method = "median_quotient", by = "plate") |>
-    step_remove(method = "constant") |>
-    step_transform_log(base = 10)
+      step_remove(method = "rare", prop = 0.5, by = "group") |>
+      step_impute(method = "min_prob", by = "group", q = 0.03, seed = 73) |>
+      step_normalize(method = "median_quotient", by = "plate") |>
+      step_remove(method = "constant") |>
+      step_transform_log(base = 10)
   )
   result <- suppressMessages(forge_analysis(exp, bp))
   expected <- suppressMessages(
@@ -80,8 +80,16 @@ test_that("automatic operations and manual batch correction use the selected arg
       seed = 37
     ),
     step_correct_batch_effect(batch_col = "plate", prop_threshold = 1),
-    step_correct_batch_effect(method = "limma", batch = "plate", group = "group"),
-    step_correct_batch_effect(method = "combat", batch = "plate", group = "group")
+    step_correct_batch_effect(
+      method = "limma",
+      batch = "plate",
+      group = "group"
+    ),
+    step_correct_batch_effect(
+      method = "combat",
+      batch = "plate",
+      group = "group"
+    )
   )
   expected <- suppressMessages(list(
     glyclean::auto_remove(exp, preset = "discovery", group_col = "group"),
@@ -118,7 +126,10 @@ test_that("automatic operations and manual batch correction use the selected arg
       expected[[i]]
     )
   }
-  batch <- suppressMessages(step_detect_batch_effect(batch = "plate", group = "group")$run(ctx))
+  batch <- suppressMessages(step_detect_batch_effect(
+    batch = "plate",
+    group = "group"
+  )$run(ctx))
   p <- suppressMessages(glyclean::detect_batch_effect(
     exp,
     batch = "plate",
@@ -136,7 +147,12 @@ test_that("saved blueprints retain preprocessing parameters inside branches", {
   exp <- clean_input()
   base <- 10
   bp <- blueprint(
-    br(NULL, name = "logged", route = step_transform_log(base = base) |> step_remove(method = "constant"))
+    br(
+      NULL,
+      name = "logged",
+      route = step_transform_log(base = base) |>
+        step_remove(method = "constant")
+    )
   )
   base <- 2
   file <- withr::local_tempfile()
@@ -160,9 +176,9 @@ test_that("granular and automatic preprocessing share the first input", {
     exp,
     blueprint(
       step_normalize(method = "median") |>
-      step_preprocess(standardize_variable = FALSE, seed = 19) |>
-      step_remove(method = "constant") |>
-      step_remove(method = "constant")
+        step_preprocess(standardize_variable = FALSE, seed = 19) |>
+        step_remove(method = "constant") |>
+        step_remove(method = "constant")
     )
   ))
   expect_identical(res$data$root, exp)
@@ -185,7 +201,7 @@ test_that("invalid preprocessing stops dependent analysis and legacy inputs keep
     NULL,
     name = "bad",
     route = step_transform_log(base = 3) |>
-    step_normalize()
+      step_normalize()
   ))
   failed <- suppressMessages(forge_analysis(exp, invalid))
   expect_match(failed$meta$nodes$node_1$reason, "base")
@@ -214,13 +230,17 @@ test_that("a selected QC plot uses its arguments and its requested stage", {
   }
   exp <- clean_input()
   bp <- blueprint(
-    br(NULL, name = "pre", route = step_plot_qc(when = "pre", method = "rle", by = "plate")) |>
-    step_plot_qc(
-      when = "post",
-      method = "missing_bar",
-      on = "variables",
-      plot_width = 9
-    )
+    br(
+      NULL,
+      name = "pre",
+      route = step_plot_qc(when = "pre", method = "rle", by = "plate")
+    ) |>
+      step_plot_qc(
+        when = "post",
+        method = "missing_bar",
+        on = "variables",
+        plot_width = 9
+      )
   )
   result <- suppressMessages(forge_analysis(exp, bp))
   expect_named(

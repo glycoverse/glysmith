@@ -56,13 +56,13 @@ test_that("PCA and DEA analyze CoDA coordinates and preserve native effects", {
   exp <- coda_input()
   bp <- blueprint(
     step_coda(gamma = 0) |>
-    fork(
-      step_pca(),
-      blueprint(
-        step_dea_limma(filter_fc_cutoff = 100) |>
-        fork(step_volcano(), step_filter_sig_vars() |> step_heatmap())
+      fork(
+        step_pca(),
+        blueprint(
+          step_dea_limma(filter_fc_cutoff = 100) |>
+            fork(step_volcano(), step_filter_sig_vars() |> step_heatmap())
+        )
       )
-    )
   )
   res <- suppressMessages(forge_analysis_se(exp, bp))
   expect_identical(res$meta$steps, paste0("node_", c(1, 2, 3, 5, 6)))
@@ -110,11 +110,11 @@ test_that("a motif branch transforms quantified motifs independently", {
   exp <- coda_input()
   bp <- blueprint(
     step_quantify_branch_motifs() |>
-    br(
-      name = "motifs",
-      route = step_coda(method = "clr", gamma = 0) |>
-      step_dea_limma()
-    )
+      br(
+        name = "motifs",
+        route = step_coda(method = "clr", gamma = 0) |>
+          step_dea_limma()
+      )
   )
   res <- suppressMessages(forge_analysis_se(exp, bp))
   input <- res$data$node_1
@@ -158,7 +158,10 @@ test_that("site-wise CoDA runs downstream tests and skips fold-change consumers"
   expect_false(step_quantify_motifs(motifs = "HexNAc(??-")$condition(ctx)$check)
   expect_false(step_quantify_dynamic_motifs()$condition(ctx)$check)
   expect_false(step_quantify_branch_motifs()$condition(ctx)$check)
-  expect_error(step_coda(method = "alr")$run(new_ctx(exp, "group")), "glycoproteomics")
+  expect_error(
+    step_coda(method = "alr")$run(new_ctx(exp, "group")),
+    "glycoproteomics"
+  )
 })
 
 test_that("a failed CoDA step stops downstream tests on the original scale", {
@@ -168,7 +171,11 @@ test_that("a failed CoDA step stops downstream tests on the original scale", {
   x <- suppressMessages(forge_analysis_se(exp, bp))
   expect_match(x$meta$nodes$node_1$reason, "Zero values")
   expect_identical(x$meta$nodes$node_2$status, "blocked")
-  bp <- blueprint(br(NULL, name = "ratios", route = step_coda() |> step_dea_limma()))
+  bp <- blueprint(br(
+    NULL,
+    name = "ratios",
+    route = step_coda() |> step_dea_limma()
+  ))
   x <- suppressMessages(forge_analysis_se(exp, bp))
   expect_match(x$meta$nodes$node_1$reason, "Zero values")
   expect_identical(x$meta$nodes$node_2$status, "blocked")

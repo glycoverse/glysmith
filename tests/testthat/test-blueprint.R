@@ -37,7 +37,10 @@ test_that("independent entries use the external experiment and serial steps use 
   expect_error(blueprint(step_volcano()), "requires.*contrast")
   expect_error(fork(step_zero_to_na(), , step_heatmap()), "empty")
   expect_error(fork(step_zero_to_na()), "one or more")
-  expect_error(br(NULL, name = "side", route = step_zero_to_na(), step_pca()), "unused argument")
+  expect_error(
+    br(NULL, name = "side", route = step_zero_to_na(), step_pca()),
+    "unused argument"
+  )
   expect_error(step_heatmap(parallel), "terminal step or fork")
   expect_error(step_pca(42), "route|upstream")
 })
@@ -45,10 +48,10 @@ test_that("independent entries use the external experiment and serial steps use 
 test_that("pipes and nested calls bind the first argument as upstream", {
   piped <- blueprint(
     step_zero_to_na() |>
-    fork(
-      step_pca(),
-      subgroup = step_subset_groups(groups = c("A", "B")) |> step_heatmap()
-    )
+      fork(
+        step_pca(),
+        subgroup = step_subset_groups(groups = c("A", "B")) |> step_heatmap()
+      )
   )
   nested <- blueprint(fork(
     step_zero_to_na(),
@@ -70,7 +73,8 @@ test_that("pipes and nested calls bind the first argument as upstream", {
 })
 
 test_that("open branching fragments attach to the shared inlet", {
-  side <- br(NULL, name = "overview", route = step_ident_overview()) |> step_pca()
+  side <- br(NULL, name = "overview", route = step_ident_overview()) |>
+    step_pca()
   branches <- fork(NULL, side, step_heatmap())
   nested <- blueprint(step_zero_to_na() |> fork(scores = branches))
   nodes <- .compile_blueprint(nested)$nodes
@@ -117,8 +121,8 @@ test_that("saved blueprints with earlier format versions are rejected", {
 test_that("tree colors distinguish steps, routes and output types without changing the text", {
   bp <- blueprint(
     br(NULL, name = "scores", route = step_pca()) |>
-    step_dea_limma() |>
-    step_filter_sig_vars()
+      step_dea_limma() |>
+      step_filter_sig_vars()
   )
   withr::local_options(list(cli.num_colors = 1L))
   plain <- capture.output(print(bp))
@@ -140,7 +144,15 @@ test_that("disabling default preprocessing makes its consumers independent roots
   expect_identical(plan$main_exp, "root")
   expect_identical(
     unname(vapply(plan$nodes, function(node) node$step$id, "")),
-    c("ident_overview", "plot_qc_post", "pca", "dea_limma", "volcano", "filter_sig_vars", "heatmap")
+    c(
+      "ident_overview",
+      "plot_qc_post",
+      "pca",
+      "dea_limma",
+      "volcano",
+      "filter_sig_vars",
+      "heatmap"
+    )
   )
   expect_identical(
     unname(vapply(plan$nodes, "[[", "", "parent")),
