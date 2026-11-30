@@ -18,7 +18,6 @@ step_preprocess(
   batch_prop_threshold = 0.3,
   check_batch_confounding = TRUE,
   batch_confounding_threshold = 0.4,
-  rep_col = NULL,
   group_col = "group",
   standardize_variable = TRUE,
   seed = 123
@@ -40,8 +39,7 @@ step_preprocess(
 
 - batch_col:
 
-  Column name for batch information (for QC plots and batch effect
-  handling).
+  Column name for batch effect handling.
 
 - normalize_to_try:
 
@@ -72,10 +70,6 @@ step_preprocess(
 - batch_confounding_threshold:
 
   Threshold for batch confounding detection.
-
-- rep_col:
-
-  Column name for replicate information (for QC plots).
 
 - group_col:
 
@@ -109,7 +103,10 @@ Data generated:
 
 - `raw_exp`: The input to this preprocessing step
 
-Subsequent steps read the processed experiment from `exp`.
+Subsequent steps read the processed experiment from `exp`. For replicate
+scatter plots, pass the replicate column to
+[`step_plot_qc()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_qc.md)
+with `rep_col`.
 
 ## See also
 
@@ -127,4 +124,8 @@ step_preprocess()
 #> <step "step_preprocess()"> Preprocessing
 step_preprocess(remove_preset = "discovery")
 #> <step "step_preprocess(remove_preset = \"discovery\")"> Preprocessing
+blueprint(step_preprocess() |> step_plot_qc(rep_col = "specimen"))
+#> Blueprint (root accepts exp)
+#> └─ node_1  step_preprocess() (exp)
+#>   └─ node_2  step_plot_qc(rep_col = "specimen") (terminal)
 ```

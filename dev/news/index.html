@@ -41,6 +41,8 @@
 <div class="section level3">
 <h3 id="breaking-changes-development-version">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-development-version"></a></h3>
 <ul><li>
+<code><a href="../reference/step_preprocess.html">step_preprocess()</a></code> no longer accepts <code>rep_col</code>. Remove it from preprocessing calls and use <code>step_plot_qc(rep_col = ...)</code> for replicate scatter plots. (#45)</li>
+<li>
 <code><a href="../reference/blueprint.html">blueprint()</a></code> connects successive steps with the native R pipe <code>|&gt;</code>. Rebuild saved blueprints with the new syntax and use direct connections in place of the <code>on</code> step input selector. Supply independent entry routes as separate arguments to <code><a href="../reference/blueprint.html">blueprint()</a></code>. (#44)</li>
 <li>Step constructors, <code><a href="../reference/fork.html">fork()</a></code>, and <code><a href="../reference/br.html">br()</a></code> take their upstream route as the first argument. Name analysis options such as <code>step_impute(method = "min_prob")</code>. Use <code>upstream |&gt; fork(a, b)</code> for sibling branches and <code>upstream |&gt; br(name = "scores", route = step_pca())</code> to add a side branch and continue the main route. (#44)</li>
 <li>Differential steps now emit their fit. Use <code><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars()</a></code> for the selected experiment. Result names identify the producing node shown by <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>. (#40)</li>

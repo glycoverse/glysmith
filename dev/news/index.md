@@ -4,6 +4,9 @@
 
 ### Breaking changes
 
+- [`step_preprocess()`](https://glycoverse.github.io/glysmith/dev/reference/step_preprocess.md)
+  no longer accepts `rep_col`. Remove it from preprocessing calls and
+  use `step_plot_qc(rep_col = ...)` for replicate scatter plots. (#45)
 - [`blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md)
   connects successive steps with the native R pipe `|>`. Rebuild saved
   blueprints with the new syntax and use direct connections in place of
