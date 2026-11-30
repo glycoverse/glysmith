@@ -2,7 +2,7 @@
 
 ## Breaking changes
 
-* `blueprint()` connects successive steps with the native R pipe `|>`. Rebuild saved blueprints, replace `%=>%` with `|>`, and use direct connections for the former `on` step input selector. Supply independent entry routes as separate arguments to `blueprint()`. (#44)
+* `blueprint()` connects successive steps with the native R pipe `|>`. Rebuild saved blueprints with the new syntax and use direct connections in place of the `on` step input selector. Supply independent entry routes as separate arguments to `blueprint()`. (#44)
 * Step constructors, `fork()`, and `br()` take their upstream route as the first argument. Name analysis options such as `step_impute(method = "min_prob")`. Use `upstream |> fork(a, b)` for sibling branches and `upstream |> br(name = "scores", route = step_pca())` to add a side branch and continue the main route. (#44)
 * Differential steps now emit their fit. Use `step_filter_sig_vars()` for the selected experiment. Result names identify the producing node shown by `print()`. (#40)
 
