@@ -6,8 +6,11 @@
 \usage{
 step_infer_structure(
   .upstream = NULL,
+  ...,
   species = NULL,
-  structure_level = "topological"
+  structure_level = "topological",
+  mono_range = NULL,
+  mono_type = "concrete"
 )
 }
 \arguments{
@@ -16,12 +19,22 @@ step_infer_structure(
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
+\item{...}{Must be empty. Supply analysis options by their exact names.}
+
 \item{species}{Species name used to restrict the glycan structure database.
 Default is \code{NULL}, which does not restrict by species.}
 
 \item{structure_level}{Structure level passed to \code{\link[glydb:glydb_structures]{glydb::glydb_structures()}}.
-One of \code{"intact"}, \code{"topological"}, or \code{"basic"}.
+Use \code{"intact"} or \code{"topological"}. The legacy \code{"basic"} selects topological structures with generic monosaccharides.
 Default is \code{"topological"}.}
+
+\item{mono_range}{A named list for filtering structures by monosaccharide counts.
+Each element should be an integer vector of length 2 specifying the minimum and maximum
+count for that monosaccharide. Monosaccharides not specified will be excluded (count = 0).
+Use \code{NULL} for no filtering. See examples for usage.}
+
+\item{mono_type}{Either "generic" or "concrete". Default is "concrete".
+See \code{\link[glyrepr:get_mono_type]{glyrepr::get_mono_type()}} for details.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

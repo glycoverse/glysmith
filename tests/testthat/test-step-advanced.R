@@ -41,9 +41,12 @@ make_structure_inference_db <- function() {
 test_that("step_infer_structure adds structures and filters unmatched variables", {
   exp <- make_structure_inference_exp()
   db <- make_structure_inference_db()
+  match_comps <- glyanno::comp_to_struc
   testthat::local_mocked_bindings(
-    glydb_structures = function(structure_level, species, glycan_type) db,
-    .package = "glydb"
+    comp_to_struc = function(comps, return_best, ...) {
+      match_comps(comps, return_best = return_best, db = db)
+    },
+    .package = "glyanno"
   )
   bp <- blueprint(step_infer_structure())
 
@@ -62,9 +65,12 @@ test_that("step_infer_structure adds structures and filters unmatched variables"
 test_that("step_infer_structure records inference results before filtering", {
   exp <- make_structure_inference_exp()
   db <- make_structure_inference_db()
+  match_comps <- glyanno::comp_to_struc
   testthat::local_mocked_bindings(
-    glydb_structures = function(structure_level, species, glycan_type) db,
-    .package = "glydb"
+    comp_to_struc = function(comps, return_best, ...) {
+      match_comps(comps, return_best = return_best, db = db)
+    },
+    .package = "glyanno"
   )
   bp <- blueprint(step_infer_structure())
 
@@ -88,24 +94,41 @@ test_that("step_infer_structure builds database from species, structure level, a
   calls <- list()
 
   testthat::local_mocked_bindings(
-    glydb_structures = function(structure_level, species, glycan_type) {
+    comp_to_struc = function(
+      comps,
+      structure_level,
+      species,
+      glycan_type,
+      mono_type,
+      mono_range,
+      return_best
+    ) {
       calls[[length(calls) + 1L]] <<- list(
         structure_level = structure_level,
         species = species,
-        glycan_type = glycan_type
+        glycan_type = glycan_type,
+        mono_type = mono_type,
+        mono_range = mono_range,
+        return_best = return_best
       )
-      db
+      db[c(1, 2, NA)]
     },
-    .package = "glydb"
+    .package = "glyanno"
   )
 
-  bp <- blueprint(step_infer_structure(species = "Homo sapiens"))
+  bp <- blueprint(step_infer_structure(
+    species = "Homo sapiens",
+    mono_range = list(Man = c(2L, 6L))
+  ))
   suppressMessages(forge_analysis_se(exp, bp))
 
   expect_equal(length(calls), 1)
   expect_equal(calls[[1]]$structure_level, "topological")
   expect_equal(calls[[1]]$species, "Homo sapiens")
   expect_equal(calls[[1]]$glycan_type, "N")
+  expect_identical(calls[[1]]$mono_range, list(Man = c(2L, 6L)))
+  expect_identical(calls[[1]]$mono_type, "concrete")
+  expect_true(calls[[1]]$return_best)
 })
 
 test_that("step_infer_structure supports basic generic structure databases", {
@@ -115,9 +138,12 @@ test_that("step_infer_structure supports basic generic structure databases", {
     "HexNAc(??-?)Hex(??-?)Hex(??-?)HexNAc(??-?)HexNAc(??-"
   ))
   attr(db, "confidence") <- c(2, 1)
+  match_comps <- glyanno::comp_to_struc
   testthat::local_mocked_bindings(
-    glydb_structures = function(structure_level, species, glycan_type) db,
-    .package = "glydb"
+    comp_to_struc = function(comps, return_best, ...) {
+      match_comps(comps, return_best = return_best, db = db)
+    },
+    .package = "glyanno"
   )
 
   bp <- blueprint(step_infer_structure(structure_level = "basic"))

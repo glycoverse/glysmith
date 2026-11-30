@@ -6,6 +6,7 @@
 \usage{
 step_derive_traits(
   .upstream = NULL,
+  ...,
   trait_fns = NULL,
   mp_fns = NULL,
   mp_cols = NULL
@@ -16,6 +17,8 @@ step_derive_traits(
 \verb{|>}. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
+\item{...}{Must be empty. Supply analysis options by their exact names.}
 
 \item{trait_fns}{A named list of derived trait functions created by trait factories.
 Names of the list are the names of the derived traits.

@@ -6,12 +6,21 @@
 \usage{
 step_volcano(
   .upstream = NULL,
+  ...,
   log2fc_cutoff = 1,
   p_cutoff = 0.05,
   p_col = "p_adj",
   plot_width = 5,
   plot_height = 6,
-  ...
+  label = FALSE,
+  point_size = 1.5,
+  alpha = 0.7,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 )
 }
 \arguments{
@@ -19,6 +28,8 @@ step_volcano(
 \verb{|>}. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
+\item{...}{Must be empty. Supply analysis options by their exact names.}
 
 \item{log2fc_cutoff}{The log2 fold change cutoff. Defaults to 1.}
 
@@ -31,7 +42,26 @@ Can also be "p_val" (raw p-values without multiple testing correction).}
 
 \item{plot_height}{Height of the plot in inches. Default is 6.}
 
-\item{...}{Additional named plotting options passed to \code{\link[glyvis:plot_volcano]{glyvis::plot_volcano()}}.}
+\item{label}{Whether to label variables. Defaults to \code{FALSE}.}
+
+\item{point_size, alpha}{Point size and opacity.}
+
+\item{title}{Optional plot title. Defaults to \code{NULL}.}
+
+\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
+tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
+These are not export-page dimensions.}
+
+\item{fontsize}{Base text size in points. Defaults to 9.}
+
+\item{family}{Font family. Defaults to \code{"sans"}.}
+
+\item{palette}{Color vector. A named vector maps group names to fixed colors
+across plots and subsets; unnamed palettes follow factor order. \code{NULL}
+uses tidyplots palettes. Heatmaps and correlation plots use the blue,
+near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
+for points that do not meet both cutoffs. Other plots use
+the tidyplots defaults for discrete and continuous values.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

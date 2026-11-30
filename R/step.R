@@ -16,7 +16,6 @@
 #' @param retry Number of retry attempts on failure. Default is 0.
 #' @param signature The original call signature for display in messages.
 #'
-#' @template step-route
 #' @noRd
 step <- function(
   id,

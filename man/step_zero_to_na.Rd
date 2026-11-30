@@ -4,13 +4,15 @@
 \alias{step_zero_to_na}
 \title{Convert zero abundances to missing values}
 \usage{
-step_zero_to_na(.upstream = NULL)
+step_zero_to_na(.upstream = NULL, ...)
 }
 \arguments{
 \item{.upstream}{The route supplying input to this step, usually passed by
 \verb{|>}. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
+\item{...}{Must be empty. Supply analysis options by their exact names.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

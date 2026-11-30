@@ -6,10 +6,16 @@
 \usage{
 step_impute(
   .upstream = NULL,
+  ...,
   method = c("auto", "zero", "sample_min", "half_sample_min", "sw_knn", "fw_knn", "bpca",
     "ppca", "svd", "min_prob", "miss_forest", "dreamai"),
-  ...,
-  dreamai_methods = NULL
+  dreamai_methods = NULL,
+  by = NULL,
+  k = 5,
+  q = 0.01,
+  tune.sigma = 1,
+  seed = 123,
+  iter_SpectroFM = NULL
 )
 }
 \arguments{
@@ -18,18 +24,28 @@ step_impute(
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
+\item{...}{Must be empty. Supply analysis options by their exact names.}
+
 \item{method}{Imputation method. \code{"auto"} selects by experiment type and
 sample count. Explicit methods are \code{"zero"}, \code{"sample_min"},
 \code{"half_sample_min"}, \code{"sw_knn"}, \code{"fw_knn"}, \code{"bpca"}, \code{"ppca"},
 \code{"svd"}, \code{"min_prob"}, \code{"miss_forest"} and \code{"dreamai"}. DreamAI
 requires a glyclean installation that exports \code{impute_dreamai()}.}
 
-\item{...}{Arguments for the selected glyclean function, such as \code{k} for
-nearest-neighbor imputation, or \code{by}, \code{q}, \code{tune.sigma} and \code{seed}
-for \code{\link[glyclean:impute_min_prob]{glyclean::impute_min_prob()}}.}
-
 \item{dreamai_methods}{Components passed to the DreamAI ensemble's
 \code{method} argument. The default uses glyclean's choice of components.}
+
+\item{by}{Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb, missForest and DreamAI imputation.}
+
+\item{k}{Number of neighbors for \code{sw_knn} and \code{fw_knn} (default 5), or DreamAI KNN and ADMIN (omit to use DreamAI's default).}
+
+\item{q}{Lower quantile for \code{min_prob}.}
+
+\item{tune.sigma}{Scale factor for the standard deviation in \code{min_prob}.}
+
+\item{seed}{Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb, missForest and DreamAI imputation.}
+
+\item{iter_SpectroFM}{DreamAI SpectroFM iteration count. Omit to use the backend default.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
@@ -37,7 +53,8 @@ this step connected to its upstream.
 }
 \description{
 Use \code{\link[glyclean:auto_impute]{glyclean::auto_impute()}} or select an \verb{impute_*} function by its
-suffix. The imputed experiment becomes the input to the next step.
+suffix. Automatic imputation uses the full sample set. For grouped
+imputation, select a method that accepts \code{by}.
 }
 \examples{
 step_impute(method = "half_sample_min")

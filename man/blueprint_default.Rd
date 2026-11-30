@@ -20,7 +20,7 @@ A \code{glysmith_blueprint} object.
 }
 \description{
 Summarize the input and analyze preprocessed abundances with QC, PCA and
-limma. Downstream routes visualize the fit and the significant variables.
+limma with Benjamini-Hochberg adjustment. Downstream routes visualize the fit and the significant variables.
 Optional trait analysis fits a separate model to the derived experiment.
 }
 \examples{

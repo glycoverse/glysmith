@@ -22,9 +22,10 @@
 #' @param species Species name used to restrict the glycan structure database.
 #'   Default is `NULL`, which does not restrict by species.
 #' @param structure_level Structure level passed to [glydb::glydb_structures()].
-#'   One of `"intact"`, `"topological"`, or `"basic"`.
+#'   Use `"intact"` or `"topological"`. The legacy `"basic"` selects topological structures with generic monosaccharides.
 #'   Default is `"topological"`.
 #'
+#' @inheritParams glydb::glydb_structures
 #' @template step-route
 #' @examples
 #' step_infer_structure()
@@ -33,12 +34,24 @@
 #' @export
 step_infer_structure <- function(
   .upstream = NULL,
+  ...,
   species = NULL,
-  structure_level = "topological"
+  structure_level = "topological",
+  mono_range = NULL,
+  mono_type = "concrete"
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   checkmate::assert_string(species, null.ok = TRUE)
   checkmate::assert_choice(structure_level, c("intact", "topological", "basic"))
 
+  if (
+    structure_level == "basic" &&
+      !missing(mono_type) &&
+      !identical(mono_type, "generic")
+  ) {
+    cli::cli_abort('The legacy "basic" level requires generic monosaccharides.')
+  }
   signature <- .step_signature(match.call())
 
   step(
@@ -51,7 +64,9 @@ step_infer_structure <- function(
       .run_infer_structure(
         ctx,
         structure_level = structure_level,
-        species = species
+        species = species,
+        mono_range = mono_range,
+        mono_type = mono_type
       )
     },
     report = .report_infer_structure,
@@ -91,24 +106,31 @@ step_infer_structure <- function(
 #'
 #' @returns Updated analysis context.
 #' @noRd
-.run_infer_structure <- function(ctx, structure_level, species) {
+.run_infer_structure <- function(
+  ctx,
+  structure_level,
+  species,
+  mono_range = NULL,
+  mono_type = "concrete"
+) {
+  if (structure_level == "basic") {
+    structure_level <- "topological"
+    mono_type <- "generic"
+  }
   exp <- ctx_get_data(ctx, "exp")
-  db_to_use <- glydb::glydb_structures(
-    structure_level = structure_level,
-    species = species,
-    glycan_type = .get_glycan_type(exp)
-  )
-
   var_info <- .get_var_info(exp)
   comps <- var_info[["glycan_composition"]]
-  if (isTRUE(all(glyrepr::get_mono_type(db_to_use) == "generic"))) {
+  if (identical(mono_type, "generic")) {
     comps <- glyrepr::convert_to_generic(comps)
   }
-
   inferred_structures <- glyanno::comp_to_struc(
     comps,
-    db = db_to_use,
-    return_best = TRUE
+    return_best = TRUE,
+    glycan_type = .get_glycan_type(exp),
+    species = species,
+    structure_level = structure_level,
+    mono_type = mono_type,
+    mono_range = mono_range
   )
   inference_info <- var_info
   names(inference_info) <- make.unique(c(".variable", names(inference_info)))[
@@ -190,10 +212,13 @@ step_infer_structure <- function(
 #' @export
 step_derive_traits <- function(
   .upstream = NULL,
+  ...,
   trait_fns = NULL,
   mp_fns = NULL,
   mp_cols = NULL
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
   step(
     .upstream = .upstream,
@@ -339,11 +364,14 @@ step_derive_traits <- function(
 #' @export
 step_quantify_motifs <- function(
   .upstream = NULL,
+  ...,
   motifs = NULL,
   method = "relative",
   alignments = NULL,
   ignore_linkages = FALSE
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   if (!is.null(motifs)) {
     if (is.character(motifs)) {
       checkmate::assert_character(
@@ -560,9 +588,12 @@ step_quantify_motifs <- function(
 #' @export
 step_quantify_dynamic_motifs <- function(
   .upstream = NULL,
+  ...,
   max_size = 3,
   method = "relative"
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   checkmate::assert_count(max_size, positive = TRUE)
   signature <- .step_signature(match.call())
 
@@ -606,7 +637,13 @@ step_quantify_dynamic_motifs <- function(
 #' step_quantify_branch_motifs()
 #' @seealso [glydet::quantify_motifs()], [glymotif::branch_motifs()]
 #' @export
-step_quantify_branch_motifs <- function(.upstream = NULL, method = "relative") {
+step_quantify_branch_motifs <- function(
+  .upstream = NULL,
+  ...,
+  method = "relative"
+) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
 
   .step_quantify_motifs(
@@ -668,6 +705,7 @@ step_quantify_branch_motifs <- function(.upstream = NULL, method = "relative") {
 #' @param plot_height Height of the plot in inches. Default is 5.
 #' @inheritParams glystats::gly_roc
 #'
+#' @inheritParams glyvis::plot_roc
 #' @template step-route
 #' @examples
 #' step_roc()
@@ -675,10 +713,30 @@ step_quantify_branch_motifs <- function(.upstream = NULL, method = "relative") {
 #' @export
 step_roc <- function(
   .upstream = NULL,
+  ...,
   pos_class = NULL,
   plot_width = 5,
-  plot_height = 5
+  plot_height = 5,
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 ) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
+  plot_args <- list(
+    title = title,
+    width = width,
+    height = height,
+    fontsize = fontsize,
+    family = family,
+    palette = palette
+  )
   signature <- .step_signature(match.call())
 
   step(
@@ -687,13 +745,17 @@ step_roc <- function(
     connected = .exp_port(),
     label = "ROC analysis",
     condition = function(ctx) {
-      .condition_roc(ctx)
+      .condition_roc(ctx, group_col)
     },
     run = function(ctx) {
       .run_roc(
         ctx,
         pos_class = pos_class,
+        group_col = group_col,
+        add_info = add_info,
+        log_transform = log_transform,
         plot_width = plot_width,
+        plot_args = plot_args,
         plot_height = plot_height
       )
     },
@@ -711,12 +773,22 @@ step_roc <- function(
 #'
 #' @returns A list with `check` and `reason`.
 #' @noRd
-.condition_roc <- function(ctx) {
-  groups <- .get_sample_info(ctx_get_data(ctx, "exp"))[["group"]]
-  if (length(unique(groups)) == 2) {
+.condition_roc <- function(ctx, group_col = "group") {
+  info <- .get_sample_info(ctx_get_data(ctx, "exp"))
+  if (!group_col %in% names(info)) {
+    return(list(
+      check = FALSE,
+      reason = paste("Missing group column", group_col)
+    ))
+  }
+  groups <- droplevels(as.factor(info[[group_col]]))
+  if (nlevels(groups) == 2) {
     list(check = TRUE, reason = NULL)
   } else {
-    list(check = FALSE, reason = "more than 2 groups are in the experiment")
+    list(
+      check = FALSE,
+      reason = paste("ROC analysis requires two groups in", group_col)
+    )
   }
 }
 
@@ -727,9 +799,24 @@ step_roc <- function(
 #'
 #' @returns Updated analysis context.
 #' @noRd
-.run_roc <- function(ctx, pos_class, plot_width, plot_height) {
+.run_roc <- function(
+  ctx,
+  pos_class,
+  plot_width,
+  plot_height,
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  plot_args = list()
+) {
   exp <- ctx_get_data(ctx, "exp")
-  roc_res <- glystats::gly_roc(exp, pos_class = pos_class)
+  roc_res <- glystats::gly_roc(
+    exp,
+    pos_class = pos_class,
+    group_col = group_col,
+    add_info = add_info,
+    log_transform = log_transform
+  )
 
   ctx <- ctx_add_table(
     ctx,
@@ -742,9 +829,16 @@ step_roc <- function(
     dplyr::slice_max(.data$auc, n = 10, with_ties = FALSE) |>
     dplyr::pull(.stats_id_column(roc_res))
 
-  sub_exp <- .filter_variables(exp, top_vars)
-
-  p_roc <- glyvis::plot_roc(sub_exp, type = "roc")
+  id <- .stats_id_column(roc_res)
+  for (table in c("auc", "coords")) {
+    rows <- roc_res$tidy_result[[table]]
+    roc_res$tidy_result[[table]] <- rows[
+      rows[[id]] %in% top_vars,
+      ,
+      drop = FALSE
+    ]
+  }
+  p_roc <- rlang::exec(glyvis::plot_roc, roc_res, type = "roc", !!!plot_args)
 
   ctx_add_plot(
     ctx,

@@ -6,12 +6,28 @@
 \usage{
 step_oplsda(
   .upstream = NULL,
+  ...,
   pred_i = 1,
   ortho_i = NA,
   scale = TRUE,
   plot_width = 5,
   plot_height = 5,
-  ...
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  groups = NULL,
+  label = FALSE,
+  add_ellipse = FALSE,
+  point_size = 2,
+  alpha = 0.8,
+  top_n = NULL,
+  y_type = "o1",
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 )
 }
 \arguments{
@@ -19,6 +35,8 @@ step_oplsda(
 \verb{|>}. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
+\item{...}{Must be empty. Supply analysis options by their exact names.}
 
 \item{pred_i}{Number of predictive components to include. Default is 1.}
 
@@ -30,7 +48,50 @@ receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis(
 
 \item{plot_height}{Height of plots in inches. Default is 5.}
 
-\item{...}{Additional arguments passed to \code{glystats::gly_oplsda()}.}
+\item{group_col}{A character string specifying the column name in sample information
+that contains group labels. Default is "group".}
+
+\item{add_info}{A logical value. If TRUE (default), sample and variable information from the experiment
+will be added to the result tibbles. If FALSE, only the OPLS-DA results are returned.}
+
+\item{log_transform}{\code{NULL} (default) uses \code{metadata(exp)$scale} to avoid
+logging data twice. \code{TRUE} requests the method's log transformation for
+raw data; if the input is already on \code{"log"}, \code{"log2"}, \code{"log10"}, or
+\code{"logx"}, it warns and uses the supplied values unchanged. \code{FALSE} always
+uses the supplied values unchanged. This argument must be named when it
+follows \code{...}.}
+
+\item{groups}{Optional sample-named vector for plot colors. By default the scores use the model's grouping column.}
+
+\item{label}{Whether to label samples in scores plots or variables in loadings
+and S-plots. Defaults to \code{FALSE}.}
+
+\item{add_ellipse}{Whether to add group ellipses to scores plots.}
+
+\item{point_size, alpha}{Point size and opacity for scores and S-plots.}
+
+\item{top_n}{Number of variables to retain in loadings or VIP plots. \code{NULL}
+retains all variables; a positive integer selects the largest squared
+loading norms or VIP scores, respectively.}
+
+\item{y_type}{What to plot on the y-axis when \code{type} is "scores" or "loadings". Either "p2" or "o1". Defaults to "o1".}
+
+\item{title}{Optional plot title. Defaults to \code{NULL}.}
+
+\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
+tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
+These are not export-page dimensions.}
+
+\item{fontsize}{Base text size in points. Defaults to 9.}
+
+\item{family}{Font family. Defaults to \code{"sans"}.}
+
+\item{palette}{Color vector. A named vector maps group names to fixed colors
+across plots and subsets; unnamed palettes follow factor order. \code{NULL}
+uses tidyplots palettes. Heatmaps and correlation plots use the blue,
+near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
+for points that do not meet both cutoffs. Other plots use
+the tidyplots defaults for discrete and continuous values.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
@@ -41,6 +102,9 @@ Perform OPLS-DA using \code{glystats::gly_oplsda()} and plot it with \code{glyvi
 OPLS-DA separates variation into predictive (related to group) and orthogonal (unrelated) components.
 This step only works with binary classification (exactly 2 groups).
 The upstream step supplies the experiment.
+}
+\details{
+Two-dimensional scores and loadings require the second plotted component in the fit. Variance and VIP plots also support one-component fits.
 }
 \examples{
 step_oplsda()

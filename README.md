@@ -113,7 +113,8 @@ Open `report.html` from your analysis directory in your browser.
 
 To run a custom analysis, pass a blueprint to `forge_analysis()`. Here
 one limma fit supplies both the volcano plot and the filter for the
-heatmap.
+heatmap. Use exact argument names for analysis options, such as
+`show_rownames`.
 
 ``` r
 bp <- blueprint(
@@ -121,7 +122,7 @@ bp <- blueprint(
   step_dea_limma() |>
   fork(
     step_volcano(),
-    step_filter_sig_vars() |> step_heatmap()
+    step_filter_sig_vars() |> step_heatmap(show_rownames = TRUE)
   )
 )
 result <- forge_analysis(exp, blueprint = bp)

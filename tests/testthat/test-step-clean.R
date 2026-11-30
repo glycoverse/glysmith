@@ -71,7 +71,7 @@ test_that("automatic operations and manual batch correction use the selected arg
   ctx <- new_ctx(exp, "group")
   steps <- list(
     step_remove(preset = "discovery", group_col = "group"),
-    step_normalize(group_col = NULL),
+    step_normalize(),
     step_impute(seed = 420),
     step_aggregate(
       to_level = "g",
@@ -93,7 +93,7 @@ test_that("automatic operations and manual batch correction use the selected arg
   )
   expected <- suppressMessages(list(
     glyclean::auto_remove(exp, preset = "discovery", group_col = "group"),
-    glyclean::auto_normalize(exp, group_col = NULL),
+    glyclean::auto_normalize(exp),
     glyclean::auto_impute(exp, seed = 420),
     glyclean::aggregate(
       exp,
@@ -224,7 +224,11 @@ test_that("a selected QC plot uses its arguments and its requested stage", {
   operations <- grep("^plot_", getNamespaceExports("glyclean"), value = TRUE)
   for (operation in operations) {
     expect_s3_class(
-      step_plot_qc(method = sub("^plot_", "", operation)),
+      if (operation == "plot_rep_scatter") {
+        step_plot_qc(method = "rep_scatter", rep_col = "replicate")
+      } else {
+        step_plot_qc(method = sub("^plot_", "", operation))
+      },
       "glysmith_step"
     )
   }

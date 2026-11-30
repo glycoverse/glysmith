@@ -6,13 +6,19 @@
 \usage{
 step_dea_anova(
   .upstream = NULL,
+  ...,
   p_adj_method = "BH",
   filter_p_adj_cutoff = 0.05,
   filter_p_val_cutoff = NULL,
   filter_fc_cutoff = NULL,
   filter_on = "main_test",
   filter_comparison = NULL,
-  ...
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  subject_col = NULL,
+  contrasts = NULL,
+  subset = NULL
 )
 }
 \arguments{
@@ -20,6 +26,8 @@ step_dea_anova(
 \verb{|>}. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
+\item{...}{Must be empty. Supply analysis options by their exact names.}
 
 \item{p_adj_method}{A character string specifying the method to adjust p-values.
 See \code{p.adjust.methods} for available methods. Default is "BH".
@@ -33,7 +41,33 @@ adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.}
 
 \item{filter_comparison}{Default comparison for the post-hoc filter.}
 
-\item{...}{Additional arguments passed to \code{\link[glystats:gly_anova]{glystats::gly_anova()}}.}
+\item{group_col}{A character string specifying the column name of the grouping variable
+in the sample information. Default is \code{"group"}.}
+
+\item{add_info}{A logical value. If TRUE (default), variable information from the experiment
+will be added to the result tibble. If FALSE, only the statistical results are returned.}
+
+\item{log_transform}{\code{NULL} (default) uses \code{metadata(exp)$scale} to avoid
+logging data twice. \code{TRUE} requests the method's log transformation for
+raw data; if the input is already on \code{"log"}, \code{"log2"}, \code{"log10"}, or
+\code{"logx"}, it warns and uses the supplied values unchanged. \code{FALSE} always
+uses the supplied values unchanged. This argument must be named when it
+follows \code{...}.}
+
+\item{subject_col}{An optional character string naming the subject identifier
+column in sample information. When supplied, a subject-blocked
+repeated-measures ANOVA is performed.}
+
+\item{contrasts}{Optional character vector selecting post-hoc comparisons to
+report, e.g. \code{"H_vs_C"} compares C to reference H. The form \code{"H-C"} is
+also accepted when group names contain no hyphens. The omnibus test uses
+all groups, and post-hoc p-values retain the all-pairs adjustment. Raw
+post-hoc results contain all comparisons. By default all pairs are reported.
+A named list is passed to \code{stats::aov()} for factor contrast coding.}
+
+\item{subset}{Optional logical or integer index selecting samples in input
+order. Selection precedes subject matching, model fitting, post-hoc tests,
+and effect-size and fold-change calculations.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

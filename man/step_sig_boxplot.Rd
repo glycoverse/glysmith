@@ -6,6 +6,7 @@
 \usage{
 step_sig_boxplot(
   .upstream = NULL,
+  ...,
   n_top = 25,
   panel_width = 1.5,
   panel_height = 1.2,
@@ -13,7 +14,17 @@ step_sig_boxplot(
   min_height = 3,
   max_width = 14,
   max_height = 12,
-  ...
+  ncol = NULL,
+  label_width = 24,
+  scales = "free_y",
+  log_transform = NULL,
+  points = TRUE,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 )
 }
 \arguments{
@@ -21,6 +32,8 @@ step_sig_boxplot(
 \verb{|>}. Omit it for the first step of a route. At the top level this step
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
+
+\item{...}{Must be empty. Supply analysis options by their exact names.}
 
 \item{n_top}{Number of top significant variables to plot.
 Must be between 1 and 25 (inclusive).
@@ -38,7 +51,39 @@ Default is 25.}
 
 \item{max_height}{Maximum plot height in inches. Default is 12.}
 
-\item{...}{Additional arguments passed to \code{\link[glyvis:plot_boxplot]{glyvis::plot_boxplot()}}.}
+\item{ncol}{Number of facet columns. \code{NULL} chooses up to three columns.}
+
+\item{label_width}{Width used to wrap facet labels without truncation.}
+
+\item{scales}{Facet axis scales, passed to \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}}. Defaults
+to \code{"free_y"}; use \code{"fixed"} for comparisons across facets.}
+
+\item{log_transform}{\code{NULL} (default) uses recorded abundance scale metadata:
+raw values are transformed with \code{log2(x + 1e-6)}, while already logged values
+are unchanged. \code{FALSE} always uses the supplied values unchanged. \code{TRUE}
+requests the same transformation for raw values, but warns and is ignored
+for already logged values. This argument must be named after \code{...}.}
+
+\item{points}{Whether to show observations as jittered points. Boxes show
+medians and quartiles with 1.5-IQR whiskers. Outliers are drawn separately
+only when \code{points = FALSE}.}
+
+\item{title}{Optional plot title. Defaults to \code{NULL}.}
+
+\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
+tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
+These are not export-page dimensions.}
+
+\item{fontsize}{Base text size in points. Defaults to 9.}
+
+\item{family}{Font family. Defaults to \code{"sans"}.}
+
+\item{palette}{Color vector. A named vector maps group names to fixed colors
+across plots and subsets; unnamed palettes follow factor order. \code{NULL}
+uses tidyplots palettes. Heatmaps and correlation plots use the blue,
+near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
+for points that do not meet both cutoffs. Other plots use
+the tidyplots defaults for discrete and continuous values.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

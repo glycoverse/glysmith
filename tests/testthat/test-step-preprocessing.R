@@ -117,8 +117,6 @@ test_that("step_preprocess does not pass qc_name to auto_clean", {
   suppressMessages(glysmith:::.run_preprocess(
     ctx,
     batch_col = "batch",
-    normalize_to_try = NULL,
-    impute_to_try = NULL,
     remove_preset = "discovery",
     batch_prop_threshold = 0.3,
     check_batch_confounding = TRUE,

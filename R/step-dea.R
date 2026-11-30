@@ -5,7 +5,6 @@
 #' @inheritParams glystats::gly_limma
 #' @param filter_p_adj_cutoff,filter_p_val_cutoff,filter_fc_cutoff Default
 #'   adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.
-#' @param ... Additional arguments passed to [glystats::gly_limma()].
 #' @template step-route
 #' @examples
 #' blueprint(
@@ -15,6 +14,7 @@
 #' @export
 step_dea_limma <- function(
   .upstream = NULL,
+  ...,
   p_adj_method = "BH",
   covariate_cols = NULL,
   subject_col = NULL,
@@ -23,17 +23,22 @@ step_dea_limma <- function(
   filter_p_adj_cutoff = 0.05,
   filter_p_val_cutoff = NULL,
   filter_fc_cutoff = NULL,
-  ...
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
-  dea_args <- rlang::list2(
+  dea_args <- list(
     p_adj_method = p_adj_method,
     covariate_cols = covariate_cols,
     subject_col = subject_col,
     ref_group = ref_group,
     contrasts = contrasts,
-    ...
+    group_col = group_col,
+    add_info = add_info,
+    log_transform = log_transform
   )
   filter_args <- list(
     p_adj_cutoff = filter_p_adj_cutoff,
@@ -57,7 +62,6 @@ step_dea_limma <- function(
 #' @inheritParams glystats::gly_ttest
 #' @param filter_p_adj_cutoff,filter_p_val_cutoff,filter_fc_cutoff Default
 #'   adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.
-#' @param ... Additional arguments passed to [glystats::gly_ttest()].
 #' @template step-route
 #' @examples
 #' blueprint(
@@ -67,19 +71,27 @@ step_dea_limma <- function(
 #' @export
 step_dea_ttest <- function(
   .upstream = NULL,
+  ...,
   p_adj_method = "BH",
   ref_group = NULL,
   filter_p_adj_cutoff = 0.05,
   filter_p_val_cutoff = NULL,
   filter_fc_cutoff = NULL,
-  ...
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  subject_col = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
-  dea_args <- rlang::list2(
+  dea_args <- list(
     p_adj_method = p_adj_method,
     ref_group = ref_group,
-    ...
+    group_col = group_col,
+    add_info = add_info,
+    log_transform = log_transform,
+    subject_col = subject_col
   )
   filter_args <- list(
     p_adj_cutoff = filter_p_adj_cutoff,
@@ -103,7 +115,6 @@ step_dea_ttest <- function(
 #' @inheritParams glystats::gly_anova
 #' @param filter_p_adj_cutoff,filter_p_val_cutoff,filter_fc_cutoff Default
 #'   adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.
-#' @param ... Additional arguments passed to [glystats::gly_anova()].
 #' @param filter_on Default test to select in a downstream filter, either
 #'   `"main_test"` or `"post_hoc_test"`.
 #' @param filter_comparison Default comparison for the post-hoc filter.
@@ -116,17 +127,32 @@ step_dea_ttest <- function(
 #' @export
 step_dea_anova <- function(
   .upstream = NULL,
+  ...,
   p_adj_method = "BH",
   filter_p_adj_cutoff = 0.05,
   filter_p_val_cutoff = NULL,
   filter_fc_cutoff = NULL,
   filter_on = "main_test",
   filter_comparison = NULL,
-  ...
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  subject_col = NULL,
+  contrasts = NULL,
+  subset = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
-  dea_args <- rlang::list2(p_adj_method = p_adj_method, ...)
+  dea_args <- list(
+    p_adj_method = p_adj_method,
+    group_col = group_col,
+    add_info = add_info,
+    log_transform = log_transform,
+    subject_col = subject_col,
+    contrasts = contrasts,
+    subset = subset
+  )
   filter_args <- list(
     p_adj_cutoff = filter_p_adj_cutoff,
     p_val_cutoff = filter_p_val_cutoff,
@@ -151,7 +177,6 @@ step_dea_anova <- function(
 #' @inheritParams glystats::gly_wilcox
 #' @param filter_p_adj_cutoff,filter_p_val_cutoff,filter_fc_cutoff Default
 #'   adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.
-#' @param ... Additional arguments passed to [glystats::gly_wilcox()].
 #' @template step-route
 #' @examples
 #' blueprint(
@@ -161,19 +186,27 @@ step_dea_anova <- function(
 #' @export
 step_dea_wilcox <- function(
   .upstream = NULL,
+  ...,
   p_adj_method = "BH",
   ref_group = NULL,
   filter_p_adj_cutoff = 0.05,
   filter_p_val_cutoff = NULL,
   filter_fc_cutoff = NULL,
-  ...
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  subject_col = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
-  dea_args <- rlang::list2(
+  dea_args <- list(
     p_adj_method = p_adj_method,
     ref_group = ref_group,
-    ...
+    group_col = group_col,
+    add_info = add_info,
+    log_transform = log_transform,
+    subject_col = subject_col
   )
   filter_args <- list(
     p_adj_cutoff = filter_p_adj_cutoff,
@@ -197,7 +230,6 @@ step_dea_wilcox <- function(
 #' @inheritParams glystats::gly_kruskal
 #' @param filter_p_adj_cutoff,filter_p_val_cutoff,filter_fc_cutoff Default
 #'   adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.
-#' @param ... Additional arguments passed to [glystats::gly_kruskal()].
 #' @param filter_on Default test to select in a downstream filter, either
 #'   `"main_test"` or `"post_hoc_test"`.
 #' @param filter_comparison Default comparison for the post-hoc filter.
@@ -210,17 +242,32 @@ step_dea_wilcox <- function(
 #' @export
 step_dea_kruskal <- function(
   .upstream = NULL,
+  ...,
   p_adj_method = "BH",
   filter_p_adj_cutoff = 0.05,
   filter_p_val_cutoff = NULL,
   filter_fc_cutoff = NULL,
   filter_on = "main_test",
   filter_comparison = NULL,
-  ...
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  subject_col = NULL,
+  contrasts = NULL,
+  subset = NULL
 ) {
-  .check_step_dots(sys.call())
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
   signature <- .step_signature(match.call())
-  dea_args <- rlang::list2(p_adj_method = p_adj_method, ...)
+  dea_args <- list(
+    p_adj_method = p_adj_method,
+    group_col = group_col,
+    add_info = add_info,
+    log_transform = log_transform,
+    subject_col = subject_col,
+    contrasts = contrasts,
+    subset = subset
+  )
   filter_args <- list(
     p_adj_cutoff = filter_p_adj_cutoff,
     p_val_cutoff = filter_p_val_cutoff,
@@ -287,6 +334,9 @@ step_dea_kruskal <- function(
     tbl <- x$tables$dea
   }
 
+  if (!"p_adj" %in% names(tbl)) {
+    return(paste0(label, " was performed without p-value adjustment."))
+  }
   item_name <- "variables"
   id_col <- .stats_id_column(x$data$dea_res)
   sig_total <- .dea_count_sig_total(tbl, id_col)
@@ -343,6 +393,7 @@ step_dea_kruskal <- function(
   } else {
     "contrast"
   }
+  port$group_col <- dea_args$group_col
   port$filter_args <- filter_args
   step(
     .upstream = .upstream,

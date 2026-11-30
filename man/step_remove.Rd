@@ -6,8 +6,18 @@
 \usage{
 step_remove(
   .upstream = NULL,
+  ...,
   method = c("auto", "rare", "constant", "low_var", "low_cv", "low_expr"),
-  ...
+  preset = "discovery",
+  group_col = "group",
+  prop = NULL,
+  n = NULL,
+  by = NULL,
+  strict = FALSE,
+  min_n = NULL,
+  var_cutoff = 0,
+  cv_cutoff = 0,
+  percentile = 0.05
 )
 }
 \arguments{
@@ -16,14 +26,26 @@ step_remove(
 receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis()}}. In a \code{\link[=fork]{fork()}} or
 \code{\link[=br]{br()}} branch it receives the output of the branch's upstream route.}
 
+\item{...}{Must be empty. Supply analysis options by their exact names.}
+
 \item{method}{Filtering method. Use \code{"auto"} for a preset, \code{"rare"} for
 missingness, \code{"constant"} for invariant features, or \code{"low_var"},
 \code{"low_cv"} and \code{"low_expr"} for variance, coefficient of variation
 and abundance thresholds.}
 
-\item{...}{Arguments for the selected filter. For example,
-\code{\link[glyclean:remove_rare]{glyclean::remove_rare()}} takes \code{prop}, \code{n}, \code{min_n}, \code{by} and
-\code{strict}. \code{\link[glyclean:auto_remove]{glyclean::auto_remove()}} takes \code{preset} and \code{group_col}.}
+\item{preset}{Removal preset for automatic filtering.}
+
+\item{group_col}{Grouping column for automatic filtering.}
+
+\item{prop, n, min_n}{Missing proportion, missing count or minimum observed count for \code{rare}.}
+
+\item{by, strict}{Group assignments and whether any group can trigger removal for manual filters.}
+
+\item{var_cutoff}{Variance cutoff for \code{low_var}.}
+
+\item{cv_cutoff}{Coefficient of variation cutoff for \code{low_cv}.}
+
+\item{percentile}{Expression percentile for \code{low_expr}.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

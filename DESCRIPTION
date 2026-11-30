@@ -23,13 +23,13 @@ Description: glysmith provides high-level, end-to-end workflows for glycomics
 License: MIT + file LICENSE
 Suggests:
     glyclean (>= 0.17.1),
-    glyanno (>= 0.6.1),
-    glydb (>= 0.4.0),
+    glyanno (>= 0.7.0),
+    glydb (>= 0.7.0),
     glydet (>= 0.14.0),
     glydraw (>= 0.10.0),
     glyfun (>= 0.2.0),
     glyrepr (>= 1.0.0),
-    glystats (>= 0.15.0),
+    glystats (>= 0.15.1),
     glyvis (>= 0.9.0),
     glymotif (>= 0.19.0),
     knitr,
