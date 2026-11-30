@@ -22,8 +22,7 @@ test_that("only the QC step creates replicate scatter plots after preprocessing"
 
 test_that("step_preprocess overwrites exp and writes raw_exp", {
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(10)
-  exp <- as_test_glyco_se(exp)
+    glyexp::slice_head_row(10)
   # We use sum to check if the expression matrix is changed
   old_sum <- sum(SummarizedExperiment::assay(exp), na.rm = TRUE)
   bp <- blueprint(step_preprocess())
@@ -42,8 +41,7 @@ test_that("step_preprocess overwrites exp and writes raw_exp", {
 test_that("step_preprocess keeps QC samples if present", {
   # Create experiment with QC samples
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(10)
-  exp <- as_test_glyco_se(exp)
+    glyexp::slice_head_row(10)
   # Extend sample_info with QC samples
   new_sample_info <- dplyr::bind_rows(
     tibble::as_tibble(SummarizedExperiment::colData(exp), rownames = "sample"),
@@ -101,8 +99,7 @@ test_that("step_preprocess keeps QC samples if present", {
 
 test_that("step_preprocess does not pass qc_name to auto_clean", {
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(10)
-  exp <- as_test_glyco_se(exp)
+    glyexp::slice_head_row(10)
   passed_args <- NULL
 
   local_mocked_bindings(
@@ -128,8 +125,7 @@ test_that("step_preprocess does not pass qc_name to auto_clean", {
 
 test_that("step_plot_qc generates plots with correct prefixes", {
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(10)
-  exp <- as_test_glyco_se(exp)
+    glyexp::slice_head_row(10)
 
   # Test pre-QC with qc_pre_ prefix (includes missing value plots)
   bp_pre <- blueprint(step_plot_qc(when = "pre"))
@@ -147,8 +143,7 @@ test_that("step_plot_qc generates plots with correct prefixes", {
 
 test_that("step_plot_qc can appear twice in a blueprint", {
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(10)
-  exp <- as_test_glyco_se(exp)
+    glyexp::slice_head_row(10)
 
   bp <- blueprint(
     br(NULL, name = "before", route = step_plot_qc(when = "pre")) |>
@@ -173,8 +168,7 @@ test_that("step_plot_qc can appear twice in a blueprint", {
 # ----- step_subset_groups -----
 test_that("step_subset_groups filters exp and keeps full_exp", {
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(10)
-  exp <- as_test_glyco_se(exp)
+    glyexp::slice_head_row(10)
   bp <- blueprint(step_subset_groups(groups = c("H", "C")))
   suppressMessages(res <- forge_analysis_se(exp, bp))
 
@@ -196,8 +190,7 @@ test_that("step_subset_groups filters exp and keeps full_exp", {
 # ----- step_ident_overview -----
 test_that("step_ident_overview generates summary", {
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(10)
-  exp <- as_test_glyco_se(exp)
+    glyexp::slice_head_row(10)
   bp <- blueprint(step_ident_overview())
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_1__summary" %in% names(res$tables))
@@ -235,8 +228,7 @@ make_protein_expr <- function(exp) {
 
 test_that("step_adjust_protein adjusts exp from csv/tsv/rds", {
   exp <- glyexp::real_experiment |>
-    glyexp::slice_head_var(50)
-  exp <- as_test_glyco_se(exp)
+    glyexp::slice_head_row(50)
 
   pro_expr <- make_protein_expr(exp)
   csv_path <- tempfile(fileext = ".csv")

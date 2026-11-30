@@ -2,7 +2,7 @@
 test_that("step_volcano generates plot", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(

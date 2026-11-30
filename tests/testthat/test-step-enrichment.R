@@ -5,11 +5,10 @@ run_sig_enrich_step <- function(step_fun, kind) {
 
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::filter_obs(group %in% c("H", "C")) |>
-      glyexp::mutate_obs(group = factor(group)) |>
-      glyexp::slice_head_var(20) |>
-      glyclean::auto_clean() |>
-      as_test_glyco_se()
+      glyexp::filter_col(group %in% c("H", "C")) |>
+      glyexp::mutate_col(group = factor(group)) |>
+      glyexp::slice_head_row(20) |>
+      glyclean::auto_clean()
   )
 
   ctx <- new_ctx(exp, "group")
@@ -88,6 +87,5 @@ test_that("step_sig_enrich passes detected proteins as universe", {
   )
 
   expect_type(called$args$universe, "character")
-  expect_false(inherits(called$args$universe, "glyexp_experiment"))
   expect_s4_class(called$detected_universe_input, "GlycoproteomicSE")
 })

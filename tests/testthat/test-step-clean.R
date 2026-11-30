@@ -193,7 +193,7 @@ test_that("granular and automatic preprocessing share the first input", {
   )
 })
 
-test_that("invalid preprocessing stops dependent analysis and legacy inputs keep their class", {
+test_that("invalid preprocessing stops dependent analysis", {
   skip_if_not_installed("glyclean")
   exp <- clean_input()
   invalid <- blueprint(br(
@@ -205,17 +205,6 @@ test_that("invalid preprocessing stops dependent analysis and legacy inputs keep
   failed <- suppressMessages(forge_analysis(exp, invalid))
   expect_match(failed$meta$nodes$node_1$reason, "base")
   expect_identical(failed$meta$nodes$node_2$status, "blocked")
-  withr::local_options(list(lifecycle_verbosity = "quiet"))
-  legacy <- glyexp::from_se(exp, exp_type = "glycomics")
-  result <- suppressMessages(forge_analysis(
-    legacy,
-    blueprint(step_transform_log())
-  ))
-  expect_s3_class(result$exp, "glyexp_experiment")
-  expect_s3_class(result$data$root, "glyexp_experiment")
-  expect_identical(result$data$root$expr_mat, legacy$expr_mat)
-  expect_equal(result$exp$expr_mat, log2(legacy$expr_mat))
-  expect_identical(result$exp$meta_data$scale, "log2")
 })
 
 test_that("a selected QC plot uses its arguments and its requested stage", {

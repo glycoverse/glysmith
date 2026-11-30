@@ -27,7 +27,7 @@ test_that("step_correlation with no p-adjustment works", {
 test_that("step_correlation runs and generates results", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_correlation())
@@ -40,7 +40,7 @@ test_that("step_correlation runs and generates results", {
 test_that("step_correlation on sample runs and generates results", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_correlation(on_cor = "sample"))
@@ -53,7 +53,7 @@ test_that("step_correlation on sample runs and generates results", {
 test_that("step_correlation generates correlation table with expected columns", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(5) |>
+      glyexp::slice_head_row(5) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_correlation())
@@ -68,7 +68,7 @@ test_that("step_correlation generates correlation table with expected columns", 
 test_that("step_correlation with spearman generates results", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_correlation(method = "spearman"))
@@ -81,7 +81,7 @@ test_that("step_correlation report function works", {
   bp <- blueprint(step_correlation())
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   suppressMessages(res <- forge_analysis_se(exp, bp))
@@ -95,7 +95,7 @@ test_that("step_correlation report function works", {
 test_that("step_correlation on trait_exp works", {
   suppressMessages(
     exp <- glyexp::real_experiment2 |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(
@@ -110,7 +110,7 @@ test_that("step_correlation on trait_exp works", {
 test_that("step_correlation on dynamic_motif_exp works", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(
@@ -124,7 +124,7 @@ test_that("step_correlation on dynamic_motif_exp works", {
 test_that("step_correlation on sample runs and generates results", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_correlation(on_cor = "sample"))

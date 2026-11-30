@@ -22,7 +22,7 @@ test_that("inquire_blueprint works with valid AI output", {
   expect_equal(.compile_blueprint(bp)$nodes[[2]]$step$id, "pca")
 })
 
-test_that("inquire_blueprint accepts new and legacy glyco containers", {
+test_that("inquire_blueprint accepts both SummarizedExperiment-based glyco containers", {
   skip_if_not_installed("ellmer")
   local_mock_glycan_fact()
 
@@ -45,7 +45,6 @@ test_that("inquire_blueprint accepts new and legacy glyco containers", {
   expect_true(all(vapply(results, inherits, logical(1), "glysmith_blueprint")))
   expect_match(prompts[[1]], "Experiment type: glycomics", fixed = TRUE)
   expect_match(prompts[[2]], "Experiment type: glycoproteomics", fixed = TRUE)
-  expect_match(prompts[[3]], "Experiment type: glycomics", fixed = TRUE)
 })
 
 test_that("inquire_blueprint supports branches", {
@@ -954,7 +953,7 @@ test_that(".generate_exp_info returns empty for NULL experiment", {
   expect_equal(result, "")
 })
 
-test_that(".generate_exp_info supports new and legacy glyco containers", {
+test_that(".generate_exp_info supports both SummarizedExperiment-based glyco containers", {
   info <- lapply(test_glysmith_containers(), function(exp) {
     glysmith:::.generate_exp_info(exp, "group")
   })
@@ -965,7 +964,6 @@ test_that(".generate_exp_info supports new and legacy glyco containers", {
     "Experiment type: glycoproteomics",
     fixed = TRUE
   )
-  expect_match(info$legacy, "Experiment type: glycomics", fixed = TRUE)
   expect_match(
     info$glycoproteomic,
     "Glycan structure available: Yes",
