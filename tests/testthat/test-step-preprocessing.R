@@ -1,4 +1,25 @@
 # ----- step_preprocess -----
+test_that("step_preprocess rejects the removed rep_col argument", {
+  expect_false("rep_col" %in% names(formals(step_preprocess)))
+  expect_error(blueprint(step_preprocess(rep_col = "specimen")), "rep_col")
+  expect_error(blueprint(step_preprocess(rep_col = NULL)), "rep_col")
+})
+
+test_that("only the QC step creates replicate scatter plots after preprocessing", {
+  exp <- glyexp::real_experiment2[1:52, 1:12]
+  SummarizedExperiment::colData(exp)$specimen <- rep(letters[1:6], each = 2)
+  bp <- blueprint(
+    step_preprocess() |>
+      step_plot_qc(method = "rep_scatter", rep_col = "specimen", n_pairs = 1)
+  )
+  skip_if_glysmith_deps_not_installed(bp)
+  res <- suppressMessages(forge_analysis(exp, bp))
+
+  expect_identical(res$meta$nodes$node_1$status, "success")
+  expect_identical(res$meta$nodes$node_2$status, "success")
+  expect_named(res$plots, "node_2__qc_rep_scatter")
+})
+
 test_that("step_preprocess overwrites exp and writes raw_exp", {
   exp <- glyexp::real_experiment |>
     glyexp::slice_head_var(10)
