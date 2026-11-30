@@ -2,7 +2,7 @@
 test_that("step_dea_limma generates results and tables", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(50) |>
+      glyexp::slice_head_row(50) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_dea_limma() |> step_filter_sig_vars())
@@ -16,7 +16,7 @@ test_that("step_dea_limma generates results and tables", {
 test_that("step_dea_limma works on trait_exp", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(20) |>
+      glyexp::slice_head_row(20) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(
@@ -35,9 +35,9 @@ test_that("step_dea_limma works on trait_exp", {
 test_that("step_dea_ttest generates results", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::filter_obs(group %in% c("H", "C")) |>
-      glyexp::mutate_obs(group = factor(group)) |>
-      glyexp::slice_head_var(10) |>
+      glyexp::filter_col(group %in% c("H", "C")) |>
+      glyexp::mutate_col(group = factor(group)) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_dea_ttest())
@@ -49,7 +49,7 @@ test_that("step_dea_ttest generates results", {
 test_that("step_dea_ttest skips multi-group experiment", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_dea_ttest())
@@ -62,9 +62,9 @@ test_that("step_dea_ttest skips multi-group experiment", {
 test_that("step_dea_wilcox generates results", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::filter_obs(group %in% c("H", "C")) |>
-      glyexp::mutate_obs(group = factor(group)) |>
-      glyexp::slice_head_var(10) |>
+      glyexp::filter_col(group %in% c("H", "C")) |>
+      glyexp::mutate_col(group = factor(group)) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_dea_wilcox() |> step_filter_sig_vars())
@@ -78,12 +78,12 @@ test_that("step_dea_wilcox generates results", {
 test_that("step_dea_anova generates results for multi-group", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   # Ensure we have multi-group
   expect_gt(
-    length(unique(SummarizedExperiment::colData(as_test_glyco_se(exp))$group)),
+    length(unique(SummarizedExperiment::colData(exp)$group)),
     2
   )
 
@@ -99,11 +99,11 @@ test_that("step_dea_anova generates results for multi-group", {
 test_that("step_dea_kruskal generates results for multi-group", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   expect_gt(
-    length(unique(SummarizedExperiment::colData(as_test_glyco_se(exp))$group)),
+    length(unique(SummarizedExperiment::colData(exp)$group)),
     2
   )
 

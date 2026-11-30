@@ -28,7 +28,7 @@ test_that("modify_blueprint includes current blueprint in prompt", {
   expect_length(.compile_blueprint(bp_updated)$nodes, 3)
 })
 
-test_that("modify_blueprint accepts new and legacy glyco containers", {
+test_that("modify_blueprint accepts both SummarizedExperiment-based glyco containers", {
   skip_if_not_installed("ellmer")
   local_mock_glycan_fact()
 
@@ -55,7 +55,6 @@ test_that("modify_blueprint accepts new and legacy glyco containers", {
   expect_true(all(vapply(results, inherits, logical(1), "glysmith_blueprint")))
   expect_match(prompts[[1]], "Experiment type: glycomics", fixed = TRUE)
   expect_match(prompts[[2]], "Experiment type: glycoproteomics", fixed = TRUE)
-  expect_match(prompts[[3]], "Experiment type: glycomics", fixed = TRUE)
 })
 
 test_that("modify_blueprint can use a non-DeepSeek provider", {

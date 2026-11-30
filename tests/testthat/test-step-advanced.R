@@ -10,20 +10,19 @@ make_structure_inference_exp <- function(
       c("S1", "S2", "S3", "S4")
     )
   )
-  sample_info <- tibble::tibble(
-    sample = c("S1", "S2", "S3", "S4"),
-    group = factor(c("A", "A", "B", "B"))
-  )
-  var_info <- tibble::tibble(
-    variable = c("V1", "V2", "V3"),
-    glycan_composition = glyrepr::as_glycan_composition(comps)
-  )
-  glyexp::experiment(
-    expr_mat = expr_mat,
-    sample_info = sample_info,
-    var_info = var_info,
-    exp_type = "glycomics",
-    glycan_type = "N"
+  glyexp::GlycomicSE(
+    expr_mat,
+    rowData = S4Vectors::DataFrame(
+      variable = rownames(expr_mat),
+      glycan_composition = glyrepr::as_glycan_composition(comps),
+      row.names = rownames(expr_mat)
+    ),
+    colData = S4Vectors::DataFrame(
+      sample = colnames(expr_mat),
+      group = factor(c("A", "A", "B", "B")),
+      row.names = colnames(expr_mat)
+    ),
+    metadata = list(glycan_type = "N")
   )
 }
 
@@ -156,7 +155,7 @@ test_that("step_infer_structure supports basic generic structure databases", {
 test_that("step_derive_traits generates trait_exp and tables", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_derive_traits())
@@ -189,7 +188,7 @@ test_that("step_quantify_motifs quantifies custom named motifs and reports count
   suppressMessages(res <- forge_analysis_se(exp, bp))
 
   expected <- glydet::quantify_motifs(
-    as_test_glyco_se(exp),
+    exp,
     motifs = motifs,
     method = "absolute",
     alignments = c("terminal", "substructure"),
@@ -249,7 +248,7 @@ test_that("step_quantify_motifs skips when motifs are NULL or structures are abs
   )
   expect_identical(res_null$meta$nodes$node_1$status, "skipped")
 
-  exp_no_struc <- as_test_glyco_se(exp)
+  exp_no_struc <- exp
   SummarizedExperiment::rowData(exp_no_struc)$glycan_structure <- NULL
   expect_message(
     res_no_struc <- forge_analysis_se(
@@ -335,12 +334,11 @@ test_that("step_quantify_branch_motifs validates inputs", {
 test_that("step_quantify_branch_motifs skips for non-N-glycans", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   # Modify the experiment to have O-glycan type
   # Must set after auto_clean() since it resets meta_data
-  exp <- as_test_glyco_se(exp)
   S4Vectors::metadata(exp)$glycan_type <- "O"
   bp <- blueprint(step_quantify_branch_motifs())
   # Step should be skipped (message about skipping)
@@ -354,9 +352,9 @@ test_that("step_quantify_branch_motifs skips for non-N-glycans", {
 test_that("step_roc generates results", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::filter_obs(group %in% c("H", "C")) |>
-      glyexp::mutate_obs(group = factor(group)) |>
-      glyexp::slice_head_var(10) |>
+      glyexp::filter_col(group %in% c("H", "C")) |>
+      glyexp::mutate_col(group = factor(group)) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_roc())

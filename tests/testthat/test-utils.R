@@ -203,18 +203,21 @@ test_that("ask_ai_multimodal passes content to chat", {
 })
 
 # Tests for .print_ai_thinking
-test_that(".print_ai_thinking calls glycan_fact functions", {
+test_that(".print_ai_thinking displays a generated glycan fact", {
   skip_if_not_installed("cli")
-
-  # Capture output from cli functions
-  withr::local_options(list(cli.num_colors = 1))
-
-  # The function uses cli::cli_text which doesn't print to stdout
-  # We just verify it doesn't error and produces some output via messages
-  expect_error(
-    suppressMessages(glysmith:::.print_ai_thinking("fake-api-key")),
-    NA
+  api_key <- NULL
+  local_mocked_bindings(
+    .generate_glycan_fact = function(key, ...) {
+      api_key <<- key
+      "Do you know that glycans are diverse?"
+    },
+    .package = "glysmith"
   )
+
+  expect_no_error(
+    suppressMessages(glysmith:::.print_ai_thinking("fake-api-key"))
+  )
+  expect_identical(api_key, "fake-api-key")
 })
 
 test_that(".print_ai_thinking uses fallback fact on API error", {

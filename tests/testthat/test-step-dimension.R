@@ -18,7 +18,7 @@ make_pca_exp <- function() {
 test_that("step_pca generates plots and tables", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_pca(loadings = TRUE))
@@ -34,7 +34,7 @@ test_that("step_pca generates plots and tables", {
 test_that("step_pca works on sig_exp", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(100) |>
+      glyexp::slice_head_row(100) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(
@@ -91,7 +91,7 @@ test_that("step_pca generates screeplot when screeplot = TRUE", {
 test_that("step_tsne generates plots and tables", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(50) |>
+      glyexp::slice_head_row(50) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_tsne(perplexity = 2))
@@ -104,7 +104,7 @@ test_that("step_tsne generates plots and tables", {
 test_that("step_umap generates plots and tables", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(50) |>
+      glyexp::slice_head_row(50) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_umap(n_neighbors = 5))
@@ -118,8 +118,8 @@ test_that("step_plsda generates plots and tables", {
   skip_if_not_installed("ropls")
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::filter_obs(group %in% c("H", "M")) |>
-      glyexp::slice_head_var(10) |>
+      glyexp::filter_col(group %in% c("H", "M")) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_plsda())
@@ -139,8 +139,8 @@ test_that("step_plsda works on sig_exp", {
   skip_if_not_installed("ropls")
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::filter_obs(group %in% c("H", "M")) |>
-      glyexp::slice_head_var(100) |>
+      glyexp::filter_col(group %in% c("H", "M")) |>
+      glyexp::slice_head_row(100) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(
@@ -158,8 +158,8 @@ test_that("step_plsda respects ncomp parameter", {
   skip_if_not_installed("ropls")
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::filter_obs(group %in% c("H", "M")) |>
-      glyexp::slice_head_var(10) |>
+      glyexp::filter_col(group %in% c("H", "M")) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_plsda(ncomp = 3))
@@ -172,8 +172,8 @@ test_that("step_oplsda generates plots and tables", {
   skip_if_not_installed("ropls")
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::filter_obs(group %in% c("H", "M")) |>
-      glyexp::slice_head_var(10) |>
+      glyexp::filter_col(group %in% c("H", "M")) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   # Use ortho_i = 1 to ensure orthogonal components are created
@@ -194,7 +194,7 @@ test_that("step_oplsda skips multi-group experiment", {
   skip_if_not_installed("ropls")
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::slice_head_var(10) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_oplsda())
@@ -206,8 +206,8 @@ test_that("step_oplsda works with custom parameters", {
   skip_if_not_installed("ropls")
   suppressMessages(
     exp <- glyexp::real_experiment |>
-      glyexp::filter_obs(group %in% c("H", "M")) |>
-      glyexp::slice_head_var(10) |>
+      glyexp::filter_col(group %in% c("H", "M")) |>
+      glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
   bp <- blueprint(step_oplsda(pred_i = 1, ortho_i = 2))

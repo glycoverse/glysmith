@@ -20,14 +20,13 @@ test_that("step_cox with no p-adjustment works", {
 
 test_that("step_cox condition passes when time_col exists", {
   # Create mock experiment with survival data
-  exp <- as_test_glyco_se(glyexp::real_experiment2)
+  exp <- glyexp::real_experiment2
   SummarizedExperiment::colData(exp)$time <- runif(ncol(exp), 1, 100)
   SummarizedExperiment::colData(exp)$event <- sample(
     0:1,
     ncol(exp),
     replace = TRUE
   )
-  exp <- as_test_glyco_se(exp)
 
   mock_ctx <- structure(
     list(
@@ -44,14 +43,13 @@ test_that("step_cox condition passes when time_col exists", {
 })
 
 test_that("step_cox condition fails when time_col missing", {
-  exp <- as_test_glyco_se(glyexp::real_experiment2)
+  exp <- glyexp::real_experiment2
   # Add event but not time
   SummarizedExperiment::colData(exp)$event <- sample(
     0:1,
     ncol(exp),
     replace = TRUE
   )
-  exp <- as_test_glyco_se(exp)
 
   mock_ctx <- structure(
     list(
@@ -68,10 +66,9 @@ test_that("step_cox condition fails when time_col missing", {
 })
 
 test_that("step_cox condition fails when event_col missing", {
-  exp <- as_test_glyco_se(glyexp::real_experiment2)
+  exp <- glyexp::real_experiment2
   # Add time but not event
   SummarizedExperiment::colData(exp)$time <- runif(ncol(exp), 1, 100)
-  exp <- as_test_glyco_se(exp)
 
   mock_ctx <- structure(
     list(
@@ -107,7 +104,7 @@ test_that("step_cox report function works with results", {
   skip_on_cran()
 
   # Create mock experiment with survival data
-  exp <- as_test_glyco_se(glyexp::real_experiment2)
+  exp <- glyexp::real_experiment2
   n_samples <- ncol(exp)
   SummarizedExperiment::colData(exp)$time <- runif(n_samples, 1, 100)
   SummarizedExperiment::colData(exp)$event <- sample(
@@ -161,7 +158,7 @@ test_that("step_cox generates table with expected columns", {
   skip_on_cran()
 
   # Create mock experiment with survival data
-  exp <- as_test_glyco_se(glyexp::real_experiment2)
+  exp <- glyexp::real_experiment2
   n_samples <- ncol(exp)
   SummarizedExperiment::colData(exp)$time <- runif(n_samples, 1, 100)
   SummarizedExperiment::colData(exp)$event <- sample(
@@ -191,7 +188,7 @@ test_that("step_cox stores raw result", {
   skip_on_cran()
 
   # Create mock experiment with survival data
-  exp <- as_test_glyco_se(glyexp::real_experiment2)
+  exp <- glyexp::real_experiment2
   n_samples <- ncol(exp)
   SummarizedExperiment::colData(exp)$time <- runif(n_samples, 1, 100)
   SummarizedExperiment::colData(exp)$event <- sample(

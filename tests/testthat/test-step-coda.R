@@ -180,17 +180,3 @@ test_that("a failed CoDA step stops downstream tests on the original scale", {
   expect_match(x$meta$nodes$node_1$reason, "Zero values")
   expect_identical(x$meta$nodes$node_2$status, "blocked")
 })
-
-test_that("legacy CoDA input and output retain their container and scale", {
-  skip_if_not_installed("glyclean")
-  withr::local_options(list(lifecycle_verbosity = "quiet"))
-  exp <- glyexp::from_se(coda_input(), exp_type = "glycomics")
-  res <- suppressMessages(forge_analysis(
-    exp,
-    blueprint(step_coda(method = "clr", gamma = 0))
-  ))
-  expect_s3_class(res$exp, "glyexp_experiment")
-  expect_s3_class(res$data$node_1__pre_coda_exp, "glyexp_experiment")
-  expect_identical(res$exp$meta_data$scale, "logx")
-  expect_equal(res$data$node_1__pre_coda_exp$expr_mat, exp$expr_mat)
-})
