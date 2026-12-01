@@ -62,7 +62,8 @@ A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
 this step connected to its upstream.
 }
 \description{
-Summarize O-GalNAc structures in an experiment with \code{glycan_type = "O"}.
+Summarize O-GalNAc structures in an experiment with \code{glycan_type} set to
+\code{"O"} or \code{"O-GalNAc"}. Other O-glycan types are not supported.
 Proportions use the structures matching the selected cores. Glycoproteomic
 inputs also require protein and site annotations.
 }

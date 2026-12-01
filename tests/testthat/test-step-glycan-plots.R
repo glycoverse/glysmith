@@ -57,6 +57,18 @@ test_that("O-GalNAc plots honor both core sets", {
   expect_equal(four$data$value, c(1, 1, 0, 0))
   expect_equal(eight$data$value, c(1, 3, rep(0, 6)))
   expect_s3_class(ggplot2::ggplotGrob(eight), "gtable")
+
+  S4Vectors::metadata(exp)[["glycan_type"]] <- "O-GalNAc"
+  explicit <- forge_analysis(exp, bp)
+  expect_equal(cast_plot(explicit, "node_1__o_glycan_profile")$data, four$data)
+  expect_equal(cast_plot(explicit, "node_2__o_glycan_profile")$data, eight$data)
+  expect_identical(S4Vectors::metadata(exp)[["glycan_type"]], "O-GalNAc")
+
+  for (type in c("O-Man", "O-GlcNAc")) {
+    S4Vectors::metadata(exp)[["glycan_type"]] <- type
+    skipped <- suppressMessages(forge_analysis(exp, bp))
+    expect_length(skipped$plots, 0)
+  }
 })
 
 test_that("glycoproteomic plots count annotations and rank both sides", {

@@ -128,7 +128,8 @@ step_plot_n_glycan_profile <- function(
 
 #' Step: O-GalNAc core profile
 #'
-#' Summarize O-GalNAc structures in an experiment with `glycan_type = "O"`.
+#' Summarize O-GalNAc structures in an experiment with `glycan_type` set to
+#' `"O"` or `"O-GalNAc"`. Other O-glycan types are not supported.
 #' Proportions use the structures matching the selected cores. Glycoproteomic
 #' inputs also require protein and site annotations.
 #'
@@ -165,8 +166,8 @@ step_plot_o_glycan_profile <- function(
     signature = .step_signature(match.call()),
     name = "o_glycan_profile",
     label = "O-GalNAc core profile",
-    plots = list(glyvis::plot_o_type_pie),
-    glycan_type = "O",
+    plots = list(.plot_o_galnac_profile),
+    glycan_type = c("O", "O-GalNAc"),
     core_set = core_set,
     explanation = paste(
       "O-GalNAc core distribution for",
@@ -183,6 +184,14 @@ step_plot_o_glycan_profile <- function(
     family = family,
     palette = palette
   )
+}
+
+.plot_o_galnac_profile <- function(exp, ...) {
+  if (identical(.get_glycan_type(exp), "O-GalNAc")) {
+    # glyvis 0.9.0 accepts only "O"; change the local copy, not the input.
+    S4Vectors::metadata(exp)[["glycan_type"]] <- "O"
+  }
+  glyvis::plot_o_type_pie(exp, ...)
 }
 
 #' Step: Annotated structures per composition
@@ -377,10 +386,16 @@ step_plot_top_n_glycans <- function(
       reason = "requires a glycomics or glycoproteomics experiment"
     ))
   }
-  if (!is.null(glycan_type) && !identical(.get_glycan_type(exp), glycan_type)) {
+  if (
+    !is.null(glycan_type) &&
+      !any(vapply(glycan_type, identical, logical(1), .get_glycan_type(exp)))
+  ) {
     return(list(
       check = FALSE,
-      reason = paste("requires glycan_type =", glycan_type)
+      reason = paste(
+        "requires glycan_type =",
+        paste(glycan_type, collapse = " or ")
+      )
     ))
   }
 
