@@ -10,8 +10,8 @@
 
 ## New features
 
-* New `step_plot_fuc_sia()`, `step_plot_n_glycan_profile()` and `step_plot_o_glycan_profile()` summarize fucose and sialic acid combinations, N-glycan structural features and O-GalNAc cores. The N-glycan profile draws four plots covering glycan type, core features, antenna counts and branch motifs.
-* New `step_plot_isomers_per_comp()` counts distinct annotated structures per composition, and `step_plot_top_n_glycans()` ranks the top ten N-glycans in glycoproteomics with and without oligomannose.
+* New `step_plot_fuc_sia()`, `step_plot_n_glycan_profile()` and `step_plot_o_glycan_profile()` summarize fucose and sialic acid combinations, N-glycan structural features and O-GalNAc cores. The N-glycan profile draws four plots covering glycan type, core features, antenna counts and branch motifs. (#49)
+* New `step_plot_isomers_per_comp()` counts distinct annotated structures per composition, and `step_plot_top_n_glycans()` ranks the top ten N-glycans in glycoproteomics with and without oligomannose. (#49)
 * Analysis steps expose named model, plot and enrichment options in R help and AI blueprints, including paired tests with `subject_col`, scale-aware fitting with `log_transform`, and heatmap clustering controls.
 
 * New `step_draw_glycans()` draws SNFG cartoon grids for all unique glycan structures in an experiment using `glydraw::draw_cartoons()`, paginating automatically when structures exceed `max_n`. (#42)
