@@ -34,6 +34,35 @@ test_that("one N-glycan profile node produces all four plots", {
   expect_false(any(paste0("node_", 2:3) %in% names(res$data)))
 })
 
+test_that("branch motif plots use their layout width unless overridden", {
+  bp <- blueprint(
+    step_plot_n_glycan_profile(width = 180),
+    step_plot_n_glycan_profile(width = 180, plot_width = 5)
+  )
+  skip_if_glysmith_deps_not_installed(bp)
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  exp <- glyexp::real_experiment2[1:3, 1:4]
+  res <- forge_analysis(exp, bp)
+  expect_equal(
+    vapply(res$plots[1:3], function(x) x$width, numeric(1), USE.NAMES = FALSE),
+    rep(4, 3)
+  )
+
+  key <- "node_1__n_glycan_branch_motifs"
+  expect_gt(res$plots[[key]]$width, 180 / 25.4)
+  expect_equal(res$plots$node_2__n_glycan_branch_motifs$width, 5)
+  out <- tempfile()
+  suppressMessages(quench_result(res, out, plot_ext = "png"))
+
+  png_width <- function(id) {
+    header <- readBin(file.path(out, "plots", paste0(id, ".png")), "raw", 24)
+    readBin(header[17:20], "integer", n = 1, size = 4, endian = "big")
+  }
+  expect_gt(png_width(key), 180 / 25.4 * 300)
+  expect_equal(png_width("node_2__n_glycan_branch_motifs"), 1500L)
+  expect_equal(png_width("node_1__n_glycan_type"), 1200L)
+})
+
 test_that("O-GalNAc plots honor both core sets", {
   bp <- blueprint(
     step_plot_o_glycan_profile(),

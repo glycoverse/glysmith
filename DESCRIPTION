@@ -67,6 +67,7 @@ Imports:
     dplyr,
     fs,
     ggplot2,
+    grid,
     glyexp (>= 0.20.0),
     glue,
     jsonlite,

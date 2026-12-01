@@ -74,7 +74,9 @@ step_plot_fuc_sia <- function(
 #'   [glyvis::plot_n_branch_bar()], [glyvis::plot_n_type_pie()].
 #'
 #' @inheritParams glyvis::plot_n_type_pie
-#' @param plot_width,plot_height Export width and height in inches.
+#' @param plot_width Export width in inches. By default (`NULL`), the pies
+#'   use four inches and the branch motif plot widens as needed.
+#' @param plot_height Export height in inches.
 #' @template step-route
 #' @examples
 #' blueprint(step_plot_n_glycan_profile())
@@ -83,7 +85,7 @@ step_plot_n_glycan_profile <- function(
   .upstream = NULL,
   ...,
   weight = "equal",
-  plot_width = 4,
+  plot_width = NULL,
   plot_height = 4,
   title = NULL,
   width = NULL,
@@ -113,6 +115,7 @@ step_plot_n_glycan_profile <- function(
     ),
     glycan_type = "N",
     plot_names = paste0("n_glycan_", names(explanations)),
+    auto_width_plots = "n_glycan_branch_motifs",
     explanation = explanations,
     weight = weight,
     plot_width = plot_width,
@@ -315,6 +318,7 @@ step_plot_top_n_glycans <- function(
   plot_height,
   ...,
   plot_names = name,
+  auto_width_plots = character(),
   annotations = "glycan_structure",
   glycan_type = NULL,
   site_specific = TRUE,
@@ -325,7 +329,8 @@ step_plot_top_n_glycans <- function(
   checkmate::assert_number(
     plot_width,
     lower = .Machine$double.eps,
-    finite = TRUE
+    finite = TRUE,
+    null.ok = length(auto_width_plots) > 0L
   )
   checkmate::assert_number(
     plot_height,
@@ -352,18 +357,34 @@ step_plot_top_n_glycans <- function(
       exp <- ctx_get_data(ctx, "exp")
       for (i in seq_along(plot_names)) {
         p <- plots[[i]](exp, weight = weight, ...)
+        export_width <- plot_width %||% 4
+        if (is.null(plot_width) && plot_names[[i]] %in% auto_width_plots) {
+          export_width <- .glycan_plot_export_width(p, minimum = export_width)
+        }
         ctx <- ctx_add_plot(
           ctx,
           plot_names[[i]],
           p,
           explanation[[i]],
-          width = plot_width,
+          width = export_width,
           height = plot_height
         )
       }
       ctx
     }
   )
+}
+
+.glycan_plot_export_width <- function(plot, minimum) {
+  widths <- ggplot2::ggplotGrob(plot)$widths
+  # Include axes, labels, and margins, not only the fixed panel width.
+  # Allow the same 1 mm clearance and 10% padding as tidyplots::save_plot().
+  inches <- grid::convertWidth(
+    sum(widths) + grid::unit(1, "mm"),
+    "inches",
+    valueOnly = TRUE
+  )
+  max(minimum, inches * 1.1)
 }
 
 .condition_glycan_plot <- function(

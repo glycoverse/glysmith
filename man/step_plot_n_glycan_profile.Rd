@@ -8,7 +8,7 @@ step_plot_n_glycan_profile(
   .upstream = NULL,
   ...,
   weight = "equal",
-  plot_width = 4,
+  plot_width = NULL,
   plot_height = 4,
   title = NULL,
   width = NULL,
@@ -34,7 +34,10 @@ abundances over all rows and samples. Duplicate measurements contribute
 their summed abundance. Missing abundances are omitted; negative or
 infinite values and recorded non-raw scales are rejected.}
 
-\item{plot_width, plot_height}{Export width and height in inches.}
+\item{plot_width}{Export width in inches. By default (\code{NULL}), the pies
+use four inches and the branch motif plot widens as needed.}
+
+\item{plot_height}{Export height in inches.}
 
 \item{title}{Optional plot title. Defaults to \code{NULL}.}
 
