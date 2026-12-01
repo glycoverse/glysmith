@@ -47,8 +47,13 @@
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_normalize.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_oplsda.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_pca.html</loc></url>
+<url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_plot_fuc_sia.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_plot_glycosite_profile.html</loc></url>
+<url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_plot_isomers_per_comp.html</loc></url>
+<url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_plot_n_glycan_profile.html</loc></url>
+<url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_plot_o_glycan_profile.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_plot_qc.html</loc></url>
+<url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_plot_top_n_glycans.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_plsda.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_preprocess.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_quantify_branch_motifs.html</loc></url>

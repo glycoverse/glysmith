@@ -196,10 +196,20 @@ result <- forge_analysis(exp, blueprint = bp)
   (OPLS-DA)
 - [`step_pca()`](https://glycoverse.github.io/glysmith/dev/reference/step_pca.md)
   : Step: Principal Component Analysis (PCA)
+- [`step_plot_fuc_sia()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_fuc_sia.md)
+  : Step: Fucosylation and sialylation
 - [`step_plot_glycosite_profile()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_glycosite_profile.md)
   : Step: Plot the glycosite profile
+- [`step_plot_isomers_per_comp()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_isomers_per_comp.md)
+  : Step: Annotated structures per composition
+- [`step_plot_n_glycan_profile()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_n_glycan_profile.md)
+  : Step: N-glycan profile
+- [`step_plot_o_glycan_profile()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_o_glycan_profile.md)
+  : Step: O-GalNAc core profile
 - [`step_plot_qc()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_qc.md)
   : Step: Plot QC
+- [`step_plot_top_n_glycans()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_top_n_glycans.md)
+  : Step: Top ten N-glycans
 - [`step_plsda()`](https://glycoverse.github.io/glysmith/dev/reference/step_plsda.md)
   : Step: Partial Least Squares Discriminant Analysis (PLS-DA)
 - [`step_preprocess()`](https://glycoverse.github.io/glysmith/dev/reference/step_preprocess.md)

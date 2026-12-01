@@ -38,6 +38,23 @@
 
 ### New features
 
+- New
+  [`step_plot_fuc_sia()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_fuc_sia.md),
+  [`step_plot_n_glycan_profile()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_n_glycan_profile.md)
+  and
+  [`step_plot_o_glycan_profile()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_o_glycan_profile.md)
+  summarize fucose and sialic acid combinations, N-glycan structural
+  features and O-GalNAc cores. The N-glycan profile draws four plots
+  covering glycan type, core features, antenna counts and branch motifs.
+  (#49)
+
+- New
+  [`step_plot_isomers_per_comp()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_isomers_per_comp.md)
+  counts distinct annotated structures per composition, and
+  [`step_plot_top_n_glycans()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_top_n_glycans.md)
+  ranks the top ten N-glycans in glycoproteomics with and without
+  oligomannose. (#49)
+
 - Analysis steps expose named model, plot and enrichment options in R
   help and AI blueprints, including paired tests with `subject_col`,
   scale-aware fitting with `log_transform`, and heatmap clustering
