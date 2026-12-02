@@ -163,21 +163,12 @@ via
 
 blueprint_default()
 #> Blueprint (root accepts exp)
-#> ├─ node_1  step_ident_overview() [overview] (terminal)
-#> └─ node_2  step_preprocess() (exp)
-#>   ├─ node_3  step_plot_qc(when = "post") [qc] (terminal)
-#>   ├─ node_4  step_pca() [scores] (terminal)
-#>   ├─ node_5  step_dea_limma(p_adj_method = "BH") [abundances] (contrast)
-#>   │ ├─ node_6  step_volcano() [abundances] (terminal)
-#>   │ ├─ node_7  step_filter_sig_vars() [abundances] (filtered_exp)
-#>   │ │ └─ node_8  step_heatmap() [abundances] (terminal)
-#>   │ ├─ node_9  step_sig_enrich_go() [abundances] (terminal)
-#>   │ ├─ node_10  step_sig_enrich_kegg() [abundances] (terminal)
-#>   │ └─ node_11  step_sig_enrich_reactome() [abundances] (terminal)
-#>   └─ node_12  step_derive_traits() [traits] (exp)
-#>     └─ node_13  step_dea_limma(p_adj_method = "BH") [traits] (contrast)
-#>       └─ node_14  step_filter_sig_vars() [traits] (filtered_exp)
-#>         └─ node_15  step_heatmap() [traits] (terminal)
+#> └─ node_1  step_preprocess() (exp)
+#>   ├─ node_2  step_dea_limma() [abundances] (contrast)
+#>   │ ├─ node_3  step_volcano() [abundances] (terminal)
+#>   │ └─ node_4  step_filter_sig_vars() [abundances] (filtered_exp)
+#>   │   └─ node_5  step_heatmap() [abundances] (terminal)
+#>   └─ node_6  step_pca() [scores] (terminal)
 ```
 
 Connect steps in a custom blueprint with R’s native pipe `|>`. Use

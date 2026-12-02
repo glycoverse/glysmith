@@ -4,15 +4,23 @@
 
 ### Breaking changes
 
+- The default blueprint preprocesses once, then runs limma and PCA as
+  sibling branches. The limma fit feeds a volcano plot and a heatmap of
+  significant features. Identification overview and QC now require
+  explicit steps; enrichment and trait analysis remain available with
+  `enrich = TRUE` and `traits = TRUE`.
+
 - [`step_preprocess()`](https://glycoverse.github.io/glysmith/dev/reference/step_preprocess.md)
   drops the unused `normalize_to_try` and `impute_to_try` options.
   Choose a method with
   [`step_normalize()`](https://glycoverse.github.io/glysmith/dev/reference/step_normalize.md)
   or
   [`step_impute()`](https://glycoverse.github.io/glysmith/dev/reference/step_impute.md).
+
 - [`step_preprocess()`](https://glycoverse.github.io/glysmith/dev/reference/step_preprocess.md)
   no longer accepts `rep_col`. Remove it from preprocessing calls and
   use `step_plot_qc(rep_col = ...)` for replicate scatter plots. (#45)
+
 - [`blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md)
   connects successive steps with the native R pipe `|>`. Rebuild saved
   blueprints with the new syntax and use direct connections in place of
@@ -20,6 +28,7 @@
   separate arguments to
   [`blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md).
   (#44)
+
 - Step constructors,
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md),
   and
@@ -31,6 +40,7 @@
   `upstream |> fork(a, b)` for sibling branches and
   `upstream |> br(name = "scores", route = step_pca())` to add a side
   branch and continue the main route. (#44)
+
 - Differential steps now emit their fit. Use
   [`step_filter_sig_vars()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_sig_vars.md)
   for the selected experiment. Result names identify the producing node
