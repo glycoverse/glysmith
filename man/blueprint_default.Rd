@@ -4,7 +4,7 @@
 \alias{blueprint_default}
 \title{Default group-comparison blueprint}
 \usage{
-blueprint_default(preprocess = TRUE, enrich = TRUE, traits = TRUE)
+blueprint_default(preprocess = TRUE, enrich = FALSE, traits = FALSE)
 }
 \arguments{
 \item{preprocess}{Whether to include \code{\link[=step_preprocess]{step_preprocess()}}.}
@@ -19,9 +19,10 @@ including \code{\link[=step_derive_traits]{step_derive_traits()}} and \code{\lin
 A \code{glysmith_blueprint} object.
 }
 \description{
-Summarize the input and analyze preprocessed abundances with QC, PCA and
-limma with Benjamini-Hochberg adjustment. Downstream routes visualize the fit and the significant variables.
-Optional trait analysis fits a separate model to the derived experiment.
+Preprocess the input once, then run limma and PCA on separate branches.
+The limma branch produces a volcano plot and a heatmap of features retained
+by significance filtering. Limma chooses its default contrasts from the
+observed groups. Enrichment and derived trait analysis are opt-in.
 }
 \examples{
 blueprint_default()

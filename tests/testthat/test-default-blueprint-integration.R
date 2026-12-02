@@ -5,14 +5,28 @@ test_that("default blueprint workflow forges, quenches, and polishes results", {
   skip_if_glysmith_deps_not_installed(bp)
 
   exp <- glyexp::real_experiment2
-  suppressMessages(result <- forge_analysis_se(exp, blueprint = bp))
+  suppressMessages(result <- forge_analysis(exp))
 
   expect_s3_class(result, "glysmith_result")
   expect_identical(result$blueprint, bp)
   expect_true("exp" %in% names(result$data))
-  expect_true(all(paste0("node_", c(1, 2, 4, 5, 12)) %in% result$meta$steps))
-  expect_true("node_1__summary" %in% names(result$tables))
-  expect_true("node_4__pca_scores" %in% names(result$plots))
+  expect_identical(
+    unname(vapply(result$meta$nodes, "[[", "", "status")),
+    rep("success", 6L)
+  )
+  dea <- cast_table(result, "node_2__dea")
+  groups <- levels(droplevels(as.factor(exp$group)))
+  expect_equal(
+    nrow(unique(dea[c("ref_group", "test_group")])),
+    choose(length(groups), 2L)
+  )
+  expect_setequal(c(dea$ref_group, dea$test_group), groups)
+  expect_equal(
+    sum(startsWith(names(result$plots), "node_3__volcano")),
+    choose(length(groups), 2L)
+  )
+  expect_true("node_5__heatmap" %in% names(result$plots))
+  expect_true("node_6__pca_scores" %in% names(result$plots))
 
   output_dir <- fs::path(withr::local_tempdir(), "default-blueprint-result")
   suppressWarnings(suppressMessages(

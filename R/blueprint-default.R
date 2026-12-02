@@ -1,8 +1,9 @@
 #' Default group-comparison blueprint
 #'
-#' Summarize the input and analyze preprocessed abundances with QC, PCA and
-#' limma with Benjamini-Hochberg adjustment. Downstream routes visualize the fit and the significant variables.
-#' Optional trait analysis fits a separate model to the derived experiment.
+#' Preprocess the input once, then run limma and PCA on separate branches.
+#' The limma branch produces a volcano plot and a heatmap of features retained
+#' by significance filtering. Limma chooses its default contrasts from the
+#' observed groups. Enrichment and derived trait analysis are opt-in.
 #'
 #' @param preprocess Whether to include [step_preprocess()].
 #' @param enrich Whether to include the enrichment steps,
@@ -14,7 +15,11 @@
 #' @examples
 #' blueprint_default()
 #' @export
-blueprint_default <- function(preprocess = TRUE, enrich = TRUE, traits = TRUE) {
+blueprint_default <- function(
+  preprocess = TRUE,
+  enrich = FALSE,
+  traits = FALSE
+) {
   consumers <- list(
     step_volcano(),
     step_filter_sig_vars() |> step_heatmap()
@@ -30,9 +35,8 @@ blueprint_default <- function(preprocess = TRUE, enrich = TRUE, traits = TRUE) {
     )
   }
   routes <- list(
-    qc = step_plot_qc(when = "post"),
-    scores = step_pca(),
-    abundances = step_dea_limma(p_adj_method = "BH") |> fork(!!!consumers)
+    abundances = step_dea_limma() |> fork(!!!consumers),
+    scores = step_pca()
   )
   if (traits) {
     routes$traits <-
@@ -41,10 +45,8 @@ blueprint_default <- function(preprocess = TRUE, enrich = TRUE, traits = TRUE) {
       step_filter_sig_vars() |>
       step_heatmap()
   }
-  overview <- step_ident_overview()
   if (!preprocess) {
-    return(blueprint(overview = overview, !!!routes))
+    return(blueprint(!!!routes))
   }
-  main <- br(NULL, name = "overview", route = overview) |> step_preprocess()
-  blueprint(main |> fork(!!!routes))
+  blueprint(step_preprocess() |> fork(!!!routes))
 }
