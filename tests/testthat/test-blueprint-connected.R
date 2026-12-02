@@ -124,7 +124,12 @@ test_that("a shared transformation runs once and thresholds reuse the exact fit"
     step_zero_to_na() |>
       fork(
         full = tests,
-        subset = step_subset_groups(groups = c("A", "B")) |> fork(tests)
+        subset = step_filter_col(
+          NULL,
+          group %in% c("A", "B"),
+          .drop_levels = TRUE
+        ) |>
+          fork(tests)
       )
   )
   skip_if_glysmith_deps_not_installed(bp)
@@ -149,10 +154,10 @@ test_that("skips and failures block only descendants and preserve their cause", 
   )
   bp <- blueprint(
     br(NULL, name = "ok", route = tests) |>
-      br(name = "skipped", route = step_subset_groups() |> fork(tests)) |>
+      br(name = "skipped", route = step_adjust_protein() |> fork(tests)) |>
       br(
         name = "failed",
-        route = step_subset_groups(groups = "unknown") |> fork(tests)
+        route = step_filter_col(NULL, unknown == "A") |> fork(tests)
       ) |>
       step_pca()
   )
@@ -186,7 +191,7 @@ test_that("skips and failures block only descendants and preserve their cause", 
 test_that("volcano eligibility follows the fit on its own branch", {
   tests <- blueprint(step_dea_limma() |> step_volcano())
   bp <- blueprint(
-    step_subset_groups(groups = c("A", "B")) |>
+    step_filter_col(NULL, group %in% c("A", "B"), .drop_levels = TRUE) |>
       fork(
         step_coda(method = "clr", gamma = 0) |> fork(tests),
         tests

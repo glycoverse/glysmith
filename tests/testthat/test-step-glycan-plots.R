@@ -2,7 +2,7 @@ test_that("one N-glycan profile node produces all four plots", {
   exp <- glyexp::real_experiment2[1:3, 1:4]
   exp$group <- c("A", "A", "B", "B")
   bp <- blueprint(
-    step_subset_groups(groups = "A") |>
+    step_filter_col(NULL, group == "A") |>
       fork(
         step_plot_n_glycan_profile(),
         step_plot_fuc_sia(

@@ -920,60 +920,94 @@ step_coda <- function(
   )
 }
 
-#' Step: Subset Groups
+#' Filter experiment variables by row annotations
 #'
-#' @description
-#' Subset the experiment to specific groups using the `group` column in sample information.
-#' This is useful when downstream steps require exactly two groups for comparison.
-#' Usually run after `step_preprocess()` and before DEA or enrichment steps.
+#' Apply [glyexp::filter_row()] to the experiment on the current route. Use
+#' row annotation names or the row identifier `.variable` in the predicates.
+#' The filtered experiment feeds the next step. The node also saves its input
+#' as `full_exp`.
 #'
-#' This step requires `exp` (experiment data).
-#'
-#' @details
-#' Data required:
-#' - `exp`: The experiment to subset
-#'
-#' Data generated:
-#' - `full_exp`: The original experiment before subsetting
-#'
-#' This step overwrites `exp` in the context with the subset experiment.
-#'
-#' @param groups Group names to keep. If `NULL`, this step will be skipped.
-#'
-#' @template step-route
+#' @param .upstream The incoming route, usually supplied by `|>`. Pass `NULL`
+#'   before the first predicate when starting a route or branch.
+#' @inheritParams glyexp::filter_row
+#' @returns A `glysmith_step` or a route connected to its upstream.
+#' @seealso [step_filter_col()]
 #' @examples
-#' step_subset_groups(groups = c("H", "C"))
+#' blueprint(step_filter_row(NULL, !is.na(glycan_structure)))
 #' @export
-step_subset_groups <- function(
-  .upstream = NULL,
-  ...,
-  groups = NULL
-) {
+step_filter_row <- function(.upstream = NULL, ..., .drop_levels = FALSE) {
   .check_step_upstream(.upstream, sys.call())
-  rlang::check_dots_empty()
-  checkmate::assert_character(
-    groups,
-    min.len = 1,
-    unique = TRUE,
-    null.ok = TRUE
-  )
-  signature <- .step_signature(match.call())
-
-  step(
-    .upstream = .upstream,
-    id = "subset_groups",
-    connected = .exp_port("exp"),
-    label = "Subset groups",
-    condition = function(ctx) {
-      .condition_subset_groups(ctx, groups = groups)
-    },
-    run = function(ctx) {
-      .run_subset_groups(ctx, groups = groups)
-    },
-    signature = signature
+  .filter_step(
+    .upstream,
+    "filter_row",
+    "Filter variables",
+    glyexp::filter_row,
+    rlang::enquos(...),
+    .drop_levels,
+    match.call()
   )
 }
 
+#' Filter experiment samples by column annotations
+#'
+#' Apply [glyexp::filter_col()] to the experiment on the current route. Use
+#' sample annotation names or the sample identifier `.sample` in the predicates.
+#' The filtered experiment feeds the next step. The node also saves its input
+#' as `full_exp`.
+#'
+#' @inheritParams step_filter_row
+#' @inherit step_filter_row return
+#' @seealso [step_filter_row()]
+#' @examples
+#' blueprint(step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE))
+#' blueprint(
+#'   step_filter_row(NULL, !is.na(glycan_structure)) |>
+#'     step_filter_col(group == "H")
+#' )
+#' @export
+step_filter_col <- function(.upstream = NULL, ..., .drop_levels = FALSE) {
+  .check_step_upstream(.upstream, sys.call())
+  .filter_step(
+    .upstream,
+    "filter_col",
+    "Filter samples",
+    glyexp::filter_col,
+    rlang::enquos(...),
+    .drop_levels,
+    match.call()
+  )
+}
+
+.filter_step <- function(
+  upstream,
+  id,
+  label,
+  filter,
+  predicates,
+  drop_levels,
+  call
+) {
+  # Freeze the quosures at construction, including injected values.
+  force(predicates)
+  step(
+    .upstream = upstream,
+    id = id,
+    label = label,
+    connected = .exp_port("exp"),
+    run = function(ctx) {
+      exp <- ctx_get_data(ctx, "exp")
+      filtered <- filter(exp, !!!predicates, .drop_levels = drop_levels)
+      ctx <- ctx_add_data(ctx, "full_exp", exp)
+      ctx_add_data(ctx, "exp", filtered)
+    },
+    signature = .step_signature(
+      call,
+      explicit_inlet = is.null(upstream) && length(predicates) > 0L
+    )
+  )
+}
+
+# Saved version-4 blueprints can still refer to these two subset_groups helpers.
 #' Check whether group subsetting should run
 #'
 #' @param ctx Analysis context.

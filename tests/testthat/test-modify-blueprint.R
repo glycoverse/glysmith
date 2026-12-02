@@ -259,7 +259,11 @@ test_that("the AI editor round trips named nested routes with their original con
 
 test_that("repeated AI edits retain literal vector and list arguments", {
   bp <- blueprint(
-    glysmith::step_subset_groups(groups = c("A", "B")) |>
+    glysmith::step_filter_col(
+      NULL,
+      group %in% c("A", "B"),
+      .drop_levels = TRUE
+    ) |>
       step_logo(
         logo_args = list(namespace = c("A", "B"))
       )

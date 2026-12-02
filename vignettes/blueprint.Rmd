@@ -77,6 +77,17 @@ In `shared`, both models receive the output of one preprocessing step. Use a
 two-group experiment for the t-test. The unbound `selected` route filters
 the fit from each model and sends the selected experiment to its own heatmap.
 
+To subset an experiment, use the same predicates as `glyexp::filter_row()`
+and `glyexp::filter_col()`. Pass `NULL` for the incoming route when a filter
+starts a route or branch. In a pipe, the preceding step supplies that argument.
+
+```{r}
+blueprint(
+  step_filter_row(NULL, !is.na(glycan_structure)) |>
+    step_filter_col(group %in% c("H", "C"), .drop_levels = TRUE)
+)
+```
+
 A fork ends its route. Use `br()` to attach a single side analysis and continue
 from the same output. The following example reuses a complete ANOVA blueprint
 for both abundances and derived traits. Its ANOVA step receives the
@@ -106,7 +117,7 @@ print(bp)
 
 | Step | Input | Main output |
 |:-----|:------|:------------|
-| Preprocessing, group subsetting, structure inference, traits, motifs | Experiment | Transformed experiment |
+| Preprocessing, row and column filtering, structure inference, traits, motifs | Experiment | Transformed experiment |
 | Limma, t-test, Wilcoxon | Experiment | Contrast fit |
 | ANOVA, Kruskal–Wallis | Experiment | Omnibus fit |
 | `step_filter_sig_vars()` | Either fit | Filtered experiment |
@@ -162,7 +173,8 @@ Here's the full lineup of available step functions:
 | `step_correct_batch_effect()` | Correct batch effects automatically or with ComBat or limma | No | GP/G |
 | `step_transform_log()` | Store abundances on a logarithmic scale | No | GP/G |
 | `step_coda()` | Transform abundances to log-ratio coordinates for compositional data analysis | No | GP/G |
-| `step_subset_groups()` | Subset the experiment to specific groups | No | GP/G |
+| `step_filter_row()` | Select variables by row annotations | No | GP/G |
+| `step_filter_col()` | Select samples by sample annotations | No | GP/G |
 | `step_adjust_protein()` | Adjust glycoform quantification by protein abundance | No | GP |
 | **Differential Analysis** | | | |
 | `step_dea_limma()` | Differential expression analysis using limma | No | GP/G |

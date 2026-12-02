@@ -347,6 +347,10 @@ inquire_blueprint <- function(
     ) {
       return(.build_ai_route(args[[i]]))
     }
+    if (name %in% c("step_filter_row", "step_filter_col") && keys[i] == "") {
+      .check_ai_filter_predicate(args[[i]])
+      return(args[[i]])
+    }
     # Keep validated literal calls intact for the step's displayed signature.
     .check_ai_literal(args[[i]])
     args[[i]]
@@ -370,11 +374,56 @@ inquire_blueprint <- function(
   cli::cli_abort("Use literal step arguments in generated blueprints.")
 }
 
+.check_ai_filter_predicate <- function(x) {
+  if (is.null(x) || is.atomic(x)) {
+    return(invisible())
+  }
+  if (is.symbol(x) && !rlang::is_missing(x)) {
+    name <- as.character(x)
+    if (!startsWith(name, ".") || name %in% c(".variable", ".sample")) {
+      return(invisible())
+    }
+  }
+  # Generated filters can compare annotation columns to literal values.
+  # Validate the whole expression before tidy evaluation captures the dots.
+  allowed <- c(
+    "(",
+    "==",
+    "!=",
+    "<",
+    "<=",
+    ">",
+    ">=",
+    "%in%",
+    "&",
+    "|",
+    "!",
+    "is.na",
+    "c",
+    "+",
+    "-"
+  )
+  if (is.call(x) && is.symbol(x[[1L]]) && as.character(x[[1L]]) %in% allowed) {
+    args <- as.list(x)[-1L]
+    if (
+      !any(nzchar(rlang::names2(args))) &&
+        !(rlang::is_call(x, "!") && rlang::is_call(x[[2L]], "!"))
+    ) {
+      lapply(args, .check_ai_filter_predicate)
+      return(invisible())
+    }
+  }
+  cli::cli_abort(
+    "Use column names, literal values and simple comparisons in generated filter predicates."
+  )
+}
+
 .tree_prompt <- function() {
   paste(
     "Each independent entry starts on the input experiment. Connect steps with the native R pipe |> and use the exact documented name of each analysis option. Supply only options supported by the selected method.",
     "Use upstream |> fork(a, b |> c) to give both branches the same upstream output. Branch fragments inherit this connection.",
     "Use upstream |> br(name = 'label', route = a) for a side route and continue piping from the same upstream output. Forks and terminal plots end their route.",
+    "For step_filter_row() and step_filter_col(), use unnamed predicates with bare column names, simple comparisons, %in%, is.na(), & or |. Pass NULL before predicates when the filter starts a route. In a pipe, the preceding step supplies that argument.",
     "DEA produces a fit. Use step_filter_sig_vars() to obtain an experiment for a heatmap."
   )
 }

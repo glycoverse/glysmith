@@ -1127,3 +1127,26 @@ test_that("AI route construction rejects nonliteral options without evaluating t
   expect_match(response$error, "literal")
   expect_false(file.exists(marker))
 })
+
+test_that("AI filters preserve predicates across pipes and reject unsupported expressions", {
+  bp <- blueprint(
+    step_filter_row(NULL, !is.na(glycan_structure)) |>
+      step_filter_col(group %in% c("A", "B"), .sample != "unused")
+  )
+  text <- .format_blueprint_for_prompt(bp)
+  parse <- function(text) {
+    .process_blueprint_response(jsonlite::toJSON(list(steps = text)))
+  }
+  rebuilt <- parse(text)
+  expect_true(rebuilt$valid)
+  expect_identical(.format_blueprint_for_prompt(rebuilt$blueprint), text)
+  for (route in c(
+    "step_filter_row(NULL, mean(score) > 0)",
+    "step_filter_col(NULL, !!TRUE)",
+    "step_filter_col(NULL, group == .env$group)"
+  )) {
+    response <- parse(route)
+    expect_false(response$valid)
+    expect_match(response$error, "filter predicates")
+  }
+})

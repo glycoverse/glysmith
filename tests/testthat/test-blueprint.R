@@ -50,13 +50,22 @@ test_that("pipes and nested calls bind the first argument as upstream", {
     step_zero_to_na() |>
       fork(
         step_pca(),
-        subgroup = step_subset_groups(groups = c("A", "B")) |> step_heatmap()
+        subgroup = step_filter_col(
+          NULL,
+          group %in% c("A", "B"),
+          .drop_levels = TRUE
+        ) |>
+          step_heatmap()
       )
   )
   nested <- blueprint(fork(
     step_zero_to_na(),
     step_pca(),
-    subgroup = step_heatmap(step_subset_groups(groups = c("A", "B")))
+    subgroup = step_heatmap(step_filter_col(
+      NULL,
+      group %in% c("A", "B"),
+      .drop_levels = TRUE
+    ))
   ))
   for (bp in list(piped, nested)) {
     nodes <- .compile_blueprint(bp)$nodes
