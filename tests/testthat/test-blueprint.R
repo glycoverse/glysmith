@@ -138,24 +138,42 @@ test_that("tree colors distinguish steps, routes and output types without changi
   expect_match(colored[4], cli::col_green("filtered_exp"), fixed = TRUE)
 })
 
-test_that("disabling default preprocessing makes its consumers independent roots", {
-  bp <- blueprint_default(preprocess = FALSE, enrich = FALSE, traits = FALSE)
-  plan <- .compile_blueprint(bp)
-  expect_identical(plan$main_exp, "root")
+test_that("the default blueprint shares preprocessing between limma and PCA", {
+  plan <- .compile_blueprint(blueprint_default())
+  expect_identical(plan$main_exp, "node_1")
   expect_identical(
     unname(vapply(plan$nodes, function(node) node$step$id, "")),
-    c(
-      "ident_overview",
-      "plot_qc_post",
-      "pca",
-      "dea_limma",
-      "volcano",
-      "filter_sig_vars",
-      "heatmap"
-    )
+    c("preprocess", "dea_limma", "volcano", "filter_sig_vars", "heatmap", "pca")
   )
   expect_identical(
     unname(vapply(plan$nodes, "[[", "", "parent")),
-    c("root", "root", "root", "root", "node_4", "node_4", "node_6")
+    c("root", "node_1", "node_2", "node_2", "node_4", "node_1")
+  )
+  extended <- .compile_blueprint(blueprint_default(
+    enrich = TRUE,
+    traits = TRUE
+  ))
+  steps <- vapply(extended$nodes, function(node) node$step$id, "")
+  expect_true(all(
+    c(
+      "sig_enrich_go",
+      "sig_enrich_kegg",
+      "sig_enrich_reactome",
+      "derive_traits"
+    ) %in%
+      steps
+  ))
+})
+
+test_that("disabling default preprocessing makes limma and PCA independent roots", {
+  plan <- .compile_blueprint(blueprint_default(preprocess = FALSE))
+  expect_identical(plan$main_exp, "root")
+  expect_identical(
+    unname(vapply(plan$nodes, function(node) node$step$id, "")),
+    c("dea_limma", "volcano", "filter_sig_vars", "heatmap", "pca")
+  )
+  expect_identical(
+    unname(vapply(plan$nodes, "[[", "", "parent")),
+    c("root", "node_1", "node_1", "node_3", "root")
   )
 })
