@@ -2,34 +2,15 @@
 
 ## glysmith (development version)
 
-### Breaking changes
+## glysmith 0.14.0
 
-- [`step_filter_row()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_row.md)
-  and
-  [`step_filter_col()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_col.md)
-  replace `step_subset_groups()` and accept glyexp filter predicates on
-  variable and sample annotations. Migrate
-  `step_subset_groups(groups = c("H", "C"))` to
-  `step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE)`.
-  Retained factor levels keep their existing order. (#51)
+### Breaking changes
 
 - The default blueprint preprocesses once, then runs limma and PCA as
   sibling branches. The limma fit feeds a volcano plot and a heatmap of
   significant features. Identification overview and QC now require
   explicit steps; enrichment and trait analysis remain available with
-  `enrich = TRUE` and `traits = TRUE`.
-
-- [`step_preprocess()`](https://glycoverse.github.io/glysmith/dev/reference/step_preprocess.md)
-  drops the unused `normalize_to_try` and `impute_to_try` options.
-  Choose a method with
-  [`step_normalize()`](https://glycoverse.github.io/glysmith/dev/reference/step_normalize.md)
-  or
-  [`step_impute()`](https://glycoverse.github.io/glysmith/dev/reference/step_impute.md).
-
-- [`step_preprocess()`](https://glycoverse.github.io/glysmith/dev/reference/step_preprocess.md)
-  no longer accepts `rep_col`. Remove it from preprocessing calls and
-  use `step_plot_qc(rep_col = ...)` for replicate scatter plots. (#45)
-
+  `enrich = TRUE` and `traits = TRUE`. (#50)
 - [`blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md)
   connects successive steps with the native R pipe `|>`. Rebuild saved
   blueprints with the new syntax and use direct connections in place of
@@ -37,7 +18,6 @@
   separate arguments to
   [`blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/blueprint.md).
   (#44)
-
 - Step constructors,
   [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md),
   and
@@ -49,14 +29,46 @@
   `upstream |> fork(a, b)` for sibling branches and
   `upstream |> br(name = "scores", route = step_pca())` to add a side
   branch and continue the main route. (#44)
-
+- [`step_filter_row()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_row.md)
+  and
+  [`step_filter_col()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_col.md)
+  replace `step_subset_groups()` and accept glyexp filter predicates on
+  variable and sample annotations. Migrate
+  `step_subset_groups(groups = c("H", "C"))` to
+  `step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE)`.
+  Retained factor levels keep their existing order. (#51)
 - Differential steps now emit their fit. Use
   [`step_filter_sig_vars()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_sig_vars.md)
   for the selected experiment. Result names identify the producing node
   shown by [`print()`](https://rdrr.io/r/base/print.html). (#40)
+- [`step_preprocess()`](https://glycoverse.github.io/glysmith/dev/reference/step_preprocess.md)
+  drops the unused `normalize_to_try` and `impute_to_try` options.
+  Choose a method with
+  [`step_normalize()`](https://glycoverse.github.io/glysmith/dev/reference/step_normalize.md)
+  or
+  [`step_impute()`](https://glycoverse.github.io/glysmith/dev/reference/step_impute.md).
+- [`step_preprocess()`](https://glycoverse.github.io/glysmith/dev/reference/step_preprocess.md)
+  no longer accepts `rep_col`. Remove it from preprocessing calls and
+  use `step_plot_qc(rep_col = ...)` for replicate scatter plots. (#45)
 
 ### New features
 
+- Analysis steps expose named model, plot and enrichment options in R
+  help and AI blueprints, including paired tests with `subject_col`,
+  scale-aware fitting with `log_transform`, and heatmap clustering
+  controls. (#46)
+- New
+  [`step_coda()`](https://glycoverse.github.io/glysmith/dev/reference/step_coda.md)
+  transforms an experiment or quantified motifs for statistical analysis
+  on log-ratio coordinates. It uses
+  [`glyclean::auto_coda()`](https://glycoverse.github.io/glyclean/reference/auto_coda.html)
+  by default and supports explicit CLR and ALR methods. (#37)
+- New
+  [`step_draw_glycans()`](https://glycoverse.github.io/glysmith/dev/reference/step_draw_glycans.md)
+  draws SNFG cartoon grids for all unique glycan structures in an
+  experiment using
+  [`glydraw::draw_cartoons()`](https://glycoverse.github.io/glydraw/reference/draw_cartoons.html),
+  paginating automatically when structures exceed `max_n`. (#42)
 - New
   [`step_plot_fuc_sia()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_fuc_sia.md),
   [`step_plot_n_glycan_profile()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_n_glycan_profile.md)
@@ -66,36 +78,23 @@
   features and O-GalNAc cores. The N-glycan profile draws four plots
   covering glycan type, core features, antenna counts and branch motifs.
   (#49)
-
+- New
+  [`step_plot_glycosite_profile()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_glycosite_profile.md)
+  plots the distributions of distinct glycans per site and glycosylation
+  sites per protein in one blueprint step. (#39)
 - New
   [`step_plot_isomers_per_comp()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_isomers_per_comp.md)
   counts distinct annotated structures per composition, and
   [`step_plot_top_n_glycans()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_top_n_glycans.md)
   ranks the top ten N-glycans in glycoproteomics with and without
   oligomannose. (#49)
-
-- Analysis steps expose named model, plot and enrichment options in R
-  help and AI blueprints, including paired tests with `subject_col`,
-  scale-aware fitting with `log_transform`, and heatmap clustering
-  controls.
-
-- New
-  [`step_draw_glycans()`](https://glycoverse.github.io/glysmith/dev/reference/step_draw_glycans.md)
-  draws SNFG cartoon grids for all unique glycan structures in an
-  experiment using
-  [`glydraw::draw_cartoons()`](https://glycoverse.github.io/glydraw/reference/draw_cartoons.html),
-  paginating automatically when structures exceed `max_n`. (#42)
-
+- [`step_plot_qc()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_qc.md)
+  gains a `method` argument to select one QC plot and pass its plotting
+  options at any preprocessing stage. (#38)
 - New
   [`step_quantify_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_motifs.md)
   quantifies custom glycan motif sets from known motif names, glycan
   structure strings, or structure vectors. (#41)
-
-- New
-  [`step_plot_glycosite_profile()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_glycosite_profile.md)
-  plots the distributions of distinct glycans per site and glycosylation
-  sites per protein in one blueprint step. (#39)
-
 - New
   [`step_remove()`](https://glycoverse.github.io/glysmith/dev/reference/step_remove.md),
   [`step_normalize()`](https://glycoverse.github.io/glysmith/dev/reference/step_normalize.md),
@@ -103,28 +102,17 @@
   and related preprocessing steps let you select glyclean methods and
   their order in a blueprint. (#38)
 
-- [`step_plot_qc()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_qc.md)
-  gains a `method` argument to select one QC plot and pass its plotting
-  options at any preprocessing stage. (#38)
-
-- New
-  [`step_coda()`](https://glycoverse.github.io/glysmith/dev/reference/step_coda.md)
-  transforms an experiment or quantified motifs for statistical analysis
-  on log-ratio coordinates. It uses
-  [`glyclean::auto_coda()`](https://glycoverse.github.io/glyclean/reference/auto_coda.html)
-  by default and supports explicit CLR and ALR methods. (#37)
-
 ### Minor improvements and bug fixes
 
+- [`step_infer_structure()`](https://glycoverse.github.io/glysmith/dev/reference/step_infer_structure.md)
+  supports monosaccharide type and count filters and preserves the
+  `"basic"` spelling for generic topological structures.
 - [`step_roc()`](https://glycoverse.github.io/glysmith/dev/reference/step_roc.md)
   draws curves from the same fit used for the AUC table, including the
   selected positive class.
 - [`step_sig_boxplot()`](https://glycoverse.github.io/glysmith/dev/reference/step_sig_boxplot.md)
   applies `n_top` even when the filtered experiment contains 25 or fewer
   variables.
-- [`step_infer_structure()`](https://glycoverse.github.io/glysmith/dev/reference/step_infer_structure.md)
-  supports monosaccharide type and count filters and preserves the
-  `"basic"` spelling for generic topological structures.
 
 ## glysmith 0.13.0
 
