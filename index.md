@@ -17,13 +17,41 @@ function call.
 
 ## Installation
 
-The glysmith package is not a core glycoverse package. You need to
-install it individually even if you have installed the meta-package
-[glycoverse](https://github.com/glycoverse/glycoverse).
+### Docker (recommended)
 
-You can install the latest release of glysmith from
-[r-universe](https://glycoverse.r-universe.dev/glysmith)
-(**recommended**):
+glysmith needs a lot of dependencies, so the best way to use it is
+through [Docker](https://www.docker.com/products/cli/).
+
+The Docker image includes R, glysmith, its optional analysis
+dependencies, the core Glycoverse packages, and Pandoc for HTML reports.
+It is available on both [Docker
+Hub](https://hub.docker.com/r/fubin1999/glysmith) and [GitHub Container
+Registry](https://github.com/glycoverse/glysmith/pkgs/container/glysmith).
+
+Run these commands from your analysis directory to start an interactive
+R session. Remember to replace `/workspace` with your own analysis
+directory.
+
+``` sh
+docker run --rm -it \
+  --mount "type=bind,source=$(pwd),target=/workspace" \
+  fubin1999/glysmith:latest
+```
+
+At the R prompt, run
+[`library(glysmith)`](https://glycoverse.github.io/glysmith/), then
+start using glysmith interactively. The result files will be saved to
+`/workspace` or your analysis directory.
+
+For Linux file permissions, versioned tags, verification, and local
+builds, see the [Docker
+guide](https://github.com/glycoverse/glysmith/blob/main/docker/README.md).
+
+### Install in R
+
+You can also use glysmith in an existing R environment, by installing it
+as a normal R package. Install the latest release from
+[r-universe](https://glycoverse.r-universe.dev/glysmith) with `pak`.
 
 ``` r
 
@@ -32,33 +60,16 @@ pak::repo_add(glycoverse = "https://glycoverse.r-universe.dev")
 pak::pkg_install("glysmith")
 ```
 
-Or from [GitHub](https://github.com/glycoverse/glysmith):
-
-``` r
-
-pak::pkg_install("glycoverse/glysmith@*release")
-```
-
-Or install the development version (NOT recommended):
-
-``` r
-
-pak::pkg_install("glycoverse/glysmith")
-```
-
-`glysmith` is a high-level package, depending on quite a lot mature
-packages. After installing `glysmith`, you also need to install
-additional dependencies to use this package:
+After installation, check the packages required by the default analysis
+blueprint.
 
 ``` r
 
 glysmith::check_glysmith_deps()
 ```
 
-**Note:** Tips and troubleshooting for the meta-package
-[glycoverse](https://github.com/glycoverse/glycoverse) are also
-applicable here: [Installation of
-glycoverse](https://github.com/glycoverse/glycoverse#installation).
+For troubleshooting, see the [glycoverse installation
+guide](https://github.com/glycoverse/glycoverse#installation).
 
 ## Example
 
@@ -76,7 +87,7 @@ result <- forge_analysis(exp)
 quench_result(result, "path/to/save")
 
 # One line of code to generate a report
-polish_report(result, "report.html")
+polish_report(result, "report.html", open = FALSE)
 ```
 
 After running the above `quench_result` line, you will get an organized
@@ -84,10 +95,27 @@ result folder:
 
 ![](reference/figures/result-folder.png)
 
-And after running the above `polish_report` line, you will get a report
-in HTML format and automatically open it in your default browser:
+Open `report.html` from your analysis directory in your browser.
 
 ![](reference/figures/report.png)
 
-*Note: Here we set `use_ai` to `TRUE` to enable LLM-assisted report
-generation.*
+*The report shown above was generated with `use_ai = TRUE`.*
+
+To run a custom analysis, pass a blueprint to
+[`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md).
+Here one limma fit supplies both the volcano plot and the filter for the
+heatmap. Use exact argument names for analysis options, such as
+`show_rownames`.
+
+``` r
+
+bp <- blueprint(
+  step_preprocess() |>
+  step_dea_limma() |>
+  fork(
+    step_volcano(),
+    step_filter_sig_vars() |> step_heatmap(show_rownames = TRUE)
+  )
+)
+result <- forge_analysis(exp, blueprint = bp)
+```

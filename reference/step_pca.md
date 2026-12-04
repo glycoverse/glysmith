@@ -5,61 +5,56 @@ Run PCA using
 and plot it with
 [`glyvis::plot_pca()`](https://glycoverse.github.io/glyvis/reference/plot_pca.html).
 Loading plot for glycoproteomics data can be crowded with too many
-variables. Ignore the resulting plot if it is not informative.
-
-This step depends on the `on` parameter (default: `exp`).
-
-- When `on = "exp"`, requires `exp` (usually after
-  [`step_preprocess()`](https://glycoverse.github.io/glysmith/reference/step_preprocess.md)).
-
-- When `on = "sig_exp"`, requires `sig_exp` from one of
-  [`step_dea_limma()`](https://glycoverse.github.io/glysmith/reference/step_dea_limma.md),
-  [`step_dea_ttest()`](https://glycoverse.github.io/glysmith/reference/step_dea_ttest.md),
-  [`step_dea_wilcox()`](https://glycoverse.github.io/glysmith/reference/step_dea_wilcox.md),
-  [`step_dea_anova()`](https://glycoverse.github.io/glysmith/reference/step_dea_anova.md),
-  or
-  [`step_dea_kruskal()`](https://glycoverse.github.io/glysmith/reference/step_dea_kruskal.md).
-
-- When `on = "trait_exp"`, requires `trait_exp` from
-  [`step_derive_traits()`](https://glycoverse.github.io/glysmith/reference/step_derive_traits.md).
-
-- When `on = "sig_trait_exp"`, requires `sig_trait_exp` from DEA on
-  traits.
-
-- When `on = "dynamic_motif_exp"`, requires `dynamic_motif_exp` from
-  [`step_quantify_dynamic_motifs()`](https://glycoverse.github.io/glysmith/reference/step_quantify_dynamic_motifs.md).
-
-- When `on = "sig_dynamic_motif_exp"`, requires `sig_dynamic_motif_exp`
-  from DEA on motifs.
-
-- When `on = "branch_motif_exp"`, requires `branch_motif_exp` from
-  [`step_quantify_branch_motifs()`](https://glycoverse.github.io/glysmith/reference/step_quantify_branch_motifs.md).
-
-- When `on = "sig_branch_motif_exp"`, requires `sig_branch_motif_exp`
-  from DEA on motifs.
+variables. Ignore the resulting plot if it is not informative. The
+upstream step supplies the experiment.
 
 ## Usage
 
 ``` r
 step_pca(
-  on = "exp",
+  .upstream = NULL,
+  ...,
   center = TRUE,
   scale = TRUE,
   loadings = FALSE,
   screeplot = TRUE,
   plot_width = 5,
   plot_height = 5,
-  ...
+  add_info = TRUE,
+  log_transform = NULL,
+  groups = NULL,
+  label = FALSE,
+  add_ellipse = FALSE,
+  point_size = 2,
+  alpha = 0.8,
+  group_col = NULL,
+  axes = c(1L, 2L),
+  top_n = NULL,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 )
 ```
 
 ## Arguments
 
-- on:
+- .upstream:
 
-  Name of the experiment to run PCA on. Can be "exp", "sig_exp",
-  "trait_exp", "sig_trait_exp", "dynamic_motif_exp",
-  "sig_dynamic_motif_exp", "branch_motif_exp", "sig_branch_motif_exp".
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/reference/fork.md) or
+  [`br()`](https://glycoverse.github.io/glysmith/reference/br.md) branch
+  it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - center:
 
@@ -87,45 +82,89 @@ step_pca(
 
   Height of plots in inches. Default is 5.
 
-- ...:
+- add_info:
 
-  Additional arguments passed to
-  [`prcomp()`](https://rdrr.io/r/stats/prcomp.html).
+  A logical value. If TRUE (default), sample and variable information
+  from the experiment will be added to the result tibbles. If FALSE,
+  only the PCA results are returned.
+
+- log_transform:
+
+  `NULL` (default) uses `metadata(exp)$scale` to avoid logging data
+  twice. `TRUE` requests the method's log transformation for raw data;
+  if the input is already on `"log"`, `"log2"`, `"log10"`, or `"logx"`,
+  it warns and uses the supplied values unchanged. `FALSE` always uses
+  the supplied values unchanged. This argument must be named when it
+  follows `...`.
+
+- groups:
+
+  A factor or character vector specifying group membership for each
+  sample. If provided, the plot will be colored by group. Only
+  applicable to "individual" and "biplot" types.
+
+- label:
+
+  Whether to label samples and loading arrows. Defaults to `FALSE`.
+
+- add_ellipse:
+
+  Whether to add group ellipses to individual and biplot scores.
+
+- point_size, alpha:
+
+  Point size and opacity for individual and biplot scores.
+
+- group_col:
+
+  A character string specifying where to find the group information. If
+  the result was produced from a supported Glycoverse data container,
+  sample information has already been added to the result. In this case,
+  you can specify the column name in the sample information tibble to be
+  used for coloring.
+
+- axes:
+
+  Integer vector selecting two distinct principal components.
+
+- top_n:
+
+  Number of loading arrows to retain in variables and biplot views.
+  `NULL` retains all arrows; a positive integer selects the largest
+  squared loading norms. Biplots rescale arrows by a common display
+  multiplier without changing scores or explained variance.
+
+- title:
+
+  Optional plot title. Defaults to `NULL`.
+
+- width, height:
+
+  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
+  defaults (50 by 50 mm); `NA` fills the available graphics device.
+  These are not export-page dimensions.
+
+- fontsize:
+
+  Base text size in points. Defaults to 9.
+
+- family:
+
+  Font family. Defaults to `"sans"`.
+
+- palette:
+
+  Color vector. A named vector maps group names to fixed colors across
+  plots and subsets; unnamed palettes follow factor order. `NULL` uses
+  tidyplots palettes. Heatmaps and correlation plots use the blue,
+  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
+  use grey for points that do not meet both cutoffs. Other plots use the
+  tidyplots defaults for discrete and continuous values.
 
 ## Value
 
-A `glysmith_step` object.
-
-## Details
-
-Data required:
-
-- `exp` (if `on = "exp"`): The experiment to run PCA on
-
-- `trait_exp` (if `on = "trait_exp"`): The trait experiment to run PCA
-  on
-
-- `dynamic_motif_exp` (if `on = "dynamic_motif_exp"`): The dynamic motif
-  experiment to run PCA on
-
-- `branch_motif_exp` (if `on = "branch_motif_exp"`): The branch motif
-  experiment to run PCA on
-
-Tables generated (with suffixes):
-
-- `pca_samples`: A table containing the PCA scores for each sample
-
-- `pca_variables`: A table containing the PCA loadings for each variable
-
-- `pca_eigenvalues`: A table containing the PCA eigenvalues
-
-Plots generated (with suffixes):
-
-- `pca_scores`: A PCA score plot colored by group (always generated)
-
-- `pca_loadings`: A PCA loading plot (if `loadings = TRUE`)
-
-- `pca_screeplot`: A PCA screeplot (if `screeplot = TRUE`)
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## See also
 

@@ -12,20 +12,49 @@ This step requires one of the DEA steps to be run:
 
 - [`step_dea_wilcox()`](https://glycoverse.github.io/glysmith/reference/step_dea_wilcox.md)
 
+The step skips results fitted on `"logx"` coordinates, including
+[`step_coda()`](https://glycoverse.github.io/glysmith/reference/step_coda.md)
+output, because the x-axis requires abundance fold changes.
+
 ## Usage
 
 ``` r
 step_volcano(
+  .upstream = NULL,
+  ...,
   log2fc_cutoff = 1,
   p_cutoff = 0.05,
   p_col = "p_adj",
   plot_width = 5,
   plot_height = 6,
-  ...
+  label = FALSE,
+  point_size = 1.5,
+  alpha = 0.7,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 )
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/reference/fork.md) or
+  [`br()`](https://glycoverse.github.io/glysmith/reference/br.md) branch
+  it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - log2fc_cutoff:
 
@@ -48,14 +77,45 @@ step_volcano(
 
   Height of the plot in inches. Default is 6.
 
-- ...:
+- label:
 
-  Other arguments passed to
-  [`EnhancedVolcano::EnhancedVolcano()`](https://rdrr.io/pkg/EnhancedVolcano/man/EnhancedVolcano.html).
+  Whether to label variables. Defaults to `FALSE`.
+
+- point_size, alpha:
+
+  Point size and opacity.
+
+- title:
+
+  Optional plot title. Defaults to `NULL`.
+
+- width, height:
+
+  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
+  defaults (50 by 50 mm); `NA` fills the available graphics device.
+  These are not export-page dimensions.
+
+- fontsize:
+
+  Base text size in points. Defaults to 9.
+
+- family:
+
+  Font family. Defaults to `"sans"`.
+
+- palette:
+
+  Color vector. A named vector maps group names to fixed colors across
+  plots and subsets; unnamed palettes follow factor order. `NULL` uses
+  tidyplots palettes. Heatmaps and correlation plots use the blue,
+  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
+  use grey for points that do not meet both cutoffs. Other plots use the
+  tidyplots defaults for discrete and continuous values.
 
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## Details
 

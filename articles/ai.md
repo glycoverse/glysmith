@@ -78,7 +78,9 @@ Instead of manually browsing and selecting various `step_xxx` functions
 and manage the parameters, you can describe your analysis goals in plain
 English (or your language).
 [`inquire_blueprint()`](https://glycoverse.github.io/glysmith/reference/inquire_blueprint.md)
-will translate your requirements into a structured analytical blueprint.
+translates your requirements into a tree of analytical steps connected
+with the native R pipe `|>`. The builder and editor validate the
+connections, including parallel routes, nested forks and side branches.
 
 ``` r
 

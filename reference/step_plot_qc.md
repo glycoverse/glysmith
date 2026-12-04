@@ -11,15 +11,37 @@ This step requires `exp` (experiment data).
 
 ``` r
 step_plot_qc(
+  .upstream = NULL,
+  ...,
   when = "post",
   batch_col = "batch",
   rep_col = NULL,
   plot_width = 7,
-  plot_height = 5
+  plot_height = 5,
+  method = NULL,
+  on = "sample",
+  by = NULL,
+  n_pairs = 9,
+  seed = 123
 )
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/reference/fork.md) or
+  [`br()`](https://glycoverse.github.io/glysmith/reference/br.md) branch
+  it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - when:
 
@@ -46,9 +68,33 @@ step_plot_qc(
 
   Height of plots in inches. Default is 5.
 
+- method:
+
+  A single QC plot to generate at any stage. Choose `"missing_heatmap"`,
+  `"missing_bar"`, `"tic_bar"`, `"rank_abundance"`, `"int_boxplot"`,
+  `"rle"`, `"cv_dent"`, `"batch_pca"` or `"rep_scatter"`.
+
+- on:
+
+  Axis for a single missingness bar plot (sample or variable).
+
+- by:
+
+  Grouping column or vector for a single intensity boxplot, RLE or CV
+  density plot.
+
+- n_pairs:
+
+  Number of pairs for a replicate scatter plot.
+
+- seed:
+
+  Random seed for choosing replicate pairs.
+
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## Details
 
@@ -56,7 +102,7 @@ Data required:
 
 - `exp`: The experiment to plot QC for
 
-Plots generated:
+The default panel (`method = NULL`) generates the following plots.
 
 - `qc_missing_heatmap`: Missing value heatmap
 
@@ -96,4 +142,7 @@ step_plot_qc(when = "pre")
 #> <step "step_plot_qc(when = \"pre\")"> QC (pre-preprocessing)
 step_plot_qc(when = "post")
 #> <step "step_plot_qc(when = \"post\")"> QC (post-preprocessing)
+step_plot_qc(when = "post", method = "missing_bar", on = "variable")
+#> <step "step_plot_qc(when = \"post\", method = \"missing_bar\", on =
+#> \"variable\")"> QC (post-preprocessing) missing_bar
 ```

@@ -10,35 +10,43 @@ This step requires `exp` (experiment data).
 
 ``` r
 step_preprocess(
+  .upstream = NULL,
+  ...,
   batch_col = "batch",
-  normalize_to_try = NULL,
-  impute_to_try = NULL,
   remove_preset = "discovery",
   batch_prop_threshold = 0.3,
   check_batch_confounding = TRUE,
   batch_confounding_threshold = 0.4,
-  rep_col = NULL
+  group_col = "group",
+  standardize_variable = TRUE,
+  seed = 123
 )
 ```
 
 ## Arguments
 
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/reference/fork.md) or
+  [`br()`](https://glycoverse.github.io/glysmith/reference/br.md) branch
+  it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
+
 - batch_col:
 
-  Column name for batch information (for QC plots and batch effect
-  handling).
-
-- normalize_to_try:
-
-  Normalization methods to try during auto_clean.
-
-- impute_to_try:
-
-  Imputation methods to try during auto_clean.
+  Column name for batch effect handling.
 
 - remove_preset:
 
-  Preset for data removal: "discovery", "biomarker", or NULL.
+  Removal preset: "simple", "discovery", or "biomarker".
 
 - batch_prop_threshold:
 
@@ -52,13 +60,27 @@ step_preprocess(
 
   Threshold for batch confounding detection.
 
-- rep_col:
+- group_col:
 
-  Column name for replicate information (for QC plots).
+  The column name in sample_info for groups. Default is "group". Can be
+  NULL when no group information is available.
+
+- standardize_variable:
+
+  Whether to call
+  [`glyexp::standardize_variable()`](https://glycoverse.github.io/glyexp/reference/standardize_variable.html)
+  after aggregation. Set to `FALSE` to skip network calls for faster
+  testing. Default is `TRUE`.
+
+- seed:
+
+  Non-negative integer seed for random number generation. Default is
+  `123`. The caller's random state is restored, including on errors.
 
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## Details
 
@@ -68,17 +90,21 @@ Data required:
 
 Data generated:
 
-- `raw_exp`: The raw experiment (previous `exp`, saved for reference)
+- `raw_exp`: The input to this preprocessing step
 
-This step is special in that it silently overwrites the `exp` data with
-the preprocessed experiment. This ensures that no matter if
-preprocessing is performed or not, the "active" experiment is always
-under the key `exp`. The previous `exp` is saved as `raw_exp` for
-reference.
+Subsequent steps read the processed experiment from `exp`. For replicate
+scatter plots, pass the replicate column to
+[`step_plot_qc()`](https://glycoverse.github.io/glysmith/reference/step_plot_qc.md)
+with `rep_col`.
 
 ## See also
 
-[`glyclean::auto_clean()`](https://glycoverse.github.io/glyclean/reference/auto_clean.html)
+[`glyclean::auto_clean()`](https://glycoverse.github.io/glyclean/reference/auto_clean.html),
+[`step_remove()`](https://glycoverse.github.io/glysmith/reference/step_remove.md),
+[`step_normalize()`](https://glycoverse.github.io/glysmith/reference/step_normalize.md),
+[`step_impute()`](https://glycoverse.github.io/glysmith/reference/step_impute.md),
+[`step_aggregate()`](https://glycoverse.github.io/glysmith/reference/step_aggregate.md),
+[`step_correct_batch_effect()`](https://glycoverse.github.io/glysmith/reference/step_correct_batch_effect.md)
 
 ## Examples
 
@@ -87,4 +113,8 @@ step_preprocess()
 #> <step "step_preprocess()"> Preprocessing
 step_preprocess(remove_preset = "discovery")
 #> <step "step_preprocess(remove_preset = \"discovery\")"> Preprocessing
+blueprint(step_preprocess() |> step_plot_qc(rep_col = "specimen"))
+#> Blueprint (root accepts exp)
+#> └─ node_1  step_preprocess() (exp)
+#>   └─ node_2  step_plot_qc(rep_col = "specimen") (terminal)
 ```

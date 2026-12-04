@@ -5,66 +5,59 @@ Perform pairwise correlation analysis using
 and visualize the correlation matrix using
 [`glyvis::plot_corrplot()`](https://glycoverse.github.io/glyvis/reference/plot_corrplot.html).
 This step calculates correlation coefficients and p-values for all pairs
-of variables or samples.
-
-This step depends on the `on` parameter (default: `exp`).
-
-- When `on = "exp"`, requires `exp` (usually after
-  [`step_preprocess()`](https://glycoverse.github.io/glysmith/reference/step_preprocess.md)).
-
-- When `on = "sig_exp"`, requires `sig_exp` from one of
-  [`step_dea_limma()`](https://glycoverse.github.io/glysmith/reference/step_dea_limma.md),
-  [`step_dea_ttest()`](https://glycoverse.github.io/glysmith/reference/step_dea_ttest.md),
-  [`step_dea_wilcox()`](https://glycoverse.github.io/glysmith/reference/step_dea_wilcox.md),
-  [`step_dea_anova()`](https://glycoverse.github.io/glysmith/reference/step_dea_anova.md),
-  or
-  [`step_dea_kruskal()`](https://glycoverse.github.io/glysmith/reference/step_dea_kruskal.md).
-
-- When `on = "trait_exp"`, requires `trait_exp` from
-  [`step_derive_traits()`](https://glycoverse.github.io/glysmith/reference/step_derive_traits.md).
-
-- When `on = "sig_trait_exp"`, requires `sig_trait_exp` from DEA on
-  traits.
-
-- When `on = "dynamic_motif_exp"`, requires `dynamic_motif_exp` from
-  [`step_quantify_dynamic_motifs()`](https://glycoverse.github.io/glysmith/reference/step_quantify_dynamic_motifs.md).
-
-- When `on = "sig_dynamic_motif_exp"`, requires `sig_dynamic_motif_exp`
-  from DEA on motifs.
-
-- When `on = "branch_motif_exp"`, requires `branch_motif_exp` from
-  [`step_quantify_branch_motifs()`](https://glycoverse.github.io/glysmith/reference/step_quantify_branch_motifs.md).
-
-- When `on = "sig_branch_motif_exp"`, requires `sig_branch_motif_exp`
-  from DEA on motifs.
+of variables or samples. The upstream step supplies the experiment.
 
 ## Usage
 
 ``` r
 step_correlation(
-  on = "exp",
-  on_cor = c("variable", "sample"),
+  .upstream = NULL,
+  ...,
+  on = "variable",
+  on_cor = on,
   method = c("pearson", "spearman"),
   p_adj_method = "BH",
   plot_width = 7,
   plot_height = 7,
-  ...
+  log_transform = NULL,
+  label = FALSE,
+  digits = 2,
+  triangle = "lower",
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 )
 ```
 
 ## Arguments
 
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/reference/fork.md) or
+  [`br()`](https://glycoverse.github.io/glysmith/reference/br.md) branch
+  it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
+
 - on:
-
-  Name of the experiment to run correlation analysis on. Can be "exp",
-  "sig_exp", "trait_exp", "sig_trait_exp", "dynamic_motif_exp",
-  "sig_dynamic_motif_exp", "branch_motif_exp", "sig_branch_motif_exp".
-
-- on_cor:
 
   A character string specifying what to correlate. Either "variable"
   (default) to correlate variables/features, or "sample" to correlate
   samples.
+
+- on_cor:
+
+  Compatibility name for `on`. Supply only one of the two.
 
 - method:
 
@@ -85,47 +78,59 @@ step_correlation(
 
   Height of the plot in inches. Default is 7.
 
-- ...:
+- log_transform:
 
-  Additional arguments passed to
-  [`glystats::gly_cor()`](https://glycoverse.github.io/glystats/reference/gly_cor.html).
+  `NULL` (default) uses `metadata(exp)$scale` to avoid logging data
+  twice. `TRUE` requests the method's log transformation for raw data;
+  if the input is already on `"log"`, `"log2"`, `"log10"`, or `"logx"`,
+  it warns and uses the supplied values unchanged. `FALSE` always uses
+  the supplied values unchanged. This argument must be named when it
+  follows `...`.
+
+- label:
+
+  Whether to display correlation coefficients in cells.
+
+- digits:
+
+  Number of decimal places for coefficient labels.
+
+- triangle:
+
+  Part of the matrix to display: `"lower"` (default), `"upper"`, or
+  `"full"`. Colors always span -1 to 1.
+
+- title:
+
+  Optional plot title. Defaults to `NULL`.
+
+- width, height:
+
+  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
+  defaults (50 by 50 mm); `NA` fills the available graphics device.
+  These are not export-page dimensions.
+
+- fontsize:
+
+  Base text size in points. Defaults to 9.
+
+- family:
+
+  Font family. Defaults to `"sans"`.
+
+- palette:
+
+  Color vector. A named vector maps group names to fixed colors across
+  plots and subsets; unnamed palettes follow factor order. `NULL` uses
+  tidyplots palettes. Heatmaps and correlation plots use the blue,
+  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
+  use grey for points that do not meet both cutoffs. Other plots use the
+  tidyplots defaults for discrete and continuous values.
 
 ## Value
 
-A `glysmith_step` object.
-
-## Details
-
-Data required:
-
-- `exp` (if `on = "exp"`): The experiment to run correlation analysis on
-
-- `trait_exp` (if `on = "trait_exp"`): The trait experiment to run
-  correlation analysis on
-
-- `dynamic_motif_exp` (if `on = "dynamic_motif_exp"`): The dynamic motif
-  experiment to run correlation analysis on
-
-- `branch_motif_exp` (if `on = "branch_motif_exp"`): The branch motif
-  experiment to run correlation analysis on
-
-Tables generated (with suffixes):
-
-- `correlation`: A table containing pairwise correlation results with
-  columns:
-
-  - `variable1`, `variable2` (or `sample1`, `sample2` if
-    `on = "sample"`)
-
-  - `cor`: Correlation coefficient
-
-  - `p_val`: P-value from correlation test
-
-  - `p_adj`: Adjusted p-value (if p_adj_method is not NULL)
-
-Plots generated (with suffixes):
-
-- `correlation`: A correlation matrix heatmap
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## See also
 
@@ -137,10 +142,7 @@ Plots generated (with suffixes):
 ``` r
 step_correlation()
 #> <step "step_correlation()"> Correlation analysis
-step_correlation(on = "sig_exp")
-#> <step "step_correlation(on = \"sig_exp\")"> Correlation analysis of significant
-#> variables
-step_correlation(on_cor = "sample", method = "spearman")
-#> <step "step_correlation(on_cor = \"sample\", method = \"spearman\")">
-#> Correlation analysis
+step_correlation(on = "sample", method = "spearman")
+#> <step "step_correlation(on = \"sample\", method = \"spearman\")"> Correlation
+#> analysis
 ```

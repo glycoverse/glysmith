@@ -14,22 +14,13 @@ runs a default blueprint:
 ``` r
 
 blueprint_default()
-#> 
-#> ── Blueprint (13 steps) ──
-#> 
-#> • step_ident_overview()
-#> • step_preprocess()
-#> • step_plot_qc(when = "post")
-#> • step_pca()
-#> • step_dea_limma()
-#> • step_volcano()
-#> • step_heatmap(on = "sig_exp")
-#> • step_sig_enrich_go()
-#> • step_sig_enrich_kegg()
-#> • step_sig_enrich_reactome()
-#> • step_derive_traits()
-#> • step_dea_limma(on = "trait_exp")
-#> • step_heatmap(on = "sig_trait_exp")
+#> Blueprint (root accepts exp)
+#> └─ node_1  step_preprocess() (exp)
+#>   ├─ node_2  step_dea_limma() [abundances] (contrast)
+#>   │ ├─ node_3  step_volcano() [abundances] (terminal)
+#>   │ └─ node_4  step_filter_sig_vars() [abundances] (filtered_exp)
+#>   │   └─ node_5  step_heatmap() [abundances] (terminal)
+#>   └─ node_6  step_pca() [scores] (terminal)
 ```
 
 This vignette shows you how to build your own blueprint for custom
@@ -42,30 +33,234 @@ Check out [this
 vignette](https://glycoverse.github.io/glysmith/articles/ai.html) for
 the details.
 
-## Step functions
+## Connect steps by their outputs
 
-`glysmith` comes with various step functions (anything starting with
-`step_`), each handling a specific analytical task. Chain them together
-with
-[`blueprint()`](https://glycoverse.github.io/glysmith/reference/blueprint.md):
+Each top-level route in
+[`blueprint()`](https://glycoverse.github.io/glysmith/reference/blueprint.md)
+begins on the experiment supplied to `forge_analysis(exp, bp)`. The
+native R pipe `|>` passes a route to the first argument of the next
+call. Write the full name of every analysis option. A misspelled option
+fails when the step is constructed. In this blueprint, preprocessing
+runs once, and both branches receive the same limma fit.
 
 ``` r
 
 bp <- blueprint(
-  step_ident_overview(),  # Identification overview
-  step_preprocess(),      # Preprocess (normalization, imputation, etc.)
-  step_dea_limma(),       # DEA with limma
-  step_volcano(),         # Volcano plot
+  step_preprocess() |>
+  step_dea_limma() |>
+  fork(
+    step_volcano(),
+    step_filter_sig_vars() |> step_heatmap()
+  )
 )
+print(bp)
+#> Blueprint (root accepts exp)
+#> └─ node_1  step_preprocess() (exp)
+#>   └─ node_2  step_dea_limma() (contrast)
+#>     ├─ node_3  step_volcano() (terminal)
+#>     └─ node_4  step_filter_sig_vars() (filtered_exp)
+#>       └─ node_5  step_heatmap() (terminal)
 ```
 
-Now `bp` is ready to go — just pass it as the second argument to
-[`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md):
+The first argument to
+[`fork()`](https://glycoverse.github.io/glysmith/reference/fork.md)
+supplies every branch. Give a branch a name to identify it in the
+printed tree and in the result. You can also save an unbound route and
+use it wherever a branch accepts that input.
 
 ``` r
 
-res <- forge_analysis(exp, bp)
+selected <- step_filter_sig_vars() |> step_heatmap()
+independent <- blueprint(
+  limma = step_preprocess() |> step_dea_limma(),
+  ttest = step_preprocess() |> step_dea_ttest()
+)
+shared <- blueprint(
+  step_preprocess() |>
+  fork(
+    limma = step_dea_limma() |> fork(step_volcano(), selected),
+    ttest = step_dea_ttest() |> fork(step_volcano(), selected)
+  )
+)
+print(shared)
+#> Blueprint (root accepts exp)
+#> └─ node_1  step_preprocess() (exp)
+#>   ├─ node_2  step_dea_limma() [limma] (contrast)
+#>   │ ├─ node_3  step_volcano() [limma] (terminal)
+#>   │ └─ node_4  step_filter_sig_vars() [limma] (filtered_exp)
+#>   │   └─ node_5  step_heatmap() [limma] (terminal)
+#>   └─ node_6  step_dea_ttest() [ttest] (contrast)
+#>     ├─ node_7  step_volcano() [ttest] (terminal)
+#>     └─ node_8  step_filter_sig_vars() [ttest] (filtered_exp)
+#>       └─ node_9  step_heatmap() [ttest] (terminal)
 ```
+
+The two top-level routes in `independent` each preprocess the input
+experiment. In `shared`, both models receive the output of one
+preprocessing step. Use a two-group experiment for the t-test. The
+unbound `selected` route filters the fit from each model and sends the
+selected experiment to its own heatmap.
+
+A fork ends its route. Use
+[`br()`](https://glycoverse.github.io/glysmith/reference/br.md) to
+attach a single side analysis and continue from the same output. The
+following example reuses a complete ANOVA blueprint for both abundances
+and derived traits. Its ANOVA step receives the experiment at each point
+of use. The PCA side branch leaves the traits available to the second
+ANOVA.
+
+``` r
+
+inspect_fit <- blueprint(
+  step_dea_anova() |>
+  fork(
+    strict = step_filter_sig_vars(p_adj_cutoff = 0.01),
+    selected = step_filter_sig_vars() |> step_heatmap()
+  )
+)
+bp <- blueprint(
+  step_preprocess() |>
+  fork(
+    abundances = inspect_fit,
+    traits =
+      step_derive_traits() |>
+      br(name = "scores", route = step_pca()) |>
+      fork(inspect_fit)
+  )
+)
+print(bp)
+#> Blueprint (root accepts exp)
+#> └─ node_1  step_preprocess() (exp)
+#>   ├─ node_2  step_dea_anova() [abundances] (omnibus)
+#>   │ ├─ node_3  step_filter_sig_vars(p_adj_cutoff = 0.01) [abundances/strict] (filtered_exp)
+#>   │ └─ node_4  step_filter_sig_vars() [abundances/selected] (filtered_exp)
+#>   │   └─ node_5  step_heatmap() [abundances/selected] (terminal)
+#>   └─ node_6  step_derive_traits() [traits] (exp)
+#>     ├─ node_7  step_pca() [traits/scores] (terminal)
+#>     └─ node_8  step_dea_anova() [traits] (omnibus)
+#>       ├─ node_9  step_filter_sig_vars(p_adj_cutoff = 0.01) [traits/strict] (filtered_exp)
+#>       └─ node_10  step_filter_sig_vars() [traits/selected] (filtered_exp)
+#>         └─ node_11  step_heatmap() [traits/selected] (terminal)
+```
+
+| Step | Input | Main output |
+|:---|:---|:---|
+| Preprocessing, row and column filtering, structure inference, traits, motifs | Experiment | Transformed experiment |
+| Limma, t-test, Wilcoxon | Experiment | Contrast fit |
+| ANOVA, Kruskal–Wallis | Experiment | Omnibus fit |
+| [`step_filter_sig_vars()`](https://glycoverse.github.io/glysmith/reference/step_filter_sig_vars.md) | Either fit | Filtered experiment |
+| [`step_volcano()`](https://glycoverse.github.io/glysmith/reference/step_volcano.md) | Contrast fit with abundance fold changes | Terminal plot |
+| Enrichment | Fit and its bound experiment | Terminal analysis |
+| [`step_sig_boxplot()`](https://glycoverse.github.io/glysmith/reference/step_sig_boxplot.md) | Filtered experiment from [`step_filter_sig_vars()`](https://glycoverse.github.io/glysmith/reference/step_filter_sig_vars.md) | Terminal plot |
+| QC, PCA and other dimension reduction, heatmap, ROC, correlation, Cox and other summaries | Experiment (including filtered) | Terminal analysis |
+
+DEA steps fit the experiment on their incoming wire. Set cutoffs on
+[`step_filter_sig_vars()`](https://glycoverse.github.io/glysmith/reference/step_filter_sig_vars.md).
+A fit’s `filter_*` arguments supply defaults that each filter can
+override, as the `strict` branch does above. Each filter uses the exact
+experiment that produced the fit. A filter that selects zero variables
+succeeds and returns a zero-row experiment. Downstream analyses skip an
+empty input. A skipped or failed step blocks its descendants, and
+independent branches continue.
+
+``` r
+
+result <- forge_analysis(glyexp::real_experiment2, bp)
+result$meta$nodes        # step, producer, route, status and reason
+cast_data(result)        # node outputs and auxiliary objects
+cast_plot(result)        # e.g. node_5__heatmap
+cast_table(result)
+glyvis::autoplot(cast_data(result, "node_2"))  # abundance ANOVA main test
+quench_result(result, "connected-results")
+polish_report(result, "connected-report.html", open = FALSE)
+```
+
+Use the printed node ID to retrieve its main output, e.g.
+`cast_data(result, "node_2")`. Plot, table and auxiliary object names
+start with the producing node ID and two underscores. The prepared input
+is available as `cast_data(result, "root")`. For each fit, its parent ID
+retrieves the experiment used to fit the model.
+[`cast_exp()`](https://glycoverse.github.io/glysmith/reference/cast_exp.md)
+returns the last experiment on the main route, or the input if that
+route only fits or plots. With multiple top-level routes,
+[`cast_exp()`](https://glycoverse.github.io/glysmith/reference/cast_exp.md)
+returns the original input. If the single main-route producer failed or
+was skipped, the main experiment is `NULL`. Significant-variable
+boxplots with more than 25 retained rows require unique fitted variable
+names for ranking.
+
+## Select variables and samples
+
+An experiment has one assay row per variable and one assay column per
+sample. Use
+[`step_filter_row()`](https://glycoverse.github.io/glysmith/reference/step_filter_row.md)
+to select variables by their annotations and
+[`step_filter_col()`](https://glycoverse.github.io/glysmith/reference/step_filter_col.md)
+to select samples by theirs. First inspect the available annotations and
+the values of interest.
+
+``` r
+
+exp <- glyexp::real_experiment2
+#> Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by
+#> 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'
+names(SummarizedExperiment::rowData(exp))
+#> [1] "glycan_composition" "glycan_structure"
+names(SummarizedExperiment::colData(exp))
+#> [1] "group"
+table(exp$group)
+#> 
+#>  H  M  Y  C 
+#> 26 36 35 47
+```
+
+Suppose you want variables with a recorded glycan structure and samples
+from groups H or C. Start the route with `NULL` in the first argument.
+The pipe then supplies the first argument to the sample filter. Pass the
+experiment to
+[`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md)
+to apply both filters.
+
+``` r
+
+bp <- blueprint(
+  step_filter_row(NULL, !is.na(glycan_structure)) |>
+    step_filter_col(group %in% c("H", "C"), .drop_levels = TRUE)
+)
+selected <- cast_exp(forge_analysis(exp, bp))
+rbind(input = dim(exp), selected = dim(selected))
+#>          [,1] [,2]
+#> input      66  144
+#> selected   66   73
+table(selected$group)
+#> 
+#>  H  C 
+#> 26 47
+```
+
+Write annotation names without quotes and text values in quotes.
+`group == "H"` keeps one group. `group %in% c("H", "C")` keeps either
+group. A comma between conditions means both must be true. A missing
+condition result drops the entry. To select by ID, use `.variable` for
+row names or `.sample` for column names. For example, to keep the first
+five sample IDs that also belong to H, use the following route.
+
+``` r
+
+ids <- head(colnames(exp), 5)
+blueprint(step_filter_col(NULL, .sample %in% ids, group == "H"))
+#> Blueprint (root accepts exp)
+#> └─ node_1  step_filter_col(NULL, .sample %in% ids, group == "H") (exp)
+```
+
+When migrating from `step_subset_groups(groups = c("H", "C"))`, use
+`step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE)` at
+the start of a route. This drops unused levels of `group` and preserves
+the original factor order. If the reference group matters for a
+comparison, check `levels(selected$group)`. With the default
+`.drop_levels = FALSE`, unused levels remain in the factor.
+
+## Available steps
 
 Here’s the full lineup of available step functions:
 
@@ -75,7 +270,17 @@ Here’s the full lineup of available step functions:
 | [`step_ident_overview()`](https://glycoverse.github.io/glysmith/reference/step_ident_overview.md) | Summarize the experiment (identification overview) | No | GP/G |
 | [`step_plot_qc()`](https://glycoverse.github.io/glysmith/reference/step_plot_qc.md) | Generate quality control plots | No | GP/G |
 | [`step_preprocess()`](https://glycoverse.github.io/glysmith/reference/step_preprocess.md) | Preprocess the experiment (normalization, imputation, etc.) | No | GP/G |
-| [`step_subset_groups()`](https://glycoverse.github.io/glysmith/reference/step_subset_groups.md) | Subset the experiment to specific groups | No | GP/G |
+| [`step_zero_to_na()`](https://glycoverse.github.io/glysmith/reference/step_zero_to_na.md) | Convert zeros to missing measurements | No | GP/G |
+| [`step_remove()`](https://glycoverse.github.io/glysmith/reference/step_remove.md) | Filter features by missingness, abundance, or variation | No | GP/G |
+| [`step_normalize()`](https://glycoverse.github.io/glysmith/reference/step_normalize.md) | Normalize sample abundances | No | GP/G |
+| [`step_impute()`](https://glycoverse.github.io/glysmith/reference/step_impute.md) | Impute missing abundances | No | GP/G |
+| [`step_aggregate()`](https://glycoverse.github.io/glysmith/reference/step_aggregate.md) | Combine measurements at a glycan, glycoform, or glycopeptide level | Depends on level | GP/G |
+| [`step_detect_batch_effect()`](https://glycoverse.github.io/glysmith/reference/step_detect_batch_effect.md) | Save a table of batch effect p-values by feature | No | GP/G |
+| [`step_correct_batch_effect()`](https://glycoverse.github.io/glysmith/reference/step_correct_batch_effect.md) | Correct batch effects automatically or with ComBat or limma | No | GP/G |
+| [`step_transform_log()`](https://glycoverse.github.io/glysmith/reference/step_transform_log.md) | Store abundances on a logarithmic scale | No | GP/G |
+| [`step_coda()`](https://glycoverse.github.io/glysmith/reference/step_coda.md) | Transform abundances to log-ratio coordinates for compositional data analysis | No | GP/G |
+| [`step_filter_row()`](https://glycoverse.github.io/glysmith/reference/step_filter_row.md) | Select variables by row annotations | No | GP/G |
+| [`step_filter_col()`](https://glycoverse.github.io/glysmith/reference/step_filter_col.md) | Select samples by sample annotations | No | GP/G |
 | [`step_adjust_protein()`](https://glycoverse.github.io/glysmith/reference/step_adjust_protein.md) | Adjust glycoform quantification by protein abundance | No | GP |
 | **Differential Analysis** |  |  |  |
 | [`step_dea_limma()`](https://glycoverse.github.io/glysmith/reference/step_dea_limma.md) | Differential expression analysis using limma | No | GP/G |
@@ -83,11 +288,14 @@ Here’s the full lineup of available step functions:
 | [`step_dea_anova()`](https://glycoverse.github.io/glysmith/reference/step_dea_anova.md) | Differential expression analysis using ANOVA | No | GP/G |
 | [`step_dea_wilcox()`](https://glycoverse.github.io/glysmith/reference/step_dea_wilcox.md) | Differential expression analysis using Wilcoxon test | No | GP/G |
 | [`step_dea_kruskal()`](https://glycoverse.github.io/glysmith/reference/step_dea_kruskal.md) | Differential expression analysis using Kruskal-Wallis test | No | GP/G |
+| [`step_filter_sig_vars()`](https://glycoverse.github.io/glysmith/reference/step_filter_sig_vars.md) | Filter the fitted experiment by significance | No | GP/G |
 | **Visualization** |  |  |  |
 | [`step_volcano()`](https://glycoverse.github.io/glysmith/reference/step_volcano.md) | Create volcano plot from DEA results | No | GP/G |
 | [`step_heatmap()`](https://glycoverse.github.io/glysmith/reference/step_heatmap.md) | Create heatmap plot | No | GP/G |
 | [`step_logo()`](https://glycoverse.github.io/glysmith/reference/step_logo.md) | Create logo plot for glycosylation sites | No | GP |
+| [`step_plot_glycosite_profile()`](https://glycoverse.github.io/glysmith/reference/step_plot_glycosite_profile.md) | Plot distinct glycans per site and glycosylation sites per protein | No | GP |
 | [`step_sig_boxplot()`](https://glycoverse.github.io/glysmith/reference/step_sig_boxplot.md) | Boxplots for significant variables from DEA | No | GP/G |
+| [`step_draw_glycans()`](https://glycoverse.github.io/glysmith/reference/step_draw_glycans.md) | Draw SNFG cartoons for all unique glycan structures | Yes | GP/G |
 | **Dimension Reduction** |  |  |  |
 | [`step_pca()`](https://glycoverse.github.io/glysmith/reference/step_pca.md) | Principal Component Analysis | No | GP/G |
 | [`step_tsne()`](https://glycoverse.github.io/glysmith/reference/step_tsne.md) | t-SNE analysis | No | GP/G |
@@ -105,6 +313,7 @@ Here’s the full lineup of available step functions:
 | **Advanced Analysis** |  |  |  |
 | [`step_infer_structure()`](https://glycoverse.github.io/glysmith/reference/step_infer_structure.md) | Infer glycan structures from glycan compositions | No | GP/G |
 | [`step_derive_traits()`](https://glycoverse.github.io/glysmith/reference/step_derive_traits.md) | Calculate glycan derived traits | **Yes** | GP/G |
+| [`step_quantify_motifs()`](https://glycoverse.github.io/glysmith/reference/step_quantify_motifs.md) | Quantify a custom set of glycan motifs | **Yes** | GP/G |
 | [`step_quantify_dynamic_motifs()`](https://glycoverse.github.io/glysmith/reference/step_quantify_dynamic_motifs.md) | Quantify dynamic glycan motifs | **Yes** | GP/G |
 | [`step_quantify_branch_motifs()`](https://glycoverse.github.io/glysmith/reference/step_quantify_branch_motifs.md) | Quantify N-glycan branch motifs | **Yes** | GP/G |
 | [`step_roc()`](https://glycoverse.github.io/glysmith/reference/step_roc.md) | ROC analysis for biomarker discovery | No | GP/G |
@@ -113,191 +322,33 @@ Here’s the full lineup of available step functions:
 
 *GP: glycoproteomics, G: glycomics*
 
-## Step dependencies
+## Choose individual preprocessing operations
 
-Some steps need data that other steps produce. For instance,
-[`step_volcano()`](https://glycoverse.github.io/glysmith/reference/step_volcano.md)
-needs results from a DEA step like
-[`step_dea_limma()`](https://glycoverse.github.io/glysmith/reference/step_dea_limma.md).
-So this blueprint won’t work:
-
-``` r
-
-blueprint(  # this will error
-  step_preprocess(),      # Preprocess (normalization, imputation, etc.)
-  step_volcano(),         # Volcano plot
-)
-```
-
-The easiest way to figure out dependencies is to check the documentation
-for each step. For example, `?step_volcano()` tells you it “requires one
-of the DEA steps to be run:
-[`step_dea_limma()`](https://glycoverse.github.io/glysmith/reference/step_dea_limma.md),
-[`step_dea_ttest()`](https://glycoverse.github.io/glysmith/reference/step_dea_ttest.md),
-[`step_dea_wilcox()`](https://glycoverse.github.io/glysmith/reference/step_dea_wilcox.md)”.
-So as long as you run one of these DEA steps before
-[`step_volcano()`](https://glycoverse.github.io/glysmith/reference/step_volcano.md),
-you’re good to go:
+Use
+[`step_preprocess()`](https://glycoverse.github.io/glysmith/reference/step_preprocess.md)
+for glyclean’s full automatic workflow. To control the method or order,
+put the individual operations directly in the blueprint. For example,
+when zeros encode missing measurements, you can filter by missingness
+within each group, impute the retained features, and normalize each
+sample to its total abundance.
 
 ``` r
 
 bp <- blueprint(
-  step_preprocess(),      # Preprocess (normalization, imputation, etc.)
-  step_dea_ttest(),       # DEA with t-test
-  step_volcano(),         # Volcano plot
+  step_zero_to_na() |>
+  step_remove(method = "rare", prop = 0.5, by = "group") |>
+  step_impute(method = "min_prob", seed = 42) |>
+  step_normalize(method = "total_area") |>
+  step_plot_qc(when = "post", method = "rle", by = "group")
 )
 ```
 
-Steps and their dependencies don’t need to be right next to each other —
-all intermediate data gets stored along the way, so the blueprint is
-valid as long as the required data exists somewhere upstream:
-
-``` r
-
-bp <- blueprint(
-  step_preprocess(),      # Preprocess (normalization, imputation, etc.)
-  step_dea_ttest(),       # DEA with t-test (generates data required by `step_volcano()`)
-  step_heatmap(),         # Heatmap
-  step_volcano(),         # Volcano plot (requires data generated by `step_dea_ttest()`)
-)
-```
-
-## The `on` parameter
-
-Many step functions have an `on` parameter that controls their
-dependencies. For example,
-[`step_heatmap()`](https://glycoverse.github.io/glysmith/reference/step_heatmap.md)
-defaults to `on = "exp"`, which plots a heatmap from the experiment
-(after preprocessing, if you did that). But you can point it at other
-data like “sig_exp” instead — just remember you’ll need to run a DEA
-step first:
-
-``` r
-
-bp <- blueprint(
-  step_preprocess(),             # Preprocess (normalization, imputation, etc.)
-  step_dea_limma(),              # DEA with limma
-  step_heatmap(on = "sig_exp"),  # Heatmap on significantly expressed variables
-)
-```
-
-Check `?step_dea_limma()` and you’ll see it generates a field called
-exactly “sig_exp”. This is how data flows in `glysmith`: each step
-stores its results in a shared context object, where downstream steps
-can grab what they need.
-
-Let’s see another example:
-
-``` r
-
-bp <- blueprint(
-  # Data required: `exp`
-  # Data generated: `exp` (overwrite)
-  step_preprocess(),
-
-  # Data required: `exp`
-  # Data generated: `trait_exp` (trait experiment)
-  step_derive_traits(),
-
-  # Data required: `trait_exp` (specified by `on`)
-  # Data generated: `sig_trait_exp` (significantly different trait experiment)
-  step_dea_limma(on = "trait_exp"),
-
-  # Data required: `sig_trait_exp`
-  step_heatmap(on = "sig_trait_exp"),
-)
-```
-
-Here’s the general rule for dataflow in `glysmith`: steps don’t
-overwrite data generated by earlier steps. The exception is
-[`step_preprocess()`](https://glycoverse.github.io/glysmith/reference/step_preprocess.md),
-which updates `exp` with the preprocessed version (but don’t worry — the
-raw data is safely backed up in `raw_exp`).
-
-To build valid blueprints, you’ll need to know what each step needs and
-what it produces. Let’s look at a more complex example to cement this.
-Try tracing through the dataflow yourself:
-
-``` r
-
-bp <- blueprint(
-  step_ident_overview(),
-  step_preprocess(),
-  step_pca(),
-  
-  # DEA
-  step_dea_limma(),
-  step_volcano(),
-  step_heatmap(on = "sig_exp"),
-
-  # Derived trait analysis
-  step_derive_traits(),
-  step_dea_limma(on = "trait_exp"),
-  step_heatmap(on = "sig_trait_exp"),
-
-  # Branch motif analysis
-  step_quantify_branch_motifs(),
-  step_dea_limma(on = "branch_motif_exp"),
-  step_heatmap(on = "sig_branch_motif_exp")
-)
-```
-
-## Branches
-
-As we mentioned, steps can’t overwrite data from earlier steps. But what
-if you want to compare different DEA methods? You might try something
-like this:
-
-``` r
-
-blueprint(
-  step_preprocess(),
-  step_dea_limma(),
-  step_volcano(),
-  step_dea_ttest(),
-  step_volcano(),
-)
-```
-
-This won’t fly for two reasons:
-
-1.  [`step_dea_ttest()`](https://glycoverse.github.io/glysmith/reference/step_dea_ttest.md)
-    would overwrite the `sig_exp` from
-    [`step_dea_limma()`](https://glycoverse.github.io/glysmith/reference/step_dea_limma.md).
-2.  [`step_volcano()`](https://glycoverse.github.io/glysmith/reference/step_volcano.md)
-    shows up twice, which isn’t allowed.
-
-These rules keep table and plot names unambiguous.
-
-To pull this off, use **branches**. So far our blueprints have been
-linear — steps run one after another. To branch out, just wrap related
-steps in
-[`br()`](https://glycoverse.github.io/glysmith/reference/br.md):
-
-``` r
-
-bp <- blueprint(
-  step_preprocess(),
-  br("limma", step_dea_limma(), step_volcano()),
-  br("t-test", step_dea_ttest(), step_volcano()),
-)
-```
-
-The first argument names the branch, and the rest are the steps to run
-inside it. Each branch gets its own isolated context, so the
-[`step_volcano()`](https://glycoverse.github.io/glysmith/reference/step_volcano.md)
-in the “limma” branch naturally picks up the `sig_exp` from the
-[`step_dea_limma()`](https://glycoverse.github.io/glysmith/reference/step_dea_limma.md)
-in that same branch. Branches can also access data from before the
-branch point — so both branches here can use the preprocessed `exp` from
-[`step_preprocess()`](https://glycoverse.github.io/glysmith/reference/step_preprocess.md).
-
-## Summary
-
-In this vignette, we covered how to build custom blueprints, how the
-`on` parameter and step dependencies work, and how to use branches.
-
-All of this takes some practice, so if you’d rather not dive deep into
-the details, remember you can always [have AI generate
-blueprints](https://glycoverse.github.io/glysmith/articles/ai.html) for
-you.
+Each cleaning step reads the experiment on its incoming connection. The
+root input and intermediate experiments are available through
+[`cast_data()`](https://glycoverse.github.io/glysmith/reference/cast_exp.md).
+Use `method = "auto"` for automatic selection within a single operation,
+such as imputation. For an explicit method, use the options listed for
+that method in the step help. For example,
+`step_impute(method = "fw_knn", k = 3)` calls
+[`glyclean::impute_fw_knn()`](https://glycoverse.github.io/glyclean/reference/impute_fw_knn.html)
+with three neighbors.

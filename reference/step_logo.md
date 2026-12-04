@@ -4,39 +4,45 @@ Create a logo plot for glycosylation sites using
 [`glyvis::plot_logo()`](https://glycoverse.github.io/glyvis/reference/plot_logo.html).
 The logo plot visualizes the amino acid sequence patterns around
 glycosylation sites. This step is only applicable for glycoproteomics
-experiments.
-
-This step depends on the `on` parameter (default: `exp`).
-
-- When `on = "exp"`, requires `exp` (experiment data).
-
-- When `on = "sig_exp"`, requires `sig_exp` from one of
-  [`step_dea_limma()`](https://glycoverse.github.io/glysmith/reference/step_dea_limma.md),
-  [`step_dea_ttest()`](https://glycoverse.github.io/glysmith/reference/step_dea_ttest.md),
-  [`step_dea_wilcox()`](https://glycoverse.github.io/glysmith/reference/step_dea_wilcox.md),
-  [`step_dea_anova()`](https://glycoverse.github.io/glysmith/reference/step_dea_anova.md),
-  or
-  [`step_dea_kruskal()`](https://glycoverse.github.io/glysmith/reference/step_dea_kruskal.md).
+experiments. The upstream step supplies the experiment.
 
 ## Usage
 
 ``` r
 step_logo(
-  on = "exp",
+  .upstream = NULL,
+  ...,
   n_aa = 5L,
   fasta = NULL,
   plot_width = 5,
   plot_height = 3,
-  ...
+  tax_id = 9606L,
+  logo_args = list(),
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 )
 ```
 
 ## Arguments
 
-- on:
+- .upstream:
 
-  Name of the experiment data in `ctx$data` to plot. One of "exp",
-  "sig_exp". Default is "exp".
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/reference/fork.md) or
+  [`br()`](https://glycoverse.github.io/glysmith/reference/br.md) branch
+  it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - n_aa:
 
@@ -60,26 +66,48 @@ step_logo(
 
   Height of the plot in inches. Default is 3.
 
-- ...:
+- tax_id:
 
-  Additional arguments passed to
-  [`ggseqlogo::ggseqlogo()`](https://rdrr.io/pkg/ggseqlogo/man/ggseqlogo.html).
+  The NCBI taxonomy ID used for UniProt.ws lookups. Defaults to 9606.
+
+- logo_args:
+
+  Named list of glyph options passed to
+  [`ggseqlogo::geom_logo()`](https://rdrr.io/pkg/ggseqlogo/man/geom_logo.html),
+  for example `list(method = "prob")`. An explicit
+  `logo_args$col_scheme` takes precedence over `palette`.
+
+- title:
+
+  Optional plot title. Defaults to `NULL`.
+
+- width, height:
+
+  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
+  defaults (50 by 50 mm); `NA` fills the available graphics device.
+  These are not export-page dimensions.
+
+- fontsize:
+
+  Base text size in points. Defaults to 9.
+
+- family:
+
+  Font family. Defaults to `"sans"`.
+
+- palette:
+
+  Color vector. A named vector maps group names to fixed colors across
+  plots and subsets; unnamed palettes follow factor order. `NULL` uses
+  tidyplots palettes. Heatmaps and correlation plots use the blue,
+  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
+  use grey for points that do not meet both cutoffs. Other plots use the
+  tidyplots defaults for discrete and continuous values.
 
 ## Value
 
-A `glysmith_step` object.
-
-## Details
-
-Data required:
-
-- Depends on `on` parameter (default: `exp`)
-
-Plots generated:
-
-- `logo`: A logo plot (if `on = "exp"`)
-
-- `sig_logo`: A logo plot (if `on = "sig_exp"`)
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## See also
 
@@ -92,6 +120,4 @@ step_logo()
 #> <step "step_logo()"> Logo plot
 step_logo(fasta = "proteins.fasta")
 #> <step "step_logo(fasta = \"proteins.fasta\")"> Logo plot
-step_logo(on = "sig_exp")
-#> <step "step_logo(on = \"sig_exp\")"> Logo plot of significant variables
 ```

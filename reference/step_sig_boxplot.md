@@ -4,36 +4,16 @@ Create boxplots for the most significant variables from DEA analysis
 using
 [`glyvis::plot_boxplot()`](https://glycoverse.github.io/glyvis/reference/plot_boxplot.html).
 The function selects the top `n_top` variables with the lowest adjusted
-p-values from the DEA results and plots their expression values grouped
-by sample groups.
-
-This step depends on the `on` parameter (default: `sig_exp`).
-
-- When `on = "sig_exp"`, requires `sig_exp` from one of
-  [`step_dea_limma()`](https://glycoverse.github.io/glysmith/reference/step_dea_limma.md),
-  [`step_dea_ttest()`](https://glycoverse.github.io/glysmith/reference/step_dea_ttest.md),
-  [`step_dea_wilcox()`](https://glycoverse.github.io/glysmith/reference/step_dea_wilcox.md),
-  [`step_dea_anova()`](https://glycoverse.github.io/glysmith/reference/step_dea_anova.md),
-  or
-  [`step_dea_kruskal()`](https://glycoverse.github.io/glysmith/reference/step_dea_kruskal.md).
-
-- When `on = "sig_trait_exp"`, requires `sig_trait_exp` from DEA on
-  traits.
-
-- When `on = "sig_dynamic_motif_exp"`, requires `sig_dynamic_motif_exp`
-  from DEA on motifs.
-
-- When `on = "sig_branch_motif_exp"`, requires `sig_branch_motif_exp`
-  from DEA on motifs.
-
-The number of variables is limited to a maximum of 25, as enforced by
-[`glyvis::plot_boxplot()`](https://glycoverse.github.io/glyvis/reference/plot_boxplot.html).
+p-values (raw p-values when adjustment is disabled) and plots their
+expression values by sample group. The upstream step supplies the
+experiment.
 
 ## Usage
 
 ``` r
 step_sig_boxplot(
-  on = "sig_exp",
+  .upstream = NULL,
+  ...,
   n_top = 25,
   panel_width = 1.5,
   panel_height = 1.2,
@@ -41,17 +21,36 @@ step_sig_boxplot(
   min_height = 3,
   max_width = 14,
   max_height = 12,
-  ...
+  ncol = NULL,
+  label_width = 24,
+  scales = "free_y",
+  log_transform = NULL,
+  points = TRUE,
+  title = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
+  palette = NULL
 )
 ```
 
 ## Arguments
 
-- on:
+- .upstream:
 
-  Name of the experiment data in `ctx$data` to plot. One of "sig_exp",
-  "sig_trait_exp", "sig_dynamic_motif_exp", "sig_branch_motif_exp".
-  Default is "sig_exp".
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/reference/fork.md) or
+  [`br()`](https://glycoverse.github.io/glysmith/reference/br.md) branch
+  it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - n_top:
 
@@ -82,43 +81,66 @@ step_sig_boxplot(
 
   Maximum plot height in inches. Default is 12.
 
-- ...:
+- ncol:
 
-  Additional arguments passed to
-  [`glyvis::plot_boxplot()`](https://glycoverse.github.io/glyvis/reference/plot_boxplot.html).
+  Number of facet columns. `NULL` chooses up to three columns.
+
+- label_width:
+
+  Width used to wrap facet labels without truncation.
+
+- scales:
+
+  Facet axis scales, passed to
+  [`ggplot2::facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html).
+  Defaults to `"free_y"`; use `"fixed"` for comparisons across facets.
+
+- log_transform:
+
+  `NULL` (default) uses recorded abundance scale metadata: raw values
+  are transformed with `log2(x + 1e-6)`, while already logged values are
+  unchanged. `FALSE` always uses the supplied values unchanged. `TRUE`
+  requests the same transformation for raw values, but warns and is
+  ignored for already logged values. This argument must be named after
+  `...`.
+
+- points:
+
+  Whether to show observations as jittered points. Boxes show medians
+  and quartiles with 1.5-IQR whiskers. Outliers are drawn separately
+  only when `points = FALSE`.
+
+- title:
+
+  Optional plot title. Defaults to `NULL`.
+
+- width, height:
+
+  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
+  defaults (50 by 50 mm); `NA` fills the available graphics device.
+  These are not export-page dimensions.
+
+- fontsize:
+
+  Base text size in points. Defaults to 9.
+
+- family:
+
+  Font family. Defaults to `"sans"`.
+
+- palette:
+
+  Color vector. A named vector maps group names to fixed colors across
+  plots and subsets; unnamed palettes follow factor order. `NULL` uses
+  tidyplots palettes. Heatmaps and correlation plots use the blue,
+  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
+  use grey for points that do not meet both cutoffs. Other plots use the
+  tidyplots defaults for discrete and continuous values.
 
 ## Value
 
-A `glysmith_step` object.
-
-## Details
-
-Data required:
-
-- Depends on `on` parameter:
-
-  - `sig_exp` (default): Significant experiment from DEA
-
-  - `sig_trait_exp`: Significant trait experiment from DTA
-
-  - `sig_dynamic_motif_exp`: Significant dynamic motif experiment from
-    DMA
-
-  - `sig_branch_motif_exp`: Significant branch motif experiment from DMA
-
-Plots generated:
-
-- `sig_boxplot`: A boxplot of significant variables (if
-  `on = "sig_exp"`)
-
-- `sig_trait_boxplot`: A boxplot of significant traits (if
-  `on = "sig_trait_exp"`)
-
-- `sig_dynamic_motif_boxplot`: A boxplot of significant dynamic motifs
-  (if `on = "sig_dynamic_motif_exp"`)
-
-- `sig_branch_motif_boxplot`: A boxplot of significant branch motifs (if
-  `on = "sig_branch_motif_exp"`)
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## See also
 
@@ -128,12 +150,7 @@ Plots generated:
 
 ``` r
 step_sig_boxplot()
-#> <step "step_sig_boxplot()"> Significant variables boxplot of significant
-#> variables
+#> <step "step_sig_boxplot()"> Significant variables boxplot
 step_sig_boxplot(n_top = 12)
-#> <step "step_sig_boxplot(n_top = 12)"> Significant variables boxplot of
-#> significant variables
-step_sig_boxplot(on = "sig_trait_exp")
-#> <step "step_sig_boxplot(on = \"sig_trait_exp\")"> Significant variables boxplot
-#> of significant traits
+#> <step "step_sig_boxplot(n_top = 12)"> Significant variables boxplot
 ```

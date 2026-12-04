@@ -1,52 +1,48 @@
-# Step: Differential Expression Analysis (DEA) using ANOVA
+# Differential analysis using ANOVA
 
-Run differential analysis using ANOVA via
-[`glystats::gly_anova()`](https://glycoverse.github.io/glystats/reference/gly_anova.html),
-then filter the experiment to keep only the differentially expressed
-variables using
-[`glystats::filter_sig_vars()`](https://glycoverse.github.io/glystats/reference/filter_sig_vars.html).
-By default, this runs DEA on the main experiment (`exp`), but can be
-configured to run on derived traits (`trait_exp`) or other experiment
-objects.
-
-This step depends on the `on` parameter (default: `exp`).
-
-- When `on = "exp"`, requires `exp` (usually after
-  [`step_preprocess()`](https://glycoverse.github.io/glysmith/reference/step_preprocess.md)).
-
-- When `on = "trait_exp"`, requires `trait_exp` from
-  [`step_derive_traits()`](https://glycoverse.github.io/glysmith/reference/step_derive_traits.md).
-
-- When `on = "dynamic_motif_exp"`, requires `dynamic_motif_exp` from
-  [`step_quantify_dynamic_motifs()`](https://glycoverse.github.io/glysmith/reference/step_quantify_dynamic_motifs.md).
-
-- When `on = "branch_motif_exp"`, requires `branch_motif_exp` from
-  [`step_quantify_branch_motifs()`](https://glycoverse.github.io/glysmith/reference/step_quantify_branch_motifs.md).
+Fit
+[`glystats::gly_anova()`](https://glycoverse.github.io/glystats/reference/gly_anova.html)
+to the incoming experiment. Connect
+[`step_filter_sig_vars()`](https://glycoverse.github.io/glysmith/reference/step_filter_sig_vars.md)
+to select variables or attach a compatible plot.
 
 ## Usage
 
 ``` r
 step_dea_anova(
-  on = "exp",
+  .upstream = NULL,
+  ...,
   p_adj_method = "BH",
   filter_p_adj_cutoff = 0.05,
   filter_p_val_cutoff = NULL,
   filter_fc_cutoff = NULL,
   filter_on = "main_test",
   filter_comparison = NULL,
-  ...
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  subject_col = NULL,
+  contrasts = NULL,
+  subset = NULL
 )
 ```
 
 ## Arguments
 
-- on:
+- .upstream:
 
-  Name of the experiment data in `ctx$data` to run analysis on. Default
-  is `"exp"` for differential expression analysis. Use `"trait_exp"` for
-  differential trait analysis. Use `"dynamic_motif_exp"` for
-  differential dynamic motif analysis. Use `"branch_motif_exp"` for
-  differential branch motif analysis.
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/reference/fork.md) or
+  [`br()`](https://glycoverse.github.io/glysmith/reference/br.md) branch
+  it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - p_adj_method:
 
@@ -54,85 +50,76 @@ step_dea_anova(
   `p.adjust.methods` for available methods. Default is "BH". If NULL, no
   adjustment is performed.
 
-- filter_p_adj_cutoff:
+- filter_p_adj_cutoff, filter_p_val_cutoff, filter_fc_cutoff:
 
-  Adjusted p-value cutoff for filtering.
-
-- filter_p_val_cutoff:
-
-  Raw p-value cutoff for filtering.
-
-- filter_fc_cutoff:
-
-  Fold change cutoff for filtering.
+  Default adjusted p-value, raw p-value and fold-change cutoffs for
+  downstream filters.
 
 - filter_on:
 
-  Name of the test to filter on. Default is `"main_test"`. Can also be
+  Default test to select in a downstream filter, either `"main_test"` or
   `"post_hoc_test"`.
 
 - filter_comparison:
 
-  Name of the comparison to filter on.
+  Default comparison for the post-hoc filter.
 
-- ...:
+- group_col:
 
-  Additional arguments passed to
-  [`stats::aov()`](https://rdrr.io/r/stats/aov.html).
+  A character string specifying the column name of the grouping variable
+  in the sample information. Default is `"group"`.
+
+- add_info:
+
+  A logical value. If TRUE (default), variable information from the
+  experiment will be added to the result tibble. If FALSE, only the
+  statistical results are returned.
+
+- log_transform:
+
+  `NULL` (default) uses `metadata(exp)$scale` to avoid logging data
+  twice. `TRUE` requests the method's log transformation for raw data;
+  if the input is already on `"log"`, `"log2"`, `"log10"`, or `"logx"`,
+  it warns and uses the supplied values unchanged. `FALSE` always uses
+  the supplied values unchanged. This argument must be named when it
+  follows `...`.
+
+- subject_col:
+
+  An optional character string naming the subject identifier column in
+  sample information. When supplied, a subject-blocked repeated-measures
+  ANOVA is performed.
+
+- contrasts:
+
+  Optional character vector selecting post-hoc comparisons to report,
+  e.g. `"H_vs_C"` compares C to reference H. The form `"H-C"` is also
+  accepted when group names contain no hyphens. The omnibus test uses
+  all groups, and post-hoc p-values retain the all-pairs adjustment. Raw
+  post-hoc results contain all comparisons. By default all pairs are
+  reported. A named list is passed to
+  [`stats::aov()`](https://rdrr.io/r/stats/aov.html) for factor contrast
+  coding.
+
+- subset:
+
+  Optional logical or integer index selecting samples in input order.
+  Selection precedes subject matching, model fitting, post-hoc tests,
+  and effect-size and fold-change calculations.
 
 ## Value
 
-A `glysmith_step` object.
-
-## Details
-
-Data required:
-
-- Depends on `on` parameter (default: `exp`)
-
-Data generated:
-
-- `dea_res`: The DEA results (if `on = "exp"`, default)
-
-- `dta_res`: The DTA results (if `on = "trait_exp"`)
-
-- `dynamic_dma_res`: The DMA results (if `on = "dynamic_motif_exp"`)
-
-- `branch_dma_res`: The DMA results (if `on = "branch_motif_exp"`)
-
-- `sig_exp`: The filtered experiment (if `on = "exp"`, default)
-
-- `sig_trait_exp`: The filtered trait experiment (if `on = "trait_exp"`)
-
-- `sig_dynamic_motif_exp`: The filtered dynamic motif experiment (if
-  `on = "dynamic_motif_exp"`)
-
-- `sig_branch_motif_exp`: The filtered branch motif experiment (if
-  `on = "branch_motif_exp"`)
-
-Tables generated:
-
-- `dea_main_test`, `dea_post_hoc_test`: Tables containing the results
-  (if `on = "exp"`, default)
-
-- `dta_main_test`, `dta_post_hoc_test`: Tables containing the results
-  (if `on = "trait_exp"`)
-
-- `dynamic_dma_main_test`, `dynamic_dma_post_hoc_test`: Tables
-  containing the results (if `on = "dynamic_motif_exp"`)
-
-- `branch_dma_main_test`, `branch_dma_post_hoc_test`: Tables containing
-  the results (if `on = "branch_motif_exp"`)
-
-## See also
-
-[`glystats::gly_anova()`](https://glycoverse.github.io/glystats/reference/gly_anova.html)
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## Examples
 
 ``` r
-step_dea_anova()
-#> <step "step_dea_anova()"> Differential expression analysis (anova)
-step_dea_anova(on = "trait_exp")  # Differential trait analysis
-#> <step "step_dea_anova(on = \"trait_exp\")"> Differential trait analysis (anova)
+blueprint(
+  step_dea_anova() |>
+  step_filter_sig_vars()
+)
+#> Blueprint (root accepts exp)
+#> └─ node_1  step_dea_anova() (omnibus)
+#>   └─ node_2  step_filter_sig_vars() (filtered_exp)
 ```

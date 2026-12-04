@@ -12,10 +12,32 @@ This step requires `exp` (experiment data).
 ## Usage
 
 ``` r
-step_infer_structure(species = NULL, structure_level = "topological")
+step_infer_structure(
+  .upstream = NULL,
+  ...,
+  species = NULL,
+  structure_level = "topological",
+  mono_range = NULL,
+  mono_type = "concrete"
+)
 ```
 
 ## Arguments
+
+- .upstream:
+
+  The route supplying input to this step, usually passed by `|>`. Omit
+  it for the first step of a route. At the top level this step receives
+  the experiment supplied to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md).
+  In a
+  [`fork()`](https://glycoverse.github.io/glysmith/reference/fork.md) or
+  [`br()`](https://glycoverse.github.io/glysmith/reference/br.md) branch
+  it receives the output of the branch's upstream route.
+
+- ...:
+
+  Must be empty. Supply analysis options by their exact names.
 
 - species:
 
@@ -26,12 +48,28 @@ step_infer_structure(species = NULL, structure_level = "topological")
 
   Structure level passed to
   [`glydb::glydb_structures()`](https://glycoverse.github.io/glydb/reference/glydb_structures.html).
-  One of `"intact"`, `"topological"`, or `"basic"`. Default is
+  Use `"intact"` or `"topological"`. The legacy `"basic"` selects
+  topological structures with generic monosaccharides. Default is
   `"topological"`.
+
+- mono_range:
+
+  A named list for filtering structures by monosaccharide counts. Each
+  element should be an integer vector of length 2 specifying the minimum
+  and maximum count for that monosaccharide. Monosaccharides not
+  specified will be excluded (count = 0). Use `NULL` for no filtering.
+  See examples for usage.
+
+- mono_type:
+
+  Either "generic" or "concrete". Default is "concrete". See
+  [`glyrepr::get_mono_type()`](https://glycoverse.github.io/glyrepr/reference/get_mono_type.html)
+  for details.
 
 ## Value
 
-A `glysmith_step` object.
+A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
+connected to its upstream.
 
 ## Details
 
