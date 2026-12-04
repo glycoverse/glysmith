@@ -1,35 +1,32 @@
-# glysmith (development version)
+# glysmith 0.14.0
 
 ## Breaking changes
 
-* `step_filter_row()` and `step_filter_col()` replace `step_subset_groups()` and accept glyexp filter predicates on variable and sample annotations. Migrate `step_subset_groups(groups = c("H", "C"))` to `step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE)`. Retained factor levels keep their existing order. (#51)
-
-* The default blueprint preprocesses once, then runs limma and PCA as sibling branches. The limma fit feeds a volcano plot and a heatmap of significant features. Identification overview and QC now require explicit steps; enrichment and trait analysis remain available with `enrich = TRUE` and `traits = TRUE`.
-
-* `step_preprocess()` drops the unused `normalize_to_try` and `impute_to_try` options. Choose a method with `step_normalize()` or `step_impute()`.
-* `step_preprocess()` no longer accepts `rep_col`. Remove it from preprocessing calls and use `step_plot_qc(rep_col = ...)` for replicate scatter plots. (#45)
+* The default blueprint preprocesses once, then runs limma and PCA as sibling branches. The limma fit feeds a volcano plot and a heatmap of significant features. Identification overview and QC now require explicit steps; enrichment and trait analysis remain available with `enrich = TRUE` and `traits = TRUE`. (#50)
 * `blueprint()` connects successive steps with the native R pipe `|>`. Rebuild saved blueprints with the new syntax and use direct connections in place of the `on` step input selector. Supply independent entry routes as separate arguments to `blueprint()`. (#44)
 * Step constructors, `fork()`, and `br()` take their upstream route as the first argument. Analysis steps reject positional, abbreviated and unlisted options. Use exact names from step help, such as `step_impute(method = "min_prob")`, and call the underlying analysis function directly for backend-only controls. Use `upstream |> fork(a, b)` for sibling branches and `upstream |> br(name = "scores", route = step_pca())` to add a side branch and continue the main route. (#44)
+* `step_filter_row()` and `step_filter_col()` replace `step_subset_groups()` and accept glyexp filter predicates on variable and sample annotations. Migrate `step_subset_groups(groups = c("H", "C"))` to `step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE)`. Retained factor levels keep their existing order. (#51)
 * Differential steps now emit their fit. Use `step_filter_sig_vars()` for the selected experiment. Result names identify the producing node shown by `print()`. (#40)
+* `step_preprocess()` drops the unused `normalize_to_try` and `impute_to_try` options. Choose a method with `step_normalize()` or `step_impute()`.
+* `step_preprocess()` no longer accepts `rep_col`. Remove it from preprocessing calls and use `step_plot_qc(rep_col = ...)` for replicate scatter plots. (#45)
 
 ## New features
 
-* New `step_plot_fuc_sia()`, `step_plot_n_glycan_profile()` and `step_plot_o_glycan_profile()` summarize fucose and sialic acid combinations, N-glycan structural features and O-GalNAc cores. The N-glycan profile draws four plots covering glycan type, core features, antenna counts and branch motifs. (#49)
-* New `step_plot_isomers_per_comp()` counts distinct annotated structures per composition, and `step_plot_top_n_glycans()` ranks the top ten N-glycans in glycoproteomics with and without oligomannose. (#49)
-* Analysis steps expose named model, plot and enrichment options in R help and AI blueprints, including paired tests with `subject_col`, scale-aware fitting with `log_transform`, and heatmap clustering controls.
-
-* New `step_draw_glycans()` draws SNFG cartoon grids for all unique glycan structures in an experiment using `glydraw::draw_cartoons()`, paginating automatically when structures exceed `max_n`. (#42)
-* New `step_quantify_motifs()` quantifies custom glycan motif sets from known motif names, glycan structure strings, or structure vectors. (#41)
-* New `step_plot_glycosite_profile()` plots the distributions of distinct glycans per site and glycosylation sites per protein in one blueprint step. (#39)
-* New `step_remove()`, `step_normalize()`, `step_impute()`, and related preprocessing steps let you select glyclean methods and their order in a blueprint. (#38)
-* `step_plot_qc()` gains a `method` argument to select one QC plot and pass its plotting options at any preprocessing stage. (#38)
+* Analysis steps expose named model, plot and enrichment options in R help and AI blueprints, including paired tests with `subject_col`, scale-aware fitting with `log_transform`, and heatmap clustering controls. (#46)
 * New `step_coda()` transforms an experiment or quantified motifs for statistical analysis on log-ratio coordinates. It uses `glyclean::auto_coda()` by default and supports explicit CLR and ALR methods. (#37)
+* New `step_draw_glycans()` draws SNFG cartoon grids for all unique glycan structures in an experiment using `glydraw::draw_cartoons()`, paginating automatically when structures exceed `max_n`. (#42)
+* New `step_plot_fuc_sia()`, `step_plot_n_glycan_profile()` and `step_plot_o_glycan_profile()` summarize fucose and sialic acid combinations, N-glycan structural features and O-GalNAc cores. The N-glycan profile draws four plots covering glycan type, core features, antenna counts and branch motifs. (#49)
+* New `step_plot_glycosite_profile()` plots the distributions of distinct glycans per site and glycosylation sites per protein in one blueprint step. (#39)
+* New `step_plot_isomers_per_comp()` counts distinct annotated structures per composition, and `step_plot_top_n_glycans()` ranks the top ten N-glycans in glycoproteomics with and without oligomannose. (#49)
+* `step_plot_qc()` gains a `method` argument to select one QC plot and pass its plotting options at any preprocessing stage. (#38)
+* New `step_quantify_motifs()` quantifies custom glycan motif sets from known motif names, glycan structure strings, or structure vectors. (#41)
+* New `step_remove()`, `step_normalize()`, `step_impute()`, and related preprocessing steps let you select glyclean methods and their order in a blueprint. (#38)
 
 ## Minor improvements and bug fixes
 
+* `step_infer_structure()` supports monosaccharide type and count filters and preserves the `"basic"` spelling for generic topological structures.
 * `step_roc()` draws curves from the same fit used for the AUC table, including the selected positive class.
 * `step_sig_boxplot()` applies `n_top` even when the filtered experiment contains 25 or fewer variables.
-* `step_infer_structure()` supports monosaccharide type and count filters and preserves the `"basic"` spelling for generic topological structures.
 
 # glysmith 0.13.0
 
