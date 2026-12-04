@@ -77,17 +77,6 @@ In `shared`, both models receive the output of one preprocessing step. Use a
 two-group experiment for the t-test. The unbound `selected` route filters
 the fit from each model and sends the selected experiment to its own heatmap.
 
-To subset an experiment, use the same predicates as `glyexp::filter_row()`
-and `glyexp::filter_col()`. Pass `NULL` for the incoming route when a filter
-starts a route or branch. In a pipe, the preceding step supplies that argument.
-
-```{r}
-blueprint(
-  step_filter_row(NULL, !is.na(glycan_structure)) |>
-    step_filter_col(group %in% c("H", "C"), .drop_levels = TRUE)
-)
-```
-
 A fork ends its route. Use `br()` to attach a single side analysis and continue
 from the same output. The following example reuses a complete ANOVA blueprint
 for both abundances and derived traits. Its ANOVA step receives the
@@ -153,6 +142,54 @@ used to fit the model. `cast_exp()` returns the last
 experiment on the main route, or the input if that route only fits or plots.
 With multiple top-level routes, `cast_exp()` returns the original input. If the single main-route producer failed or was skipped, the main experiment is `NULL`.
 Significant-variable boxplots with more than 25 retained rows require unique fitted variable names for ranking.
+
+## Select variables and samples
+
+An experiment has one assay row per variable and one assay column per sample.
+Use `step_filter_row()` to select variables by their annotations and
+`step_filter_col()` to select samples by theirs. First inspect the available
+annotations and the values of interest.
+
+```{r}
+exp <- glyexp::real_experiment2
+names(SummarizedExperiment::rowData(exp))
+names(SummarizedExperiment::colData(exp))
+table(exp$group)
+```
+
+Suppose you want variables with a recorded glycan structure and samples from
+groups H or C. Start the route with `NULL` in the first argument. The pipe
+then supplies the first argument to the sample filter. Pass the experiment
+to `forge_analysis()` to apply both filters.
+
+```{r}
+bp <- blueprint(
+  step_filter_row(NULL, !is.na(glycan_structure)) |>
+    step_filter_col(group %in% c("H", "C"), .drop_levels = TRUE)
+)
+selected <- cast_exp(forge_analysis(exp, bp))
+rbind(input = dim(exp), selected = dim(selected))
+table(selected$group)
+```
+
+Write annotation names without quotes and text values in quotes.
+`group == "H"` keeps one group. `group %in% c("H", "C")` keeps either
+group. A comma between conditions means both must be true. A missing
+condition result drops the entry. To select by ID, use `.variable` for
+row names or `.sample` for column names. For example, to keep the first
+five sample IDs that also belong to H, use the following route.
+
+```{r}
+ids <- head(colnames(exp), 5)
+blueprint(step_filter_col(NULL, .sample %in% ids, group == "H"))
+```
+
+When migrating from `step_subset_groups(groups = c("H", "C"))`, use
+`step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE)` at
+the start of a route. This drops unused levels of `group` and preserves the
+original factor order. If the reference group matters for a comparison,
+check `levels(selected$group)`. With the default `.drop_levels = FALSE`,
+unused levels remain in the factor.
 
 ## Available steps
 

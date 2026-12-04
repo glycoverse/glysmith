@@ -7,31 +7,45 @@
 step_filter_col(.upstream = NULL, ..., .drop_levels = FALSE)
 }
 \arguments{
-\item{.upstream}{The incoming route, usually supplied by \verb{|>}. Pass \code{NULL}
-before the first predicate when starting a route or branch.}
+\item{.upstream}{The preceding blueprint step. When this filter starts a
+route or a branch, write \code{NULL} before the first condition. After \verb{|>},
+start with the condition because the pipe supplies the preceding step.
+Supply the experiment to \code{\link[=forge_analysis]{forge_analysis()}} when running the blueprint.}
 
-\item{...}{<\code{\link[rlang:args_data_masking]{data-masking}}> Expression to filter samples or variables.
-passed to \code{\link[dplyr:filter]{dplyr::filter()}} internally.}
+\item{...}{Logical conditions evaluated on the incoming annotations when
+the blueprint runs. Write column names without quotes and quote text
+values. Use \code{==} for one value, \code{\%in\%} for any of several values, and
+\code{!is.na(column)} to keep nonmissing values. Comma-separated conditions
+must all be true. A result of \code{FALSE} or \code{NA} drops that entry.}
 
-\item{.drop_levels}{Logical. If \code{TRUE}, drop unused factor levels for columns
-referenced in the filtering expressions.}
+\item{.drop_levels}{By default (\code{FALSE}), factor annotations keep their
+levels. Set to \code{TRUE} to drop unused levels of factors referenced in the
+conditions. The remaining levels keep their original order.}
 }
 \value{
-A \code{glysmith_step} or a route connected to its upstream.
+A \code{glysmith_step} or a route connected to its upstream. When run,
+the step passes the filtered experiment to the next step and saves the
+incoming experiment as the node's \code{full_exp} output.
 }
 \description{
-Apply \code{\link[glyexp:filter_col]{glyexp::filter_col()}} to the experiment on the current route. Use
-sample annotation names or the sample identifier \code{.sample} in the predicates.
-The filtered experiment feeds the next step. The node also saves its input
-as \code{full_exp}.
+Keep samples (assay columns) whose annotations satisfy a condition. All
+variables are retained. Inspect \code{names(SummarizedExperiment::colData(exp))}
+for annotation names. Use \code{.sample} to match the IDs in \code{colnames(exp)}.
 }
 \examples{
-blueprint(step_filter_col(NULL, group \%in\% c("H", "C"), .drop_levels = TRUE))
+exp <- glyexp::real_experiment2
+table(exp$group)
+# Start a route with samples from either H or C.
+bp <- blueprint(step_filter_col(NULL, group \%in\% c("H", "C"), .drop_levels = TRUE))
+selected <- cast_exp(forge_analysis(exp, bp))
+table(selected$group)
+
+# After a row filter, the pipe supplies the first argument.
 blueprint(
   step_filter_row(NULL, !is.na(glycan_structure)) |>
     step_filter_col(group == "H")
 )
 }
 \seealso{
-\code{\link[=step_filter_row]{step_filter_row()}}
+\code{\link[=step_filter_row]{step_filter_row()}}, \code{\link[glyexp:filter_col]{glyexp::filter_col()}}
 }

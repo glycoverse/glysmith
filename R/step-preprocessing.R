@@ -922,18 +922,33 @@ step_coda <- function(
 
 #' Filter experiment variables by row annotations
 #'
-#' Apply [glyexp::filter_row()] to the experiment on the current route. Use
-#' row annotation names or the row identifier `.variable` in the predicates.
-#' The filtered experiment feeds the next step. The node also saves its input
-#' as `full_exp`.
+#' Keep variables (assay rows) whose annotations satisfy a condition. All
+#' samples are retained. Inspect `names(SummarizedExperiment::rowData(exp))`
+#' for annotation names. Use `.variable` to match the IDs in `rownames(exp)`.
 #'
-#' @param .upstream The incoming route, usually supplied by `|>`. Pass `NULL`
-#'   before the first predicate when starting a route or branch.
-#' @inheritParams glyexp::filter_row
-#' @returns A `glysmith_step` or a route connected to its upstream.
-#' @seealso [step_filter_col()]
+#' @param .upstream The preceding blueprint step. When this filter starts a
+#'   route or a branch, write `NULL` before the first condition. After `|>`,
+#'   start with the condition because the pipe supplies the preceding step.
+#'   Supply the experiment to [forge_analysis()] when running the blueprint.
+#' @param ... Logical conditions evaluated on the incoming annotations when
+#'   the blueprint runs. Write column names without quotes and quote text
+#'   values. Use `==` for one value, `%in%` for any of several values, and
+#'   `!is.na(column)` to keep nonmissing values. Comma-separated conditions
+#'   must all be true. A result of `FALSE` or `NA` drops that entry.
+#' @param .drop_levels By default (`FALSE`), factor annotations keep their
+#'   levels. Set to `TRUE` to drop unused levels of factors referenced in the
+#'   conditions. The remaining levels keep their original order.
+#' @returns A `glysmith_step` or a route connected to its upstream. When run,
+#'   the step passes the filtered experiment to the next step and saves the
+#'   incoming experiment as the node's `full_exp` output.
+#' @seealso [step_filter_col()], [glyexp::filter_row()]
 #' @examples
-#' blueprint(step_filter_row(NULL, !is.na(glycan_structure)))
+#' exp <- glyexp::real_experiment2
+#' ids <- head(rownames(exp), 5)
+#' # Among those five IDs, keep variables with a recorded structure.
+#' bp <- blueprint(step_filter_row(NULL, .variable %in% ids, !is.na(glycan_structure)))
+#' selected <- cast_exp(forge_analysis(exp, bp))
+#' rownames(selected)
 #' @export
 step_filter_row <- function(.upstream = NULL, ..., .drop_levels = FALSE) {
   .check_step_upstream(.upstream, sys.call())
@@ -950,16 +965,22 @@ step_filter_row <- function(.upstream = NULL, ..., .drop_levels = FALSE) {
 
 #' Filter experiment samples by column annotations
 #'
-#' Apply [glyexp::filter_col()] to the experiment on the current route. Use
-#' sample annotation names or the sample identifier `.sample` in the predicates.
-#' The filtered experiment feeds the next step. The node also saves its input
-#' as `full_exp`.
+#' Keep samples (assay columns) whose annotations satisfy a condition. All
+#' variables are retained. Inspect `names(SummarizedExperiment::colData(exp))`
+#' for annotation names. Use `.sample` to match the IDs in `colnames(exp)`.
 #'
 #' @inheritParams step_filter_row
 #' @inherit step_filter_row return
-#' @seealso [step_filter_row()]
+#' @seealso [step_filter_row()], [glyexp::filter_col()]
 #' @examples
-#' blueprint(step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE))
+#' exp <- glyexp::real_experiment2
+#' table(exp$group)
+#' # Start a route with samples from either H or C.
+#' bp <- blueprint(step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE))
+#' selected <- cast_exp(forge_analysis(exp, bp))
+#' table(selected$group)
+#'
+#' # After a row filter, the pipe supplies the first argument.
 #' blueprint(
 #'   step_filter_row(NULL, !is.na(glycan_structure)) |>
 #'     step_filter_col(group == "H")
