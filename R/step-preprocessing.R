@@ -920,60 +920,115 @@ step_coda <- function(
   )
 }
 
-#' Step: Subset Groups
+#' Filter experiment variables by row annotations
 #'
-#' @description
-#' Subset the experiment to specific groups using the `group` column in sample information.
-#' This is useful when downstream steps require exactly two groups for comparison.
-#' Usually run after `step_preprocess()` and before DEA or enrichment steps.
+#' Keep variables (assay rows) whose annotations satisfy a condition. All
+#' samples are retained. Inspect `names(SummarizedExperiment::rowData(exp))`
+#' for annotation names. Use `.variable` to match the IDs in `rownames(exp)`.
 #'
-#' This step requires `exp` (experiment data).
-#'
-#' @details
-#' Data required:
-#' - `exp`: The experiment to subset
-#'
-#' Data generated:
-#' - `full_exp`: The original experiment before subsetting
-#'
-#' This step overwrites `exp` in the context with the subset experiment.
-#'
-#' @param groups Group names to keep. If `NULL`, this step will be skipped.
-#'
-#' @template step-route
+#' @param .upstream The preceding blueprint step. When this filter starts a
+#'   route or a branch, write `NULL` before the first condition. After `|>`,
+#'   start with the condition because the pipe supplies the preceding step.
+#'   Supply the experiment to [forge_analysis()] when running the blueprint.
+#' @param ... Logical conditions evaluated on the incoming annotations when
+#'   the blueprint runs. Write column names without quotes and quote text
+#'   values. Use `==` for one value, `%in%` for any of several values, and
+#'   `!is.na(column)` to keep nonmissing values. Comma-separated conditions
+#'   must all be true. A result of `FALSE` or `NA` drops that entry.
+#' @param .drop_levels By default (`FALSE`), factor annotations keep their
+#'   levels. Set to `TRUE` to drop unused levels of factors referenced in the
+#'   conditions. The remaining levels keep their original order.
+#' @returns A `glysmith_step` or a route connected to its upstream. When run,
+#'   the step passes the filtered experiment to the next step and saves the
+#'   incoming experiment as the node's `full_exp` output.
+#' @seealso [step_filter_col()], [glyexp::filter_row()]
 #' @examples
-#' step_subset_groups(groups = c("H", "C"))
+#' exp <- glyexp::real_experiment2
+#' ids <- head(rownames(exp), 5)
+#' # Among those five IDs, keep variables with a recorded structure.
+#' bp <- blueprint(step_filter_row(NULL, .variable %in% ids, !is.na(glycan_structure)))
+#' selected <- cast_exp(forge_analysis(exp, bp))
+#' rownames(selected)
 #' @export
-step_subset_groups <- function(
-  .upstream = NULL,
-  ...,
-  groups = NULL
-) {
+step_filter_row <- function(.upstream = NULL, ..., .drop_levels = FALSE) {
   .check_step_upstream(.upstream, sys.call())
-  rlang::check_dots_empty()
-  checkmate::assert_character(
-    groups,
-    min.len = 1,
-    unique = TRUE,
-    null.ok = TRUE
-  )
-  signature <- .step_signature(match.call())
-
-  step(
-    .upstream = .upstream,
-    id = "subset_groups",
-    connected = .exp_port("exp"),
-    label = "Subset groups",
-    condition = function(ctx) {
-      .condition_subset_groups(ctx, groups = groups)
-    },
-    run = function(ctx) {
-      .run_subset_groups(ctx, groups = groups)
-    },
-    signature = signature
+  .filter_step(
+    .upstream,
+    "filter_row",
+    "Filter variables",
+    glyexp::filter_row,
+    rlang::enquos(...),
+    .drop_levels,
+    match.call()
   )
 }
 
+#' Filter experiment samples by column annotations
+#'
+#' Keep samples (assay columns) whose annotations satisfy a condition. All
+#' variables are retained. Inspect `names(SummarizedExperiment::colData(exp))`
+#' for annotation names. Use `.sample` to match the IDs in `colnames(exp)`.
+#'
+#' @inheritParams step_filter_row
+#' @inherit step_filter_row return
+#' @seealso [step_filter_row()], [glyexp::filter_col()]
+#' @examples
+#' exp <- glyexp::real_experiment2
+#' table(exp$group)
+#' # Start a route with samples from either H or C.
+#' bp <- blueprint(step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE))
+#' selected <- cast_exp(forge_analysis(exp, bp))
+#' table(selected$group)
+#'
+#' # After a row filter, the pipe supplies the first argument.
+#' blueprint(
+#'   step_filter_row(NULL, !is.na(glycan_structure)) |>
+#'     step_filter_col(group == "H")
+#' )
+#' @export
+step_filter_col <- function(.upstream = NULL, ..., .drop_levels = FALSE) {
+  .check_step_upstream(.upstream, sys.call())
+  .filter_step(
+    .upstream,
+    "filter_col",
+    "Filter samples",
+    glyexp::filter_col,
+    rlang::enquos(...),
+    .drop_levels,
+    match.call()
+  )
+}
+
+.filter_step <- function(
+  upstream,
+  id,
+  label,
+  filter,
+  predicates,
+  drop_levels,
+  call
+) {
+  # Freeze the quosures at construction, including injected values.
+  force(predicates)
+  step(
+    .upstream = upstream,
+    id = id,
+    label = label,
+    connected = .exp_port("exp"),
+    run = function(ctx) {
+      exp <- ctx_get_data(ctx, "exp")
+      filtered <- filter(exp, !!!predicates, .drop_levels = drop_levels)
+      ctx <- ctx_add_data(ctx, "full_exp", exp)
+      ctx_add_data(ctx, "exp", filtered)
+    },
+    signature = .step_signature(
+      call,
+      explicit_inlet = is.null(upstream) && length(predicates) > 0L
+    )
+  )
+}
+
+# Saved version-4 blueprints can still refer to these two subset_groups helpers.
 #' Check whether group subsetting should run
 #'
 #' @param ctx Analysis context.

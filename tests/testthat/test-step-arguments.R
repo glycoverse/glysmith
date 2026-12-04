@@ -10,7 +10,12 @@ test_that("every public analysis step enforces its documented named interface", 
     expect_identical(names(ai), options[-(1:2)], info = name)
     expect_error(constructor("mistaken option"), "first positional argument")
     expect_error(constructor(.up = NULL), "full argument name")
-    expect_error(constructor(unlisted = 1), class = "rlib_error_dots_nonempty")
+    if (!name %in% c("step_filter_row", "step_filter_col")) {
+      expect_error(
+        constructor(unlisted = 1),
+        class = "rlib_error_dots_nonempty"
+      )
+    }
   }
   expect_error(step_heatmap(clust = FALSE), class = "rlib_error_dots_nonempty")
   expect_error(

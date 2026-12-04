@@ -49,8 +49,11 @@ step <- function(
 }
 
 # Show the analysis arguments beside each node in the printed topology.
-.step_signature <- function(call) {
+.step_signature <- function(call, explicit_inlet = FALSE) {
   call$.upstream <- NULL
+  if (explicit_inlet) {
+    call <- as.call(append(as.list(call), list(NULL), after = 1L))
+  }
   constructor <- call[[1L]]
   if (
     rlang::is_call(constructor, "::") &&

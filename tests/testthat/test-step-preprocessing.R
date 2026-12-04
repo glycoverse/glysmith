@@ -165,25 +165,72 @@ test_that("step_plot_qc can appear twice in a blueprint", {
   expect_true("node_1__qc_pre_tic_bar" %in% names(res$plots))
 })
 
-# ----- step_subset_groups -----
-test_that("step_subset_groups filters exp and keeps full_exp", {
-  exp <- glyexp::real_experiment |>
-    glyexp::slice_head_row(10)
-  bp <- blueprint(step_subset_groups(groups = c("H", "C")))
-  suppressMessages(res <- forge_analysis_se(exp, bp))
+test_that("row and column steps reproduce glyexp filters on each route input", {
+  make_plan <- function(ids, min_score) {
+    blueprint(
+      step_filter_row(NULL, .variable %in% ids, score >= .env$min_score) |>
+        step_filter_col(
+          group %in% c("B", "A"),
+          !is.na(batch),
+          .drop_levels = TRUE
+        )
+    )
+  }
+  for (exp in test_glysmith_containers()) {
+    exp <- exp[1:5, 1:6]
+    SummarizedExperiment::rowData(exp)$score <- c(1, NA, 2, 3, 4)
+    exp$group <- factor(rep(c("B", "C", "A"), 2), levels = c("A", "B", "C"))
+    exp$batch <- c(1, 1, NA, 2, 2, 2)
+    ids <- rownames(exp)[1:4]
+    path <- withr::local_tempfile()
+    write_blueprint(make_plan(ids, 2), path)
+    result <- forge_analysis(exp, read_blueprint(path))
+    rows <- glyexp::filter_row(exp, .variable %in% ids, score >= 2)
+    cols <- glyexp::filter_col(
+      rows,
+      group %in% c("B", "A"),
+      !is.na(batch),
+      .drop_levels = TRUE
+    )
+    expect_identical(cast_data(result, "node_1"), rows)
+    expect_identical(cast_exp(result), cols)
+    expect_identical(cast_data(result, "node_1__full_exp"), exp)
+    expect_identical(cast_data(result, "node_2__full_exp"), rows)
+  }
+})
 
-  sample_info <- tibble::as_tibble(
-    SummarizedExperiment::colData(res$data$exp),
-    rownames = "sample"
+test_that("filter steps preserve glyexp defaults and empty subsets", {
+  exp <- glyexp::real_experiment2[1:3, 1:6]
+  exp$group <- factor(rep(c("A", "B", "C"), 2))
+  bp <- blueprint(
+    step_filter_col(NULL, group == "B"),
+    step_filter_row(NULL, FALSE),
+    step_filter_col(NULL, .sample == "absent"),
+    step_filter_col() |> step_filter_row()
   )
-  groups <- unique(as.character(sample_info$group))
-  expect_setequal(groups, c("H", "C"))
-  expect_equal(levels(sample_info$group), c("H", "C"))
-  expect_true("node_1__full_exp" %in% names(res$data))
-  full_sample_info <- SummarizedExperiment::colData(res$data$node_1__full_exp)
-  expect_gt(
-    length(unique(as.character(full_sample_info$group))),
-    length(groups)
+  result <- forge_analysis(exp, bp)
+  expect_identical(
+    cast_data(result, "node_1"),
+    glyexp::filter_col(exp, group == "B")
+  )
+  expect_identical(cast_data(result, "node_2"), glyexp::filter_row(exp, FALSE))
+  expect_identical(
+    cast_data(result, "node_3"),
+    glyexp::filter_col(exp, .sample == "absent")
+  )
+  expect_identical(cast_data(result, "node_5"), exp)
+})
+
+test_that("filter steps capture injected predicates when the route is built", {
+  exp <- glyexp::real_experiment2[1:3, 1:6]
+  exp$group <- factor(rep(c("A", "B"), 3))
+  selected <- "A"
+  predicates <- rlang::quos(.sample != "unused", group == !!selected)
+  bp <- blueprint(step_filter_row() |> step_filter_col(!!!predicates))
+  predicates <- rlang::quos(FALSE)
+  expect_identical(
+    cast_exp(forge_analysis(exp, bp)),
+    glyexp::filter_col(exp, group == "A")
   )
 })
 
