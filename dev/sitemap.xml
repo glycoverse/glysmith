@@ -38,6 +38,8 @@
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_derive_traits.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_detect_batch_effect.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_draw_glycans.html</loc></url>
+<url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_filter_col.html</loc></url>
+<url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_filter_row.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_filter_sig_vars.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_heatmap.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_ident_overview.html</loc></url>
@@ -68,7 +70,6 @@
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_sig_enrich_ncg.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_sig_enrich_reactome.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_sig_enrich_wp.html</loc></url>
-<url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_subset_groups.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_transform_log.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_tsne.html</loc></url>
 <url><loc>https://glycoverse.github.io/glysmith/dev/reference/step_umap.html</loc></url>

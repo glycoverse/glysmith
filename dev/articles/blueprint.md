@@ -145,7 +145,7 @@ print(bp)
 
 | Step | Input | Main output |
 |:---|:---|:---|
-| Preprocessing, group subsetting, structure inference, traits, motifs | Experiment | Transformed experiment |
+| Preprocessing, row and column filtering, structure inference, traits, motifs | Experiment | Transformed experiment |
 | Limma, t-test, Wilcoxon | Experiment | Contrast fit |
 | ANOVA, Kruskal–Wallis | Experiment | Omnibus fit |
 | [`step_filter_sig_vars()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_sig_vars.md) | Either fit | Filtered experiment |
@@ -189,6 +189,77 @@ was skipped, the main experiment is `NULL`. Significant-variable
 boxplots with more than 25 retained rows require unique fitted variable
 names for ranking.
 
+## Select variables and samples
+
+An experiment has one assay row per variable and one assay column per
+sample. Use
+[`step_filter_row()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_row.md)
+to select variables by their annotations and
+[`step_filter_col()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_col.md)
+to select samples by theirs. First inspect the available annotations and
+the values of interest.
+
+``` r
+
+exp <- glyexp::real_experiment2
+#> Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by
+#> 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'
+names(SummarizedExperiment::rowData(exp))
+#> [1] "glycan_composition" "glycan_structure"
+names(SummarizedExperiment::colData(exp))
+#> [1] "group"
+table(exp$group)
+#> 
+#>  H  M  Y  C 
+#> 26 36 35 47
+```
+
+Suppose you want variables with a recorded glycan structure and samples
+from groups H or C. Start the route with `NULL` in the first argument.
+The pipe then supplies the first argument to the sample filter. Pass the
+experiment to
+[`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md)
+to apply both filters.
+
+``` r
+
+bp <- blueprint(
+  step_filter_row(NULL, !is.na(glycan_structure)) |>
+    step_filter_col(group %in% c("H", "C"), .drop_levels = TRUE)
+)
+selected <- cast_exp(forge_analysis(exp, bp))
+rbind(input = dim(exp), selected = dim(selected))
+#>          [,1] [,2]
+#> input      66  144
+#> selected   66   73
+table(selected$group)
+#> 
+#>  H  C 
+#> 26 47
+```
+
+Write annotation names without quotes and text values in quotes.
+`group == "H"` keeps one group. `group %in% c("H", "C")` keeps either
+group. A comma between conditions means both must be true. A missing
+condition result drops the entry. To select by ID, use `.variable` for
+row names or `.sample` for column names. For example, to keep the first
+five sample IDs that also belong to H, use the following route.
+
+``` r
+
+ids <- head(colnames(exp), 5)
+blueprint(step_filter_col(NULL, .sample %in% ids, group == "H"))
+#> Blueprint (root accepts exp)
+#> └─ node_1  step_filter_col(NULL, .sample %in% ids, group == "H") (exp)
+```
+
+When migrating from `step_subset_groups(groups = c("H", "C"))`, use
+`step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE)` at
+the start of a route. This drops unused levels of `group` and preserves
+the original factor order. If the reference group matters for a
+comparison, check `levels(selected$group)`. With the default
+`.drop_levels = FALSE`, unused levels remain in the factor.
+
 ## Available steps
 
 Here’s the full lineup of available step functions:
@@ -208,7 +279,8 @@ Here’s the full lineup of available step functions:
 | [`step_correct_batch_effect()`](https://glycoverse.github.io/glysmith/dev/reference/step_correct_batch_effect.md) | Correct batch effects automatically or with ComBat or limma | No | GP/G |
 | [`step_transform_log()`](https://glycoverse.github.io/glysmith/dev/reference/step_transform_log.md) | Store abundances on a logarithmic scale | No | GP/G |
 | [`step_coda()`](https://glycoverse.github.io/glysmith/dev/reference/step_coda.md) | Transform abundances to log-ratio coordinates for compositional data analysis | No | GP/G |
-| [`step_subset_groups()`](https://glycoverse.github.io/glysmith/dev/reference/step_subset_groups.md) | Subset the experiment to specific groups | No | GP/G |
+| [`step_filter_row()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_row.md) | Select variables by row annotations | No | GP/G |
+| [`step_filter_col()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_col.md) | Select samples by sample annotations | No | GP/G |
 | [`step_adjust_protein()`](https://glycoverse.github.io/glysmith/dev/reference/step_adjust_protein.md) | Adjust glycoform quantification by protein abundance | No | GP |
 | **Differential Analysis** |  |  |  |
 | [`step_dea_limma()`](https://glycoverse.github.io/glysmith/dev/reference/step_dea_limma.md) | Differential expression analysis using limma | No | GP/G |

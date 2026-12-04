@@ -4,6 +4,15 @@
 
 ### Breaking changes
 
+- [`step_filter_row()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_row.md)
+  and
+  [`step_filter_col()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_col.md)
+  replace `step_subset_groups()` and accept glyexp filter predicates on
+  variable and sample annotations. Migrate
+  `step_subset_groups(groups = c("H", "C"))` to
+  `step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE)`.
+  Retained factor levels keep their existing order. (#51)
+
 - The default blueprint preprocesses once, then runs limma and PCA as
   sibling branches. The limma fit feeds a volcano plot and a heatmap of
   significant features. Identification overview and QC now require

@@ -55,6 +55,10 @@
   : Test for batch effects in each feature
 - [`step_draw_glycans()`](https://glycoverse.github.io/glysmith/dev/reference/step_draw_glycans.md)
   : Step: Draw Glycan Structures
+- [`step_filter_col()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_col.md)
+  : Filter experiment samples by column annotations
+- [`step_filter_row()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_row.md)
+  : Filter experiment variables by row annotations
 - [`step_filter_sig_vars()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_sig_vars.md)
   : Filter the experiment used for a differential fit
 - [`step_heatmap()`](https://glycoverse.github.io/glysmith/dev/reference/step_heatmap.md)
@@ -118,8 +122,6 @@
 - [`step_sig_enrich_wp()`](https://glycoverse.github.io/glysmith/dev/reference/step_sig_enrich_wp.md)
   : Step: WikiPathways Enrichment Analysis on Differentially Expressed
   Variables
-- [`step_subset_groups()`](https://glycoverse.github.io/glysmith/dev/reference/step_subset_groups.md)
-  : Step: Subset Groups
 - [`step_transform_log()`](https://glycoverse.github.io/glysmith/dev/reference/step_transform_log.md)
   : Log-transform abundances
 - [`step_tsne()`](https://glycoverse.github.io/glysmith/dev/reference/step_tsne.md)

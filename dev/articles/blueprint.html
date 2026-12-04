@@ -193,8 +193,8 @@ branch leaves the traits available to the second ANOVA.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">Preprocessing, group subsetting, structure inference,
-traits, motifs</td>
+<td align="left">Preprocessing, row and column filtering, structure
+inference, traits, motifs</td>
 <td align="left">Experiment</td>
 <td align="left">Transformed experiment</td>
 </tr>
@@ -267,6 +267,66 @@ the single main-route producer failed or was skipped, the main
 experiment is <code>NULL</code>. Significant-variable boxplots with more
 than 25 retained rows require unique fitted variable names for
 ranking.</p>
+</div>
+<div class="section level2">
+<h2 id="select-variables-and-samples">Select variables and samples<a class="anchor" aria-label="anchor" href="#select-variables-and-samples"></a>
+</h2>
+<p>An experiment has one assay row per variable and one assay column per
+sample. Use <code><a href="../reference/step_filter_row.html">step_filter_row()</a></code> to select variables by their
+annotations and <code><a href="../reference/step_filter_col.html">step_filter_col()</a></code> to select samples by
+theirs. First inspect the available annotations and the values of
+interest.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">exp</span> <span class="op">&lt;-</span> <span class="fu">glyexp</span><span class="fu">::</span><span class="va"><a href="https://glycoverse.github.io/glyexp/reference/real_experiment2.html" class="external-link">real_experiment2</a></span></span>
+<span><span class="co">#&gt; Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by</span></span>
+<span><span class="co">#&gt; 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">exp</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "glycan_composition" "glycan_structure"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">exp</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "group"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">exp</span><span class="op">$</span><span class="va">group</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  H  M  Y  C </span></span>
+<span><span class="co">#&gt; 26 36 35 47</span></span></code></pre></div>
+<p>Suppose you want variables with a recorded glycan structure and
+samples from groups H or C. Start the route with <code>NULL</code> in
+the first argument. The pipe then supplies the first argument to the
+sample filter. Pass the experiment to <code><a href="../reference/forge_analysis.html">forge_analysis()</a></code> to
+apply both filters.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/step_filter_row.html">step_filter_row</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">glycan_structure</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/step_filter_col.html">step_filter_col</a></span><span class="op">(</span><span class="va">group</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"H"</span>, <span class="st">"C"</span><span class="op">)</span>, .drop_levels <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cast_exp.html">cast_exp</a></span><span class="op">(</span><span class="fu"><a href="../reference/forge_analysis.html">forge_analysis</a></span><span class="op">(</span><span class="va">exp</span>, <span class="va">bp</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>input <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">exp</span><span class="op">)</span>, selected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">selected</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          [,1] [,2]</span></span>
+<span><span class="co">#&gt; input      66  144</span></span>
+<span><span class="co">#&gt; selected   66   73</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">selected</span><span class="op">$</span><span class="va">group</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  H  C </span></span>
+<span><span class="co">#&gt; 26 47</span></span></code></pre></div>
+<p>Write annotation names without quotes and text values in quotes.
+<code>group == "H"</code> keeps one group.
+<code>group %in% c("H", "C")</code> keeps either group. A comma between
+conditions means both must be true. A missing condition result drops the
+entry. To select by ID, use <code>.variable</code> for row names or
+<code>.sample</code> for column names. For example, to keep the first
+five sample IDs that also belong to H, use the following route.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">exp</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="../reference/step_filter_col.html">step_filter_col</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="va">.sample</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">ids</span>, <span class="va">group</span> <span class="op">==</span> <span class="st">"H"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Blueprint</span> (root accepts exp)</span></span>
+<span><span class="co">#&gt; └─ <span style="font-weight: 100;">node_1</span>  <span style="color: #00BBBB;">step_filter_col(NULL, .sample %in% ids, group == "H")</span> (<span style="color: #00BB00;">exp</span>)</span></span></code></pre></div>
+<p>When migrating from
+<code>step_subset_groups(groups = c("H", "C"))</code>, use
+<code>step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE)</code>
+at the start of a route. This drops unused levels of <code>group</code>
+and preserves the original factor order. If the reference group matters
+for a comparison, check <code>levels(selected$group)</code>. With the
+default <code>.drop_levels = FALSE</code>, unused levels remain in the
+factor.</p>
 </div>
 <div class="section level2">
 <h2 id="available-steps">Available steps<a class="anchor" aria-label="anchor" href="#available-steps"></a>
@@ -370,241 +430,247 @@ compositional data analysis</td>
 <td align="center">GP/G</td>
 </tr>
 <tr class="even">
-<td align="left"><code><a href="../reference/step_subset_groups.html">step_subset_groups()</a></code></td>
-<td align="left">Subset the experiment to specific groups</td>
+<td align="left"><code><a href="../reference/step_filter_row.html">step_filter_row()</a></code></td>
+<td align="left">Select variables by row annotations</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
 <tr class="odd">
+<td align="left"><code><a href="../reference/step_filter_col.html">step_filter_col()</a></code></td>
+<td align="left">Select samples by sample annotations</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="even">
 <td align="left"><code><a href="../reference/step_adjust_protein.html">step_adjust_protein()</a></code></td>
 <td align="left">Adjust glycoform quantification by protein
 abundance</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><strong>Differential Analysis</strong></td>
 <td align="left"></td>
 <td align="center"></td>
 <td align="center"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_dea_limma.html">step_dea_limma()</a></code></td>
 <td align="left">Differential expression analysis using limma</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_dea_ttest.html">step_dea_ttest()</a></code></td>
 <td align="left">Differential expression analysis using t-test</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_dea_anova.html">step_dea_anova()</a></code></td>
 <td align="left">Differential expression analysis using ANOVA</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_dea_wilcox.html">step_dea_wilcox()</a></code></td>
 <td align="left">Differential expression analysis using Wilcoxon
 test</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_dea_kruskal.html">step_dea_kruskal()</a></code></td>
 <td align="left">Differential expression analysis using Kruskal-Wallis
 test</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars()</a></code></td>
 <td align="left">Filter the fitted experiment by significance</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><strong>Visualization</strong></td>
 <td align="left"></td>
 <td align="center"></td>
 <td align="center"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_volcano.html">step_volcano()</a></code></td>
 <td align="left">Create volcano plot from DEA results</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_heatmap.html">step_heatmap()</a></code></td>
 <td align="left">Create heatmap plot</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_logo.html">step_logo()</a></code></td>
 <td align="left">Create logo plot for glycosylation sites</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_plot_glycosite_profile.html">step_plot_glycosite_profile()</a></code></td>
 <td align="left">Plot distinct glycans per site and glycosylation sites
 per protein</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_sig_boxplot.html">step_sig_boxplot()</a></code></td>
 <td align="left">Boxplots for significant variables from DEA</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_draw_glycans.html">step_draw_glycans()</a></code></td>
 <td align="left">Draw SNFG cartoons for all unique glycan
 structures</td>
 <td align="center">Yes</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><strong>Dimension Reduction</strong></td>
 <td align="left"></td>
 <td align="center"></td>
 <td align="center"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_pca.html">step_pca()</a></code></td>
 <td align="left">Principal Component Analysis</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_tsne.html">step_tsne()</a></code></td>
 <td align="left">t-SNE analysis</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_umap.html">step_umap()</a></code></td>
 <td align="left">UMAP analysis</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_plsda.html">step_plsda()</a></code></td>
 <td align="left">Partial Least Squares Discriminant Analysis</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_oplsda.html">step_oplsda()</a></code></td>
 <td align="left">Orthogonal Partial Least Squares Discriminant
 Analysis</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><strong>Correlation &amp; Enrichment</strong></td>
 <td align="left"></td>
 <td align="center"></td>
 <td align="center"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_correlation.html">step_correlation()</a></code></td>
 <td align="left">Pairwise correlation analysis</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_sig_enrich_go.html">step_sig_enrich_go()</a></code></td>
 <td align="left">GO enrichment analysis on DE variables</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_sig_enrich_kegg.html">step_sig_enrich_kegg()</a></code></td>
 <td align="left">KEGG enrichment analysis on DE variables</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_sig_enrich_reactome.html">step_sig_enrich_reactome()</a></code></td>
 <td align="left">Reactome enrichment analysis on DE variables</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_sig_enrich_ncg.html">step_sig_enrich_ncg()</a></code></td>
 <td align="left">NCG enrichment analysis on DE variables</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_sig_enrich_wp.html">step_sig_enrich_wp()</a></code></td>
 <td align="left">WikiPathways enrichment analysis on DE variables</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_sig_enrich_do.html">step_sig_enrich_do()</a></code></td>
 <td align="left">Disease Ontology enrichment analysis on DE
 variables</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><strong>Advanced Analysis</strong></td>
 <td align="left"></td>
 <td align="center"></td>
 <td align="center"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_infer_structure.html">step_infer_structure()</a></code></td>
 <td align="left">Infer glycan structures from glycan compositions</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_derive_traits.html">step_derive_traits()</a></code></td>
 <td align="left">Calculate glycan derived traits</td>
 <td align="center"><strong>Yes</strong></td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_quantify_motifs.html">step_quantify_motifs()</a></code></td>
 <td align="left">Quantify a custom set of glycan motifs</td>
 <td align="center"><strong>Yes</strong></td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_quantify_dynamic_motifs.html">step_quantify_dynamic_motifs()</a></code></td>
 <td align="left">Quantify dynamic glycan motifs</td>
 <td align="center"><strong>Yes</strong></td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_quantify_branch_motifs.html">step_quantify_branch_motifs()</a></code></td>
 <td align="left">Quantify N-glycan branch motifs</td>
 <td align="center"><strong>Yes</strong></td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_roc.html">step_roc()</a></code></td>
 <td align="left">ROC analysis for biomarker discovery</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><strong>Survival Analysis</strong></td>
 <td align="left"></td>
 <td align="center"></td>
 <td align="center"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_cox.html">step_cox()</a></code></td>
 <td align="left">Cox proportional hazards model</td>
 <td align="center">No</td>
@@ -623,7 +689,7 @@ directly in the blueprint. For example, when zeros encode missing
 measurements, you can filter by missingness within each group, impute
 the retained features, and normalize each sample to its total
 abundance.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/step_zero_to_na.html">step_zero_to_na</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/step_remove.html">step_remove</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"rare"</span>, prop <span class="op">=</span> <span class="fl">0.5</span>, by <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
