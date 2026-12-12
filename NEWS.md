@@ -1,5 +1,6 @@
 # glysmith (development version)
 
+* `forge_pool()` and `close_pool()` let you reuse local workers across calls to `forge_analysis()` with the new `pool` argument.
 * `forge_analysis()` now runs independent steps in parallel when `workers` is greater than one and keeps results in blueprint order.
 * `forge_analysis()` gains an optional `on_progress` callback that reports each blueprint step as it starts and finishes. (#55)
 

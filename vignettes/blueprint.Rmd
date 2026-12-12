@@ -183,6 +183,37 @@ external values with `!!`, for example
 seed, so setting a seed reproduces a parallel run even if steps finish in
 a different order. Random draws can differ from a sequential run.
 
+### Reuse workers for several blueprints
+
+When comparing several analyses in one R session, create a pool once and
+pass it to each call. The example below compares two ways to analyze the
+same preprocessed experiment. Each blueprint runs to completion before the
+next one starts. The pool runs independent steps within each blueprint.
+
+```{r, eval = FALSE}
+compare_fits <- function(exp) {
+  pool <- forge_pool(workers = 2)
+  on.exit(close_pool(pool), add = TRUE)
+  cleaned <- cast_exp(forge_analysis(exp, blueprint(step_preprocess())))
+  plans <- list(
+    contrasts = blueprint(step_pca(), step_dea_limma()),
+    omnibus = blueprint(step_pca(), step_dea_anova())
+  )
+  lapply(plans, function(bp) forge_analysis(cleaned, bp, pool = pool))
+}
+
+results <- compare_fits(glyexp::real_experiment2)
+```
+
+Workers load glysmith and glyexp while preprocessing runs in the main
+session. Subsequent calls reuse those R processes and their loaded packages.
+Both blueprints compute PCA independently. To share a calculation, put it
+upstream of a `fork()` or pass its result explicitly, as with `cleaned` above.
+
+Omit `workers` when passing `pool`. If you create the pool interactively,
+call `close_pool(pool)` when you finish to free the workers and their memory.
+For a single run, `workers = 2` manages startup and cleanup automatically.
+
 ## Select variables and samples
 
 An experiment has one assay row per variable and one assay column per sample.
