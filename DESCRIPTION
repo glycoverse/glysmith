@@ -34,6 +34,8 @@ Suggests:
     glyvis (>= 0.9.0),
     glymotif (>= 1.0.1),
     mirai (>= 2.6.0),
+    parallelly,
+    ps,
     pkgload,
     knitr,
     withr,
