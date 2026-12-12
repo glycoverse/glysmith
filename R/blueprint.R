@@ -401,12 +401,30 @@ print.glysmith_blueprint <- function(x, ...) {
   )
 }
 
-run_blueprint <- function(blueprint, ctx, quiet = FALSE) {
+run_blueprint <- function(blueprint, ctx, quiet = FALSE, on_progress = NULL) {
   plan <- .compile_blueprint(blueprint)
   ctx$data$root <- ctx$data$exp
   wires <- list(root = list(exp = ctx$data$root))
-  for (node in plan$nodes) {
+  report_progress <- function(status, reason = NULL) {
+    if (is.null(on_progress)) {
+      return(invisible(NULL))
+    }
+    event <- c(
+      list(id = id, index = index, total = length(plan$nodes)),
+      metadata,
+      list(status = status, reason = reason)
+    )
+    on_progress(event)
+  }
+  for (index in seq_along(plan$nodes)) {
+    node <- plan$nodes[[index]]
     id <- node$id
+    metadata <- list(
+      step = node$step$signature,
+      label = node$step$label,
+      parent = node$parent,
+      route = node$route
+    )
     upstream <- wires[[node$parent]]
     if (is.null(upstream)) {
       res <- list(
@@ -414,6 +432,7 @@ run_blueprint <- function(blueprint, ctx, quiet = FALSE) {
         reason = ctx$meta$nodes[[node$parent]]$reason
       )
     } else {
+      report_progress("running")
       res <- tryCatch(
         .connected_node(node, upstream, ctx$group_col),
         error = function(e) {
@@ -421,14 +440,11 @@ run_blueprint <- function(blueprint, ctx, quiet = FALSE) {
         }
       )
     }
-    ctx$meta$nodes[[id]] <- list(
-      step = node$step$signature,
-      label = node$step$label,
-      parent = node$parent,
-      route = node$route,
-      status = res$status,
-      reason = res$reason
+    ctx$meta$nodes[[id]] <- c(
+      metadata,
+      list(status = res$status, reason = res$reason)
     )
+    report_progress(res$status, res$reason)
     if (res$status != "success") {
       if (!quiet) {
         cli::cli_alert_info(
