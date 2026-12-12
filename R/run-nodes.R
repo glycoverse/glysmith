@@ -16,7 +16,9 @@
   workers,
   quiet,
   on_progress,
-  pool
+  pool,
+  keys,
+  auto
 ) {
   parents <- purrr::map_chr(nodes, "parent")
   children <- split(seq_along(nodes), parents)
@@ -24,10 +26,14 @@
   workers <- min(workers, sum(!names(nodes) %in% parents))
   running <- list()
   parallel <- FALSE
-  if (workers > 1L) {
+  started <- numeric(length(nodes))
+  input_mb <- list(root = .auto_input_mb(exp))
+  if (auto || workers > 1L) {
     # Assign seeds by index, before completion order can affect dispatch.
     rng <- RNGkind()
     seeds <- sample.int(.Machine$integer.max, length(nodes))
+  }
+  if (workers > 1L) {
     if (is.null(pool)) {
       pool <- forge_pool(workers)
       on.exit(close_pool(pool), add = TRUE)
@@ -65,8 +71,16 @@
         res <- list(status = "blocked", reason = parent$reason)
       } else {
         progress(index, "running")
+        started[[index]] <- proc.time()[["elapsed"]]
         if (!parallel) {
-          res <- .evaluate_node(node, parent$output, group_col)
+          res <- if (auto) {
+            withr::with_seed(
+              seeds[[index]],
+              .evaluate_node(node, parent$output, group_col)
+            )
+          } else {
+            .evaluate_node(node, parent$output, group_col)
+          }
         } else {
           res <- tryCatch(
             .submit_node(
@@ -96,6 +110,21 @@
       }
     }
 
+    if (res$status == "success") {
+      elapsed <- proc.time()[["elapsed"]] - started[[index]]
+      if (is.null(input_mb[[node$parent]])) {
+        input_mb[[node$parent]] <- .auto_input_mb(
+          results[[node$parent]]$output$exp
+        )
+      }
+      .auto_record(
+        keys[[index]],
+        elapsed,
+        res,
+        parallel,
+        input_mb[[node$parent]]
+      )
+    }
     results[[node$id]] <- res
     progress(index, res$status, res$reason)
     if (!quiet && res$status != "success") {

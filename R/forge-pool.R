@@ -43,7 +43,10 @@ forge_pool <- function(workers = 2L) {
   pool$busy <- FALSE
   pool$profile <- basename(tempfile("glysmith_"))
   on.exit(.release_pool(pool))
+  start <- proc.time()[["elapsed"]]
   mirai::daemons(workers, .compute = pool$profile)
+  pool$spawn <- proc.time()[["elapsed"]] - start
+  pool$launched <- as.numeric(Sys.time())
   pool$setup <- .initialize_workers(pool$profile, workers)
   reg.finalizer(pool, .release_pool, onexit = TRUE)
   on.exit(NULL)
@@ -84,7 +87,15 @@ close_pool <- function(pool) {
 
 .release_pool <- function(pool) {
   if (!is.null(pool$profile) && identical(pool$owner, Sys.getpid())) {
+    start <- proc.time()[["elapsed"]]
     mirai::daemons(0, .compute = pool$profile)
+    if (!is.null(pool$init)) {
+      .auto_history$setup <- c(
+        spawn = pool$spawn,
+        init = pool$init,
+        close = proc.time()[["elapsed"]] - start
+      )
+    }
     pool$profile <- NULL
     pool$setup <- NULL
   }
@@ -95,7 +106,8 @@ close_pool <- function(pool) {
   if (!is.null(pool$setup)) {
     # A failed or interrupted initialization leaves no usable workers.
     on.exit(.release_pool(pool))
-    .await_workers(pool$setup)
+    ready <- .await_workers(pool$setup)
+    pool$init <- max(0, ready - pool$launched)
     pool$setup <- NULL
     on.exit(NULL)
   }

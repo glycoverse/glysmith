@@ -420,6 +420,12 @@ run_blueprint <- function(
 ) {
   plan <- .compile_blueprint(blueprint)
   ctx$data$root <- ctx$data$exp
+  keys <- .auto_keys(plan$nodes, ctx$data$root)
+  auto <- identical(workers, "auto")
+  if (auto) {
+    ctx$meta$execution <- .auto_estimate(plan$nodes, ctx$data$root, pool, keys)
+    workers <- ctx$meta$execution$workers
+  }
   results <- .run_nodes(
     plan$nodes,
     ctx$data$root,
@@ -427,7 +433,9 @@ run_blueprint <- function(
     workers,
     quiet,
     on_progress,
-    pool
+    pool,
+    keys,
+    auto
   )
 
   # Assemble in blueprint order, even if workers finished out of order.

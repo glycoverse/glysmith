@@ -78,16 +78,19 @@ forge_analysis <- function(
   .assert_data_container(exp)
   checkmate::assert_string(group_col)
   checkmate::assert_function(on_progress, null.ok = TRUE)
-  if (is.null(pool)) {
+  auto <- identical(workers, "auto")
+  if (is.null(pool) && !auto) {
     workers <- checkmate::assert_count(workers, positive = TRUE, coerce = TRUE)
-  } else {
-    if (!missing(workers)) {
-      cli::cli_abort("Supply only one of {.arg workers} and {.arg pool}.")
+  } else if (!is.null(pool)) {
+    if (!missing(workers) && !auto) {
+      cli::cli_abort(
+        "Supply only one of a numeric {.arg workers} and {.arg pool}."
+      )
     }
     .check_pool(pool)
     pool$busy <- TRUE
     on.exit(pool$busy <- FALSE, add = TRUE)
-    workers <- pool$workers
+    if (!auto) workers <- pool$workers
   }
   sample_info <- .get_sample_info(exp)
   if (!group_col %in% colnames(sample_info)) {

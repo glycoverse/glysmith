@@ -22,7 +22,8 @@
       }
       # Register S4 methods before inspecting an experiment on a fresh worker.
       loadNamespace("glyexp")
-      NULL
+      # A long local prefix can delay collection well past actual readiness.
+      as.numeric(Sys.time())
     },
     libs = libs,
     source_dir = source_dir,
@@ -32,13 +33,15 @@
 }
 
 .await_workers <- function(setup) {
-  for (result in mirai::collect_mirai(setup)) {
+  times <- mirai::collect_mirai(setup)
+  for (result in times) {
     if (mirai::is_error_value(result)) {
       cli::cli_abort(
         "Could not initialize a glysmith worker: {as.character(result)}"
       )
     }
   }
+  max(unlist(times, use.names = FALSE))
 }
 
 .submit_node <- function(node, wire, group_col, seed, rng, profile) {
