@@ -33,8 +33,11 @@ Suggests:
     glystats (>= 0.15.1),
     glyvis (>= 0.9.0),
     glymotif (>= 1.0.1),
+    mirai (>= 2.6.0),
+    parallelly,
+    ps,
+    pkgload,
     knitr,
-    withr,
     pROC,
     Rtsne,
     uwot,
@@ -78,6 +81,7 @@ Imports:
     S4Vectors,
     stringr,
     SummarizedExperiment,
-    tibble
+    tibble,
+    withr
 Depends: R (>= 4.1.0)
 VignetteBuilder: knitr

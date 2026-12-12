@@ -401,59 +401,54 @@ print.glysmith_blueprint <- function(x, ...) {
   )
 }
 
-run_blueprint <- function(blueprint, ctx, quiet = FALSE, on_progress = NULL) {
+.node_metadata <- function(node) {
+  list(
+    step = node$step$signature,
+    label = node$step$label,
+    parent = node$parent,
+    route = node$route
+  )
+}
+
+run_blueprint <- function(
+  blueprint,
+  ctx,
+  quiet = FALSE,
+  on_progress = NULL,
+  workers = 1L,
+  pool = NULL
+) {
   plan <- .compile_blueprint(blueprint)
   ctx$data$root <- ctx$data$exp
-  wires <- list(root = list(exp = ctx$data$root))
-  report_progress <- function(status, reason = NULL) {
-    if (is.null(on_progress)) {
-      return(invisible(NULL))
-    }
-    event <- c(
-      list(id = id, index = index, total = length(plan$nodes)),
-      metadata,
-      list(status = status, reason = reason)
-    )
-    on_progress(event)
+  keys <- .auto_keys(plan$nodes, ctx$data$root)
+  auto <- identical(workers, "auto")
+  if (auto) {
+    ctx$meta$execution <- .auto_estimate(plan$nodes, ctx$data$root, pool, keys)
+    workers <- ctx$meta$execution$workers
   }
-  for (index in seq_along(plan$nodes)) {
-    node <- plan$nodes[[index]]
+  results <- .run_nodes(
+    plan$nodes,
+    ctx$data$root,
+    ctx$group_col,
+    workers,
+    quiet,
+    on_progress,
+    pool,
+    keys,
+    auto
+  )
+
+  # Assemble in blueprint order, even if workers finished out of order.
+  for (node in plan$nodes) {
     id <- node$id
-    metadata <- list(
-      step = node$step$signature,
-      label = node$step$label,
-      parent = node$parent,
-      route = node$route
-    )
-    upstream <- wires[[node$parent]]
-    if (is.null(upstream)) {
-      res <- list(
-        status = "blocked",
-        reason = ctx$meta$nodes[[node$parent]]$reason
-      )
-    } else {
-      report_progress("running")
-      res <- tryCatch(
-        .connected_node(node, upstream, ctx$group_col),
-        error = function(e) {
-          list(status = "failed", reason = conditionMessage(e))
-        }
-      )
-    }
+    res <- results[[id]]
     ctx$meta$nodes[[id]] <- c(
-      metadata,
+      .node_metadata(node),
       list(status = res$status, reason = res$reason)
     )
-    report_progress(res$status, res$reason)
     if (res$status != "success") {
-      if (!quiet) {
-        cli::cli_alert_info(
-          "{id} {node$step$signature} {res$status}: {res$reason}"
-        )
-      }
       next
     }
-    wires[[id]] <- res$output
     if (!is.null(res$output)) {
       ctx$data[[id]] <- if (
         node$step$connected$produces %in% c("contrast", "omnibus")
@@ -480,6 +475,6 @@ run_blueprint <- function(blueprint, ctx, quiet = FALSE, on_progress = NULL) {
     ctx$meta$logs[[id]] <- res$logs
     ctx$meta$reports[[id]] <- res$report
   }
-  ctx$data["exp"] <- list(wires[[plan$main_exp]]$exp)
+  ctx$data["exp"] <- list(results[[plan$main_exp]]$output$exp)
   ctx
 }
