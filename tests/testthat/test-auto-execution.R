@@ -1,5 +1,8 @@
 test_that("auto runs unfamiliar and linear plans locally without trial runs", {
-  local_mocked_bindings(forge_pool = function(...) stop("unexpected pool"))
+  local_mocked_bindings(
+    forge_pool = function(...) stop("unexpected pool"),
+    .auto_capacity = function() stop("unexpected resource probe")
+  )
   exp <- glyexp::real_experiment2[1:4, 1:12]
   calls <- 0L
   probe <- step(
@@ -21,6 +24,7 @@ test_that("auto runs unfamiliar and linear plans locally without trial runs", {
 
   linear <- forge_analysis(exp, blueprint(probe), workers = "auto")
   expect_identical(linear$meta$execution$workers, 1L)
+  expect_identical(linear$meta$execution$reason, "linear blueprint")
   expect_identical(calls, 4L)
 })
 
@@ -103,6 +107,21 @@ test_that("auto preserves seeded draws when switching a shared pool on and off",
   again <- run()
   expect_true(all(pids(again) == Sys.getpid()))
   expect_identical(values(again), values(local))
+
+  # Mimic a lazy argument of a package constructor. Rebuild each plan so
+  # both evaluations receive an unforced promise.
+  make <- function(option) {
+    step("random_option", "Random option", function(ctx) {
+      ctx$tables$draw <- data.frame(option = option, value = stats::runif(1))
+      ctx
+    })
+  }
+  environment(make) <- asNamespace("glysmith")
+  bp <- blueprint(make(stats::runif(1)), make(stats::runif(1)))
+  draws <- run()$tables
+  count <- 2L
+  bp <- blueprint(make(stats::runif(1)), make(stats::runif(1)))
+  expect_identical(run()$tables, draws)
   close_pool(pool)
   expect_error(run(), "closed")
 })

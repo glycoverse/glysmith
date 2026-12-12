@@ -40,6 +40,9 @@
       saving = 0
     )
   }
+  if (!anyDuplicated(parents)) {
+    return(local_plan("linear blueprint"))
+  }
   if (
     length(duration) != length(parents) ||
       !is.finite(serial) ||
@@ -58,9 +61,6 @@
   while (length(ready) == 1L) {
     prefix <- prefix + duration[[ready]]
     ready <- children[[ready + 1L]]
-  }
-  if (!length(ready)) {
-    return(local_plan("linear blueprint"))
   }
   limit <- min(limit, 4L, sum(lengths(children) == 0L))
   if (limit < 2L) {
@@ -94,9 +94,15 @@
       # Estimate contention, dispatch and data transfer for unobserved steps.
       penalty <- 1.35 + 0.15 * (k - 2L)
       cost <- penalty * duration + 0.02 + 0.025 * input_mb
-      if (!cold && !is.null(remote)) {
-        known <- is.finite(remote) & remote >= 0
-        cost[known] <- remote[known]
+      if (!is.null(remote)) {
+        observed <- if (is.matrix(remote)) remote[, k - 1L] else remote
+        # Infinite cost marks an unmeasured plot transfer. The local
+        # prefix never transfers its result except as input to children.
+        known <- !is.na(observed) & observed >= 0
+        if (cold) {
+          observed <- pmax(observed, cost)
+        }
+        cost[known] <- observed[known]
       }
       # Allow one extra second for first use of step-specific packages.
       prefix +
@@ -107,6 +113,9 @@
     numeric(1)
   )
   best <- min(times)
+  if (!is.finite(best)) {
+    return(local_plan("unknown plot transfer costs"))
+  }
   # Prefer the smallest qualifying count within 5% of the fastest estimate.
   eligible <- which(serial - times > margin & times <= 1.05 * best)
   if (!length(eligible)) {

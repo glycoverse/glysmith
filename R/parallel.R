@@ -45,7 +45,6 @@
 }
 
 .submit_node <- function(node, wire, group_col, seed, rng, profile) {
-  node$step <- .worker_step(node$step)
   mirai::mirai(
     {
       # Preserve the caller's RNG kinds for steps with their own explicit seed.

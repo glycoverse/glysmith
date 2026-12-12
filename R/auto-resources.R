@@ -29,7 +29,7 @@
   )
 }
 
-.auto_limit <- function(nodes, exp, pool) {
+.auto_limit <- function(nodes, exp, pool, mb = .auto_input_mb(exp)) {
   parents <- purrr::map_chr(nodes, "parent")
   leaves <- sum(!names(nodes) %in% parents)
   if (leaves < 2L) {
@@ -62,7 +62,6 @@
 
   # Reserve 25% headroom and one retained result per node. Allow four
   # input-sized buffers per active worker for transfers and working copies.
-  mb <- .auto_input_mb(exp)
   available <- capacity$free_mb * 0.75 - length(nodes) * mb
   per_worker <- (if (is.null(pool)) 512 else 128) + 4 * mb
   limit <- min(

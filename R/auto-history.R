@@ -43,13 +43,12 @@
   unname(keys[-1L])
 }
 
-.auto_record <- function(key, elapsed, result, remote, input_mb) {
+.auto_record <- function(key, elapsed, result, kind, input_mb) {
   if (result$status != "success") {
     return(invisible(NULL))
   }
   records <- .auto_history$records
   entry <- records[[key]]
-  kind <- if (remote) "remote" else "local"
   entry[[kind]] <- utils::tail(c(entry[[kind]], elapsed), 5L)
   entry$plots <- length(result$plots) > 0L
   entry$input_mb <- input_mb
@@ -70,28 +69,37 @@
     stats::median(entry[[field]])
   }
   duration <- vapply(history, recent, 0, field = "local")
-  remote <- vapply(history, recent, 0, field = "remote")
-  limit <- .auto_limit(nodes, exp, pool)
+  # Don't inspect resources or measure the entire input when there is
+  # no opportunity to parallelize, or no serial baseline to compare with.
+  if (!anyDuplicated(parents) || anyNA(duration)) {
+    return(.auto_plan(parents, duration, 1L, 0))
+  }
+  setup <- .auto_setup(pool)
+  input_mb <- .auto_input_mb(exp)
+  limit <- .auto_limit(nodes, exp, pool, input_mb)
+  # A first use can include loading large optional packages. Keep those
+  # observations separate from steady state and match the concurrency.
+  ids <- purrr::map_chr(nodes, c("step", "id"))
+  first <- !ids %in% pool$seen
+  remote <- matrix(NA_real_, length(nodes), 3L)
+  for (k in 2:4) {
+    for (kind in c("first", "warm")) {
+      take <- if (kind == "first") first else !first
+      remote[take, k - 1L] <- vapply(
+        history[take],
+        recent,
+        0,
+        field = paste0(kind, k)
+      )
+    }
+  }
   # Plot environments can dominate transfer costs. Require an observed
   # round trip before estimating savings for a plot-producing step.
   plots <- vapply(history, function(x) isTRUE(x$plots), TRUE)
-  unknown_plot <- any(plots & is.na(remote))
-  if (unknown_plot) {
-    limit <- 1L
-  }
+  remote[plots & is.na(remote)] <- Inf
   size <- vapply(history, function(x) x$input_mb %||% 0, 0)
-  plan <- .auto_plan(
-    parents,
-    duration,
-    limit,
-    size,
-    .auto_setup(pool),
-    remote
-  )
-  if (unknown_plot && anyDuplicated(parents)) {
-    plan$reason <- "unknown plot transfer costs"
-  }
-  plan
+  size[parents == 0L] <- input_mb
+  .auto_plan(parents, duration, limit, size, setup, remote)
 }
 
 # A new pool pays the full startup cost. An existing pool may still be

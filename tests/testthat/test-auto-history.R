@@ -23,8 +23,8 @@ test_that("costs transfer across route names and seeds, with distinct inputs", {
 test_that("recording retains bounded local and remote histories only for success", {
   cache <- new.env(parent = emptyenv())
   local_mocked_bindings(.auto_history = cache)
-  record <- function(key, seconds, remote = FALSE, status = "success") {
-    .auto_record(key, seconds, list(status = status), remote, 2)
+  record <- function(key, seconds, kind = "local", status = "success") {
+    .auto_record(key, seconds, list(status = status), kind, 2)
   }
   for (status in c("failed", "skipped", "blocked")) {
     record("bad", 0, status = status)
@@ -33,9 +33,11 @@ test_that("recording retains bounded local and remote histories only for success
   for (i in 1:7) {
     record("a", i)
   }
-  record("a", 25, TRUE)
+  record("a", 25, "first2")
+  record("a", 9, "warm2")
   expect_identical(cache$records$a$local, 3:7)
-  expect_equal(cache$records$a$remote, 25)
+  expect_equal(cache$records$a$first2, 25)
+  expect_equal(cache$records$a$warm2, 9)
   for (i in 1:255) {
     record(paste0("test", i), 1)
   }
@@ -62,12 +64,15 @@ test_that("successful local analyses inform subsequent automatic decisions", {
   # Supply controlled timings, independent of machine load.
   cache$records[[keys[1]]]$local <- 10
   expect_identical(decide()$workers, 1L)
-  ready <- list(workers = 2L, setup = NULL)
+  ready <- list(workers = 2L, setup = NULL, seen = "probe")
   expect_identical(decide(ready)$workers, 2L)
   cache$records[[keys[1]]]$plots <- TRUE
   expect_identical(decide(ready)$workers, 1L)
-  cache$records[[keys[1]]]$remote <- 12
+  cache$records[[keys[1]]]$first2 <- 25
+  cache$records[[keys[1]]]$warm4 <- 25
+  cache$records[[keys[1]]]$warm2 <- 12
   expect_identical(decide(ready)$workers, 2L)
-  cache$records[[keys[1]]]$remote <- 25
+  expect_identical(decide(list(workers = 2L))$workers, 1L)
+  cache$records[[keys[1]]]$warm2 <- 25
   expect_identical(decide(ready)$workers, 1L)
 })

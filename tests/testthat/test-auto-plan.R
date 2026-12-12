@@ -33,6 +33,9 @@ test_that("estimates account for transfer costs and measured remote timings", {
   expect_equal(partial$parallel, plan(0)$parallel)
   cold <- c(spawn = 0.2, init = 6, close = 0.2)
   expect_identical(plan(0, cold, c(1, 1))$workers, 1L)
+  costly <- .auto_plan(c(0, 0), c(50, 50), 2, 0, cold, c(105, 20))
+  expect_identical(costly$workers, 1L)
+  expect_identical(plan(0, remote = c(Inf, NA))$workers, 1L)
 })
 
 test_that("simulated scheduling prioritizes newly ready descendants", {

@@ -27,11 +27,12 @@
   running <- list()
   parallel <- FALSE
   started <- numeric(length(nodes))
-  input_mb <- list(root = .auto_input_mb(exp))
+  seen <- pool$seen
   if (auto || workers > 1L) {
     # Assign seeds by index, before completion order can affect dispatch.
     rng <- RNGkind()
     seeds <- sample.int(.Machine$integer.max, length(nodes))
+    if (auto) settings <- sample.int(.Machine$integer.max, length(nodes))
   }
   if (workers > 1L) {
     if (is.null(pool)) {
@@ -41,6 +42,27 @@
       # On a callback error or interrupt, cancel this analysis only.
       on.exit(if (length(running)) mirai::stop_mirai(running), add = TRUE)
     }
+  }
+
+  start_node <- function(node, wire, index) {
+    # Lazy constructor arguments can themselves draw random values. Resolve
+    # them under the same seed locally and remotely, before the step's draw.
+    if (auto) {
+      node$step <- withr::with_seed(settings[[index]], .worker_step(node$step))
+    }
+    if (!parallel) {
+      if (!auto) {
+        return(.evaluate_node(node, wire, group_col))
+      }
+      return(withr::with_seed(
+        seeds[[index]],
+        .evaluate_node(node, wire, group_col)
+      ))
+    }
+    if (!auto) {
+      node$step <- .worker_step(node$step)
+    }
+    .submit_node(node, wire, group_col, seeds[[index]], rng, pool$profile)
   }
 
   progress <- function(index, status, reason = NULL) {
@@ -72,31 +94,13 @@
       } else {
         progress(index, "running")
         started[[index]] <- proc.time()[["elapsed"]]
-        if (!parallel) {
-          res <- if (auto) {
-            withr::with_seed(
-              seeds[[index]],
-              .evaluate_node(node, parent$output, group_col)
-            )
-          } else {
-            .evaluate_node(node, parent$output, group_col)
-          }
-        } else {
-          res <- tryCatch(
-            .submit_node(
-              node,
-              parent$output,
-              group_col,
-              seeds[[index]],
-              rng,
-              pool$profile
-            ),
-            error = .node_failure
-          )
-          if (mirai::is_mirai(res)) {
-            running[[node$id]] <- res
-            next
-          }
+        res <- tryCatch(
+          start_node(node, parent$output, index),
+          error = .node_failure
+        )
+        if (parallel && mirai::is_mirai(res)) {
+          running[[node$id]] <- res
+          next
         }
       }
     } else {
@@ -112,18 +116,17 @@
 
     if (res$status == "success") {
       elapsed <- proc.time()[["elapsed"]] - started[[index]]
-      if (is.null(input_mb[[node$parent]])) {
-        input_mb[[node$parent]] <- .auto_input_mb(
-          results[[node$parent]]$output$exp
-        )
+      kind <- "local"
+      if (parallel) {
+        id <- node$step$id
+        kind <- paste0(if (id %in% seen) "warm" else "first", workers)
+        pool$seen <- union(pool$seen, id)
       }
-      .auto_record(
-        keys[[index]],
-        elapsed,
-        res,
-        parallel,
-        input_mb[[node$parent]]
-      )
+      # Avoid walking the full object graph while recording ordinary runs.
+      mb <- 8 * prod(dim(results[[node$parent]]$output$exp)) / 1e6
+      if (!parallel || workers <= 4L) {
+        .auto_record(keys[[index]], elapsed, res, kind, mb)
+      }
     }
     results[[node$id]] <- res
     progress(index, res$status, res$reason)
