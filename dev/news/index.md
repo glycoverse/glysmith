@@ -2,6 +2,8 @@
 
 ## glysmith (development version)
 
+## glysmith 0.15.0
+
 ### Breaking changes
 
 - [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md),
