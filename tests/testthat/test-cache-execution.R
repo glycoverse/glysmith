@@ -49,13 +49,16 @@ test_that("automatic planning combines pending children of separate cached paren
   # Teach the planner the duration of both children without caching them.
   invisible(forge_analysis(exp, bp))
   invisible(forge_analysis(exp, parents, cache = cache))
+  for (key in names(history$records)) {
+    history$records[[key]]$local <- 0.1
+  }
   result <- forge_analysis(exp, bp, cache = cache, workers = "auto")
   expect_identical(
     unname(vapply(result$meta$nodes, "[[", logical(1), "cached")),
     c(TRUE, FALSE, TRUE, FALSE)
   )
   expect_identical(result$meta$execution$workers, 1L)
-  expect_true(is.finite(result$meta$execution$serial))
+  expect_equal(result$meta$execution$serial, 0.2)
   expect_identical(result$data, forge_analysis(exp, bp)$data)
 })
 

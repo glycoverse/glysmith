@@ -48,7 +48,7 @@
 
   args <- .step_bindings(fn, for_cache = TRUE)
   if (is.function(args$motifs)) {
-    args$motifs <- .cache_callback(args$motifs, exp, id)
+    args$motifs <- rlang::hash(.cache_callback(args$motifs, exp, id))
   }
   if ("predicates" %in% names(args)) {
     columns <- if (id == "filter_col") {
@@ -65,6 +65,37 @@
     stop("Untracked setting")
   }
   list(body(fn), args)
+}
+
+# A symbol can forward a promise through several constructor frames.
+# Inspect it without evaluating user code or drawing from the caller's RNG.
+.cache_check_binding <- function(name, env, depth = 0L) {
+  while (!exists(name, env, inherits = FALSE)) {
+    env <- parent.env(env)
+  }
+  if (bindingIsActive(name, env)) {
+    stop("Active binding")
+  }
+  if (isNamespace(env) || !rlang::env_binding_are_lazy(env, name)) {
+    return()
+  }
+  if (depth > 32L) {
+    stop("Unresolved promise")
+  }
+  arg <- eval(rlang::call2("enquo0", as.name(name), .ns = "rlang"), env)
+  .cache_check_argument(arg, depth)
+}
+
+.cache_check_argument <- function(arg, depth = 0L) {
+  expr <- rlang::quo_get_expr(arg)
+  env <- rlang::quo_get_env(arg)
+  if (is.symbol(expr)) {
+    .cache_check_binding(as.character(expr), env, depth + 1L)
+  } else if (
+    is.call(expr) && !identical(parent.env(env), asNamespace("glysmith"))
+  ) {
+    stop("Unevaluated user expression")
+  }
 }
 
 # A closure in a user's environment may read mutable state that is absent
@@ -111,6 +142,7 @@
       if (name %in% columns) {
         return(NULL)
       }
+      .cache_check_binding(name, env)
       return(get(name, env, inherits = TRUE))
     }
     if (!is.call(x)) {
@@ -118,6 +150,7 @@
     }
     if (rlang::is_call(x, "$", n = 2L) && is.symbol(x[[3L]])) {
       if (identical(x[[2L]], quote(.env))) {
+        .cache_check_binding(as.character(x[[3L]]), env)
         return(get(as.character(x[[3L]]), env, inherits = TRUE))
       }
       if (identical(x[[2L]], quote(.data))) return(NULL)

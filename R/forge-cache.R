@@ -46,6 +46,7 @@ forge_cache <- function() {
 clear_cache <- function(cache) {
   .check_cache(cache)
   cache$entries <- list()
+  cache$root <- NULL
   invisible(NULL)
 }
 
@@ -81,7 +82,7 @@ print.glysmith_cache <- function(x, ...) {
     return(results)
   }
   results$root$key <- rlang::hash(list(exp, group_col, RNGkind()))
-  if (!length(cache$entries)) {
+  if (!length(cache$entries) || !identical(cache$root, results$root$key)) {
     return(results)
   }
 
@@ -103,5 +104,6 @@ print.glysmith_cache <- function(x, ...) {
   for (res in results[names(results) != "root"]) {
     if (!is.null(res$key)) entries[[res$key]] <- res
   }
+  cache$root <- results$root$key
   cache$entries <- entries
 }

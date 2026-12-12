@@ -50,6 +50,9 @@
   running <- list()
   parallel <- FALSE
   started <- numeric(length(nodes))
+  if (use_cache) {
+    cache_keys <- vector("list", length(nodes))
+  }
   seen <- pool$seen
   if (auto || workers > 1L) {
     # Assign seeds by index, before completion order can affect dispatch.
@@ -103,6 +106,11 @@
         res <- list(status = "blocked", reason = parent$reason)
       } else {
         progress(index, "running")
+        # A file or filter binding could change while a worker is running.
+        # Capture its input before dispatch, never on collecting the result.
+        if (use_cache) {
+          cache_keys[index] <- list(.cache_key(node$step, parent))
+        }
         started[[index]] <- proc.time()[["elapsed"]]
         res <- tryCatch(
           start_node(node, parent$output, index),
@@ -137,9 +145,7 @@
       if (!parallel || workers <= 4L) {
         .auto_record(keys[[index]], elapsed, res, kind, mb)
       }
-      if (use_cache) {
-        res$key <- .cache_key(node$step, results[[node$parent]])
-      }
+      if (use_cache) res$key <- cache_keys[[index]]
     }
     results[[node$id]] <- res
     progress(index, res$status, res$reason)

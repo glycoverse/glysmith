@@ -184,3 +184,55 @@ test_that("a cache is private to one call and survives an interrupted edit", {
   cache$owner <- -1L
   expect_error(forge_analysis(exp, bp, cache = cache), "different R session")
 })
+
+test_that("explicit imputation seeds distinguish otherwise identical steps", {
+  skip_if_not_installed("glyclean", "0.17.1")
+  exp <- glyexp::real_experiment2[1:6, 1:12]
+  cache <- forge_cache()
+  make <- function(seed) {
+    blueprint(
+      step_filter_row() |>
+        step_impute(method = "min_prob", seed = seed) |>
+        step_filter_col()
+    )
+  }
+  a <- forge_analysis(exp, make(1), cache = cache)
+  b <- forge_analysis(exp, make(1), cache = cache)
+  c <- forge_analysis(exp, make(2), cache = cache)
+  expect_identical(a$meta$nodes$node_2$step, c$meta$nodes$node_2$step)
+  expect_true(all(cache_hits(b)))
+  expect_identical(cache_hits(c), c(TRUE, FALSE, FALSE))
+  expect_identical(c$exp, forge_analysis(exp, make(2))$exp)
+})
+
+test_that("matching does not evaluate lazy calls on blocked steps or before their seeds", {
+  cache <- forge_cache()
+  exp <- glyexp::real_experiment2[1:4, 1:12]
+  invisible(forge_analysis(exp, blueprint(step_filter_col()), cache = cache))
+  calls <- 0L
+  draw <- function() {
+    calls <<- calls + 1L
+    stats::runif(1)
+  }
+  make <- function(option) blueprint(step_ident_overview(count_struct = option))
+  local_mocked_bindings(
+    .run_ident_overview = function(ctx, count_struct) {
+      ctx_add_table(ctx, "summary", data.frame(item = "test", n = count_struct))
+    }
+  )
+  run <- function(cache = NULL) {
+    withr::with_seed(
+      10L,
+      forge_analysis(exp, make(draw()), workers = "auto", cache = cache)
+    )
+  }
+  expect_identical(run(cache)$tables, run()$tables)
+  expect_identical(calls, 2L)
+  blocked <- blueprint(
+    step_filter_row(NULL, missing_col == 0) |>
+      step_ident_overview(count_struct = draw())
+  )
+  b <- suppressMessages(forge_analysis(exp, blocked, cache = cache))
+  expect_identical(b$meta$nodes$node_2$status, "blocked")
+  expect_identical(calls, 2L)
+})

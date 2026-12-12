@@ -68,18 +68,18 @@
   refs <- all.names(body(fn))
   keys <- intersect(refs, ls(env))
   if (for_cache) {
-    # Never run a lazy user expression (e.g. a random draw) just to look
-    # for a hit. The real evaluation will resolve it under the node seed.
-    for (key in keys[rlang::env_binding_are_lazy(env, keys)]) {
-      expr <- do.call("substitute", list(as.name(key), env))
-      if (is.call(expr) && !rlang::is_call(expr, "::")) {
-        stop("Unevaluated expression")
-      }
+    for (key in keys) {
+      .cache_check_binding(key, env)
     }
   }
   values <- mget(keys, envir = env, inherits = FALSE)
   if ("..." %in% refs && exists("...", env, inherits = FALSE)) {
-    values$... <- eval(quote(list(...)), env)
+    if (for_cache) {
+      for (arg in eval(quote(rlang::enquos0(...)), env)) {
+        .cache_check_argument(arg)
+      }
+    }
+    values[["..."]] <- eval(quote(list(...)), env)
   }
   values
 }

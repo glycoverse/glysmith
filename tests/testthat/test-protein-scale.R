@@ -194,3 +194,23 @@ test_that("transformed protein files use the same scale for CSV TSV and RDS", {
     expect_identical(glyexp::get_scale(actual$data$exp), "log10")
   }
 })
+
+test_that("replacing a protein file at the same path invalidates its branch", {
+  skip_if_not_installed("glyclean", "0.17.1")
+  d <- protein_step_fixture()
+  path <- withr::local_tempfile(fileext = ".rds")
+  saveRDS(d$pro, path)
+  bp <- blueprint(
+    step_adjust_protein(pro_expr_path = path) |> step_filter_col()
+  )
+  cache <- forge_cache()
+  run <- function() forge_analysis(d$exp, bp, cache = cache)
+  original <- run()
+  expect_true(run()$meta$nodes$node_2$cached)
+  saveRDS(d$pro * 2, path)
+  changed <- run()
+  expect_false(changed$meta$nodes$node_1$cached)
+  expect_false(changed$meta$nodes$node_2$cached)
+  expect_false(identical(changed$exp, original$exp))
+  expect_identical(changed$exp, forge_analysis(d$exp, bp)$exp)
+})
