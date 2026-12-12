@@ -4,7 +4,12 @@
 \alias{forge_analysis}
 \title{Perform the Whole Analysis Pipeline}
 \usage{
-forge_analysis(exp, blueprint = blueprint_default(), group_col = "group")
+forge_analysis(
+  exp,
+  blueprint = blueprint_default(),
+  group_col = "group",
+  on_progress = NULL
+)
 }
 \arguments{
 \item{exp}{A \code{\link[glyexp:GlycomicSE]{glyexp::GlycomicSE()}} or \code{\link[glyexp:GlycoproteomicSE]{glyexp::GlycoproteomicSE()}} object.}
@@ -13,6 +18,16 @@ forge_analysis(exp, blueprint = blueprint_default(), group_col = "group")
 
 \item{group_col}{Column name of group information in the sample information.
 Used for various analyses. Default is "group".}
+
+\item{on_progress}{Optional function called synchronously with one named
+list per progress event. Each event contains the node \code{id}, its one-based
+\code{index} in the execution plan, the \code{total} number of nodes, and the same
+\code{step}, \code{label}, \code{parent}, \code{route}, \code{status} and \code{reason} fields as
+\code{meta$nodes[[id]]}. A \code{"running"} event precedes evaluation, including
+condition checks. Each node has one final event with status \code{"success"},
+\code{"failed"}, \code{"skipped"} or \code{"blocked"}. Blocked nodes emit only the
+final event. Retries occur within a single pair of events. The callback's
+return value is ignored. Callback errors stop the analysis.}
 }
 \value{
 A \code{glysmith_result} object, with the following components:
@@ -37,6 +52,13 @@ with keys like \code{tables$node_1__summary}.
 This function performs a comprehensive analysis for group comparison.
 }
 \examples{
+bp <- blueprint(subset = step_filter_col(NULL, group \%in\% c("H", "C")))
+result <- forge_analysis(
+  glyexp::real_experiment2,
+  bp,
+  on_progress = function(event) message(event$id, " ", event$status)
+)
+
 \dontrun{
 exp <- glyexp::real_experiment2
 result <- forge_analysis(exp)
