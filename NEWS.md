@@ -2,7 +2,7 @@
 
 ## Breaking changes
 
-* `forge_analysis()`, `inquire_blueprint()`, and `modify_blueprint()` no longer accept `glyexp::experiment()` inputs. Use a `GlycomicSE` or `GlycoproteomicSE` object.
+* `forge_analysis()`, `inquire_blueprint()`, and `modify_blueprint()` no longer accept `glyexp::experiment()` inputs. Use a `GlycomicSE` or `GlycoproteomicSE` object. (#52)
 
 # glysmith 0.14.0
 
