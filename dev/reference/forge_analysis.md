@@ -5,7 +5,12 @@ This function performs a comprehensive analysis for group comparison.
 ## Usage
 
 ``` r
-forge_analysis(exp, blueprint = blueprint_default(), group_col = "group")
+forge_analysis(
+  exp,
+  blueprint = blueprint_default(),
+  group_col = "group",
+  on_progress = NULL
+)
 ```
 
 ## Arguments
@@ -27,6 +32,19 @@ forge_analysis(exp, blueprint = blueprint_default(), group_col = "group")
 
   Column name of group information in the sample information. Used for
   various analyses. Default is "group".
+
+- on_progress:
+
+  Optional function called synchronously with one named list per
+  progress event. Each event contains the node `id`, its one-based
+  `index` in the execution plan, the `total` number of nodes, and the
+  same `step`, `label`, `parent`, `route`, `status` and `reason` fields
+  as `meta$nodes[[id]]`. A `"running"` event precedes evaluation,
+  including condition checks. Each node has one final event with status
+  `"success"`, `"failed"`, `"skipped"` or `"blocked"`. Blocked nodes
+  emit only the final event. Retries occur within a single pair of
+  events. The callback's return value is ignored. Callback errors stop
+  the analysis.
 
 ## Value
 
@@ -59,6 +77,15 @@ A `glysmith_result` object, with the following components:
 ## Examples
 
 ``` r
+bp <- blueprint(subset = step_filter_col(NULL, group %in% c("H", "C")))
+result <- forge_analysis(
+  glyexp::real_experiment2,
+  bp,
+  on_progress = function(event) message(event$id, " ", event$status)
+)
+#> node_1 running
+#> node_1 success
+
 if (FALSE) { # \dontrun{
 exp <- glyexp::real_experiment2
 result <- forge_analysis(exp)

@@ -2,6 +2,10 @@
 
 ## glysmith (development version)
 
+- [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md)
+  gains an optional `on_progress` callback that reports each blueprint
+  step as it starts and finishes. (#55)
+
 ## glysmith 0.15.1
 
 ### Bug fixes
