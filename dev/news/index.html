@@ -39,6 +39,12 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="glysmith-development-version">glysmith (development version)<a class="anchor" aria-label="anchor" href="#glysmith-development-version"></a></h2>
 <ul><li>
+<code>forge_analysis(workers = "auto")</code> uses recent step timings and available resources to choose between local execution and up to four workers, including in a reusable pool. Inspect <code>result$meta$execution</code> for the decision and estimated savings. (#57)</li>
+<li>
+<code><a href="../reference/forge_pool.html">forge_pool()</a></code> and <code><a href="../reference/forge_pool.html">close_pool()</a></code> let you reuse local workers across calls to <code><a href="../reference/forge_analysis.html">forge_analysis()</a></code> with the new <code>pool</code> argument. (#57)</li>
+<li>
+<code><a href="../reference/forge_analysis.html">forge_analysis()</a></code> now runs independent steps in parallel when <code>workers</code> is greater than one and keeps results in blueprint order. (#57)</li>
+<li>
 <code><a href="../reference/forge_analysis.html">forge_analysis()</a></code> gains an optional <code>on_progress</code> callback that reports each blueprint step as it starts and finishes. (#55)</li>
 </ul></div>
     <div class="section level2">
@@ -53,7 +59,7 @@
 <div class="section level3">
 <h3 id="breaking-changes-0-15-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-15-0"></a></h3>
 <ul><li>
-<code><a href="../reference/forge_analysis.html">forge_analysis()</a></code>, <code><a href="../reference/inquire_blueprint.html">inquire_blueprint()</a></code>, and <code><a href="../reference/modify_blueprint.html">modify_blueprint()</a></code> no longer accept <code><a href="https://glycoverse.github.io/glyexp/reference/experiment.html" class="external-link">glyexp::experiment()</a></code> inputs. Use a <code>GlycomicSE</code> or <code>GlycoproteomicSE</code> object. (#52)</li>
+<code><a href="../reference/forge_analysis.html">forge_analysis()</a></code>, <code><a href="../reference/inquire_blueprint.html">inquire_blueprint()</a></code>, and <code><a href="../reference/modify_blueprint.html">modify_blueprint()</a></code> no longer accept <code>glyexp::experiment()</code> inputs. Use a <code>GlycomicSE</code> or <code>GlycoproteomicSE</code> object. (#52)</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -139,7 +145,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.12.1" id="glysmith-0121">glysmith 0.12.1<a class="anchor" aria-label="anchor" href="#glysmith-0121"></a></h2>
 <ul><li>
-<code><a href="../reference/forge_analysis.html">forge_analysis()</a></code> and workflow steps now natively support <code>GlycomicSE</code> and <code>GlycoproteomicSE</code> inputs while retaining <code><a href="https://glycoverse.github.io/glyexp/reference/experiment.html" class="external-link">experiment()</a></code> compatibility across supported <code>glyexp</code> versions. (#22)</li>
+<code><a href="../reference/forge_analysis.html">forge_analysis()</a></code> and workflow steps now natively support <code>GlycomicSE</code> and <code>GlycoproteomicSE</code> inputs while retaining <code>experiment()</code> compatibility across supported <code>glyexp</code> versions. (#22)</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.12.0" id="glysmith-0120">glysmith 0.12.0<a class="anchor" aria-label="anchor" href="#glysmith-0120"></a></h2>
@@ -362,7 +368,7 @@
 <li>
 <code><a href="../reference/inquire_blueprint.html">inquire_blueprint()</a></code> now prints an LLM-generated explanation to the console before returning the blueprint.</li>
 <li>
-<code><a href="../reference/inquire_blueprint.html">inquire_blueprint()</a></code> now supports an <code>exp</code> argument, accepting a <code><a href="https://glycoverse.github.io/glyexp/reference/experiment.html" class="external-link">glyexp::experiment()</a></code> object, to provide more accurate, context-aware suggestions.</li>
+<code><a href="../reference/inquire_blueprint.html">inquire_blueprint()</a></code> now supports an <code>exp</code> argument, accepting a <code>glyexp::experiment()</code> object, to provide more accurate, context-aware suggestions.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="minor-improvements-and-bug-fixes-0-3-0">Minor improvements and bug fixes<a class="anchor" aria-label="anchor" href="#minor-improvements-and-bug-fixes-0-3-0"></a></h3>

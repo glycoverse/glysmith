@@ -2,6 +2,19 @@
 
 ## glysmith (development version)
 
+- `forge_analysis(workers = "auto")` uses recent step timings and
+  available resources to choose between local execution and up to four
+  workers, including in a reusable pool. Inspect `result$meta$execution`
+  for the decision and estimated savings. (#57)
+- [`forge_pool()`](https://glycoverse.github.io/glysmith/dev/reference/forge_pool.md)
+  and
+  [`close_pool()`](https://glycoverse.github.io/glysmith/dev/reference/forge_pool.md)
+  let you reuse local workers across calls to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md)
+  with the new `pool` argument. (#57)
+- [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md)
+  now runs independent steps in parallel when `workers` is greater than
+  one and keeps results in blueprint order. (#57)
 - [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md)
   gains an optional `on_progress` callback that reports each blueprint
   step as it starts and finishes. (#55)
@@ -23,9 +36,8 @@
   [`inquire_blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/inquire_blueprint.md),
   and
   [`modify_blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/modify_blueprint.md)
-  no longer accept
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  inputs. Use a `GlycomicSE` or `GlycoproteomicSE` object. (#52)
+  no longer accept `glyexp::experiment()` inputs. Use a `GlycomicSE` or
+  `GlycoproteomicSE` object. (#52)
 
 ## glysmith 0.14.0
 
@@ -203,9 +215,8 @@
 
 - [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md)
   and workflow steps now natively support `GlycomicSE` and
-  `GlycoproteomicSE` inputs while retaining
-  [`experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  compatibility across supported `glyexp` versions. (#22)
+  `GlycoproteomicSE` inputs while retaining `experiment()` compatibility
+  across supported `glyexp` versions. (#22)
 
 ## glysmith 0.12.0
 
@@ -532,8 +543,7 @@
   now prints an LLM-generated explanation to the console before
   returning the blueprint.
 - [`inquire_blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/inquire_blueprint.md)
-  now supports an `exp` argument, accepting a
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
+  now supports an `exp` argument, accepting a `glyexp::experiment()`
   object, to provide more accurate, context-aware suggestions.
 
 ### Minor improvements and bug fixes

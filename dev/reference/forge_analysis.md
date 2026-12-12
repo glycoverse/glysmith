@@ -9,7 +9,9 @@ forge_analysis(
   exp,
   blueprint = blueprint_default(),
   group_col = "group",
-  on_progress = NULL
+  on_progress = NULL,
+  workers = 1L,
+  pool = NULL
 )
 ```
 
@@ -46,6 +48,25 @@ forge_analysis(
   events. The callback's return value is ignored. Callback errors stop
   the analysis.
 
+- workers:
+
+  A positive integer or `"auto"`. The default, `1L`, runs steps
+  sequentially in the current R session. Higher values allow up to that
+  many local R workers to run independent steps concurrently. Use
+  `"auto"` to let glysmith decide whether to use up to four workers.
+  Parallel execution requires the optional package `mirai` (\>= 2.6.0).
+  Automatic selection also uses `parallelly` and `ps` to check available
+  resources.
+
+- pool:
+
+  Optional reusable pool created by
+  [`forge_pool()`](https://glycoverse.github.io/glysmith/dev/reference/forge_pool.md).
+  Omit `workers` to use the pool directly or set `workers = "auto"` to
+  let glysmith use some or all of the workers or run locally. The pool
+  stays open until you call
+  [`close_pool()`](https://glycoverse.github.io/glysmith/dev/reference/forge_pool.md).
+
 ## Value
 
 A `glysmith_result` object, with the following components:
@@ -72,7 +93,38 @@ A `glysmith_result` object, with the following components:
 
   - `logs`: the messages and outputs from each step.
 
+  - `execution`: for `workers = "auto"` only, the selected `workers`
+    (one means local), a `reason`, and estimated seconds for `serial`,
+    the best parallel candidate (`parallel`) and the selected time
+    saving (`saving`). Unavailable estimates are `NA`.
+
 - `blueprint`: the blueprint used for the analysis.
+
+## Details
+
+Independent entry routes and branches created by
+[`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
+or [`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
+can run concurrently. A step becomes eligible as soon as its parent
+succeeds. Steps before the first split run in the current session while
+workers load packages. A linear blueprint uses no workers. Each worker
+receives a copy of its input. Without a pool, workers start and stop
+within this call.
+
+With `workers = "auto"`, glysmith estimates the cost of each branch
+using recent successful steps in this R session, including manual runs.
+It runs locally when timings or resource information are missing, or
+when the estimated savings are too small to justify parallel execution.
+The decision is made once per call. No extra trial analysis is run. See
+[`vignette("blueprint")`](https://glycoverse.github.io/glysmith/dev/articles/blueprint.md)
+for the decision rules.
+
+In parallel, `on_progress` runs in the calling session and events for
+different nodes may interleave. Indices and returned results retain
+blueprint order. Use [`set.seed()`](https://rdrr.io/r/base/Random.html)
+before the call for reproducible random draws. Automatic mode assigns
+seeds by node index for both local and parallel execution. Explicit
+worker counts can use different random draws.
 
 ## Examples
 
@@ -85,10 +137,30 @@ result <- forge_analysis(
 )
 #> node_1 running
 #> node_1 success
+branches <- blueprint(step_filter_col(NULL, group == "H"),
+                      step_filter_col(NULL, group == "C"))
+fit <- forge_analysis(glyexp::real_experiment2, branches, workers = "auto")
+fit$meta$execution
+#> $workers
+#> [1] 1
+#> 
+#> $reason
+#> [1] "insufficient timing history"
+#> 
+#> $serial
+#> [1] NA
+#> 
+#> $parallel
+#> [1] NA
+#> 
+#> $saving
+#> [1] 0
+#> 
 
 if (FALSE) { # \dontrun{
 exp <- glyexp::real_experiment2
 result <- forge_analysis(exp)
 print(result)
+result <- forge_analysis(exp, workers = 2)
 } # }
 ```

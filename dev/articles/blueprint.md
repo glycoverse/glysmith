@@ -189,6 +189,137 @@ was skipped, the main experiment is `NULL`. Significant-variable
 boxplots with more than 25 retained rows require unique fitted variable
 names for ranking.
 
+## Run independent steps in parallel
+
+By default,
+[`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md)
+runs one step at a time. Install `mirai` (\>= 2.6.0) and set `workers`
+to the maximum number of local R processes you want to use for analysis.
+
+``` r
+
+bp <- blueprint(
+  step_preprocess() |>
+    fork(
+      scores = step_pca(),
+      differential = step_dea_limma() |> step_volcano()
+    )
+)
+set.seed(123)
+result <- forge_analysis(
+  glyexp::real_experiment2,
+  bp,
+  workers = 2,
+  on_progress = function(event) message(event$id, " ", event$status)
+)
+```
+
+Preprocessing runs once in the main session while the workers load
+packages. PCA and limma can then run together. If limma finishes first,
+the volcano plot can start while PCA is still running. Independent
+top-level routes and side branches created with
+[`br()`](https://glycoverse.github.io/glysmith/dev/reference/br.md)
+follow the same rule. The progress callback runs in your R session.
+Events can arrive out of order, so use `event$id` to track each step.
+The result always follows the printed blueprint order.
+
+Workers receive copies of their inputs, and starting R sessions takes
+time. Use a small worker count for large experiments or steps that
+already use multiple threads. A linear route runs in your current
+session. For parallel runs, use package-qualified functions in filter
+expressions and inject external values with `!!`, for example
+`step_filter_col(NULL, .sample %in% !!ids)`. Each worker task gets a
+separate random seed, so setting a seed reproduces a parallel run even
+if steps finish in a different order. Random draws can differ from a
+sequential run.
+
+### Choose a worker count automatically
+
+Use `workers = "auto"` when you run related blueprints repeatedly.
+Install `mirai` (\>= 2.6.0), `parallelly` and `ps` to enable automatic
+parallel execution. Without them, automatic mode runs locally.
+
+``` r
+
+bp <- blueprint(
+  step_remove() |>
+    fork(
+      step_impute(method = "miss_forest", seed = 123),
+      step_impute(method = "miss_forest", seed = 124)
+    )
+)
+result <- forge_analysis(glyexp::real_experiment2, bp, workers = "auto")
+result$meta$execution
+```
+
+The first call with unfamiliar steps runs locally. Subsequent calls can
+use recent timings from successful steps, including explicit serial
+runs. The history is limited to this R session. The planner compares the
+input size, group counts, sampled missingness, step settings and
+upstream operations. Each call computes its own results once. A
+different input or an unmeasured plot transfer can lead to another local
+run.
+
+Before starting any workers, glysmith estimates how soon branches can
+run and how long the longest dependency path will take. It allows for
+startup, data transfer, memory, CPU limits and internal threads. A long
+common prefix can cover part of startup. Two expensive branches of
+similar duration are good candidates. A long step paired with a quick
+filter offers little overlap.
+
+Automatic mode considers up to four workers and respects the size of a
+supplied pool. The predicted saving must exceed 15% of the serial
+estimate and 0.5 seconds for a ready pool or 2 seconds for a new or
+initializing pool. Among qualifying counts within 5% of the fastest
+estimate, it chooses the smallest. Estimates can change with machine
+load and package initialization. Use `result$meta$execution$workers` to
+check the choice and `result$meta$execution$reason` to see why. The
+other fields are estimates in seconds. A candidate ruled out early may
+have no time estimate.
+
+Set the same seed before each automatic run to reproduce per-node random
+draws when the selected worker count changes. Switching to an explicit
+worker count can change those draws.
+
+### Reuse workers for several blueprints
+
+When comparing several analyses in one R session, create a pool once and
+pass it to each call. The example below compares two ways to analyze the
+same preprocessed experiment. Each blueprint runs to completion before
+the next one starts. The pool runs independent steps within each
+blueprint.
+
+``` r
+
+compare_fits <- function(exp) {
+  pool <- forge_pool(workers = 2)
+  on.exit(close_pool(pool), add = TRUE)
+  cleaned <- cast_exp(forge_analysis(exp, blueprint(step_preprocess())))
+  plans <- list(
+    contrasts = blueprint(step_pca(), step_dea_limma()),
+    omnibus = blueprint(step_pca(), step_dea_anova())
+  )
+  lapply(plans, function(bp) forge_analysis(cleaned, bp, pool = pool))
+}
+
+results <- compare_fits(glyexp::real_experiment2)
+```
+
+Workers load glysmith and glyexp while preprocessing runs in the main
+session. Subsequent calls reuse those R processes and their loaded
+packages. Both blueprints compute PCA independently. To share a
+calculation, put it upstream of a
+[`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
+or pass its result explicitly, as with `cleaned` above.
+
+Omit `workers` when passing `pool` to use the available workers
+directly. To decide separately for each blueprint, use
+`forge_analysis(cleaned, bp, pool = pool, workers = "auto")` in the
+loop. An analysis that stays local leaves the pool available for the
+next call. If you create the pool interactively, call `close_pool(pool)`
+when you finish to free the workers and their memory. For a single run,
+`workers = 2` manages startup and cleanup automatically.
+
 ## Select variables and samples
 
 An experiment has one assay row per variable and one assay column per

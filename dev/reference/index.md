@@ -17,6 +17,9 @@
   : Check glysmith dependencies for a blueprint
 - [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md)
   : Perform the Whole Analysis Pipeline
+- [`forge_pool()`](https://glycoverse.github.io/glysmith/dev/reference/forge_pool.md)
+  [`close_pool()`](https://glycoverse.github.io/glysmith/dev/reference/forge_pool.md)
+  : Reuse local R workers across analyses
 - [`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
   : Fan out from the current blueprint output
 - [`inquire_blueprint()`](https://glycoverse.github.io/glysmith/dev/reference/inquire_blueprint.md)

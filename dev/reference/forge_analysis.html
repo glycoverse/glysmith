@@ -47,7 +47,9 @@
 <span>  <span class="va">exp</span>,</span>
 <span>  blueprint <span class="op">=</span> <span class="fu"><a href="blueprint_default.html">blueprint_default</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  group_col <span class="op">=</span> <span class="st">"group"</span>,</span>
-<span>  on_progress <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  on_progress <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  workers <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  pool <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -79,6 +81,22 @@ condition checks. Each node has one final event with status <code>"success"</cod
 final event. Retries occur within a single pair of events. The callback's
 return value is ignored. Callback errors stop the analysis.</p></dd>
 
+
+<dt id="arg-workers">workers<a class="anchor" aria-label="anchor" href="#arg-workers"></a></dt>
+<dd><p>A positive integer or <code>"auto"</code>. The default, <code>1L</code>, runs steps sequentially
+in the current R session. Higher values allow up to that many local R
+workers to run independent steps concurrently. Use <code>"auto"</code> to let
+glysmith decide whether to use up to four workers. Parallel execution
+requires the optional package <code>mirai</code> (&gt;= 2.6.0). Automatic selection
+also uses <code>parallelly</code> and <code>ps</code> to check available resources.</p></dd>
+
+
+<dt id="arg-pool">pool<a class="anchor" aria-label="anchor" href="#arg-pool"></a></dt>
+<dd><p>Optional reusable pool created by <code><a href="forge_pool.html">forge_pool()</a></code>. Omit
+<code>workers</code> to use the pool directly or set <code>workers = "auto"</code> to let
+glysmith use some or all of the workers or run locally. The pool stays
+open until you call <code><a href="forge_pool.html">close_pool()</a></code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -92,9 +110,32 @@ with keys like <code>tables$node_1__summary</code>.</p></li>
 <li><p><code>steps</code>: a character vector of the steps of the analysis.</p></li>
 <li><p><code>nodes</code>: each step's producer, route, status and reason.</p></li>
 <li><p><code>logs</code>: the messages and outputs from each step.</p></li>
+<li><p><code>execution</code>: for <code>workers = "auto"</code> only, the selected <code>workers</code>
+(one means local), a <code>reason</code>, and estimated seconds for <code>serial</code>,
+the best parallel candidate (<code>parallel</code>) and the selected time
+saving (<code>saving</code>). Unavailable estimates are <code>NA</code>.</p></li>
 </ul></li>
 <li><p><code>blueprint</code>: the blueprint used for the analysis.</p></li>
 </ul></div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Independent entry routes and branches created by <code><a href="fork.html">fork()</a></code> or <code><a href="br.html">br()</a></code> can
+run concurrently. A step becomes eligible as soon as its parent succeeds.
+Steps before the first split run in the current session while workers load
+packages. A linear blueprint uses no workers. Each worker receives a copy
+of its input. Without a pool, workers start and stop within this call.</p>
+<p>With <code>workers = "auto"</code>, glysmith estimates the cost of each branch using
+recent successful steps in this R session, including manual runs.
+It runs locally when timings or resource information are missing, or
+when the estimated savings are too small to justify parallel execution.
+The decision is made once per call. No extra trial analysis is run.
+See <code><a href="../articles/blueprint.html">vignette("blueprint")</a></code> for the decision rules.</p>
+<p>In parallel, <code>on_progress</code> runs in the calling session and events for
+different nodes may interleave. Indices and returned results retain
+blueprint order. Use <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the call for reproducible random
+draws. Automatic mode assigns seeds by node index for both local and
+parallel execution. Explicit worker counts can use different random draws.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -106,11 +147,31 @@ with keys like <code>tables$node_1__summary</code>.</p></li>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> node_1 running</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> node_1 success</span>
+<span class="r-in"><span><span class="va">branches</span> <span class="op">&lt;-</span> <span class="fu"><a href="blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="step_filter_col.html">step_filter_col</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="va">group</span> <span class="op">==</span> <span class="st">"H"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                      <span class="fu"><a href="step_filter_col.html">step_filter_col</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="va">group</span> <span class="op">==</span> <span class="st">"C"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">forge_analysis</span><span class="op">(</span><span class="fu">glyexp</span><span class="fu">::</span><span class="va"><a href="https://glycoverse.github.io/glyexp/reference/real_experiment2.html" class="external-link">real_experiment2</a></span>, <span class="va">branches</span>, workers <span class="op">=</span> <span class="st">"auto"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">execution</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $workers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $reason</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "insufficient timing history"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $serial</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $parallel</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $saving</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="va">exp</span> <span class="op">&lt;-</span> <span class="fu">glyexp</span><span class="fu">::</span><span class="va"><a href="https://glycoverse.github.io/glyexp/reference/real_experiment2.html" class="external-link">real_experiment2</a></span></span></span>
 <span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">forge_analysis</span><span class="op">(</span><span class="va">exp</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">forge_analysis</span><span class="op">(</span><span class="va">exp</span>, workers <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
