@@ -416,26 +416,35 @@ run_blueprint <- function(
   quiet = FALSE,
   on_progress = NULL,
   workers = 1L,
-  pool = NULL
+  pool = NULL,
+  cache = NULL
 ) {
   plan <- .compile_blueprint(blueprint)
   ctx$data$root <- ctx$data$exp
+  initial <- .cache_lookup(cache, plan$nodes, ctx$data$root, ctx$group_col)
+  pending <- !names(plan$nodes) %in% names(initial)
   keys <- .auto_keys(plan$nodes, ctx$data$root)
   auto <- identical(workers, "auto")
   if (auto) {
-    ctx$meta$execution <- .auto_estimate(plan$nodes, ctx$data$root, pool, keys)
+    ctx$meta$execution <- .auto_estimate(
+      plan$nodes[pending],
+      ctx$data$root,
+      pool,
+      keys[pending]
+    )
     workers <- ctx$meta$execution$workers
   }
   results <- .run_nodes(
     plan$nodes,
-    ctx$data$root,
+    initial,
     ctx$group_col,
     workers,
     quiet,
     on_progress,
     pool,
     keys,
-    auto
+    auto,
+    use_cache = !is.null(cache)
   )
 
   # Assemble in blueprint order, even if workers finished out of order.
@@ -446,6 +455,9 @@ run_blueprint <- function(
       .node_metadata(node),
       list(status = res$status, reason = res$reason)
     )
+    if (!is.null(cache)) {
+      ctx$meta$nodes[[id]]$cached <- id %in% names(initial)
+    }
     if (res$status != "success") {
       next
     }
@@ -476,5 +488,8 @@ run_blueprint <- function(
     ctx$meta$reports[[id]] <- res$report
   }
   ctx$data["exp"] <- list(results[[plan$main_exp]]$output$exp)
+  if (!is.null(cache)) {
+    .cache_save(cache, results)
+  }
   ctx
 }

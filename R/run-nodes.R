@@ -11,19 +11,42 @@
 
 .run_nodes <- function(
   nodes,
-  exp,
+  results,
   group_col,
   workers,
   quiet,
   on_progress,
   pool,
   keys,
-  auto
+  auto,
+  use_cache
 ) {
+  cached <- names(nodes) %in% names(results)
+  progress <- function(index, status, reason = NULL) {
+    if (!is.null(on_progress)) {
+      node <- nodes[[index]]
+      on_progress(c(
+        list(id = node$id, index = index, total = length(nodes)),
+        .node_metadata(node),
+        list(status = status, reason = reason),
+        if (use_cache) list(cached = cached[[index]])
+      ))
+    }
+  }
+
+  # Cached producers form a prefix of each route. Keep the original indices
+  # for progress and random seeds, even when only one branch needs work.
+  for (index in which(cached)) {
+    progress(index, "success")
+  }
+  if (all(cached)) {
+    return(results)
+  }
   parents <- purrr::map_chr(nodes, "parent")
-  children <- split(seq_along(nodes), parents)
+  children <- split(which(!cached), parents[!cached])
+  ready <- which(!cached & parents %in% names(results))
   # Each active subtree contains at least one distinct leaf.
-  workers <- min(workers, sum(!names(nodes) %in% parents))
+  workers <- min(workers, sum(!cached & !names(nodes) %in% parents))
   running <- list()
   parallel <- FALSE
   started <- numeric(length(nodes))
@@ -65,19 +88,6 @@
     .submit_node(node, wire, group_col, seeds[[index]], rng, pool$profile)
   }
 
-  progress <- function(index, status, reason = NULL) {
-    if (!is.null(on_progress)) {
-      node <- nodes[[index]]
-      on_progress(c(
-        list(id = node$id, index = index, total = length(nodes)),
-        .node_metadata(node),
-        list(status = status, reason = reason)
-      ))
-    }
-  }
-
-  results <- list(root = list(output = list(exp = exp)))
-  ready <- children[["root"]]
   while (length(ready) || length(running)) {
     # Run the shared prefix here while workers load packages asynchronously.
     if (!parallel && workers > 1L && length(ready) > 1L) {
@@ -126,6 +136,9 @@
       mb <- 8 * prod(dim(results[[node$parent]]$output$exp)) / 1e6
       if (!parallel || workers <= 4L) {
         .auto_record(keys[[index]], elapsed, res, kind, mb)
+      }
+      if (use_cache) {
+        res$key <- .cache_key(node$step, results[[node$parent]])
       }
     }
     results[[node$id]] <- res

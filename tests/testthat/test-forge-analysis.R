@@ -7,7 +7,8 @@ local_mock_forge_pipeline <- function() {
       quiet = FALSE,
       on_progress = NULL,
       workers = 1L,
-      pool = NULL
+      pool = NULL,
+      cache = NULL
     ) {
       ctx$meta$steps <- c(ctx$meta$steps, "mock_pipeline")
       ctx

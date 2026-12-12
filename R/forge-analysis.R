@@ -25,6 +25,9 @@
 #'   `workers` to use the pool directly or set `workers = "auto"` to let
 #'   glysmith use some or all of the workers or run locally. The pool stays
 #'   open until you call [close_pool()].
+#' @param cache Optional in-memory cache created by [forge_cache()]. Pass
+#'   the same object across runs to reuse unchanged steps. By default each
+#'   call runs the full blueprint.
 #'
 #' @details
 #' Independent entry routes and branches created by [fork()] or [br()] can
@@ -39,6 +42,10 @@
 #' when the estimated savings are too small to justify parallel execution.
 #' The decision is made once per call. No extra trial analysis is run.
 #' See `vignette("blueprint")` for the decision rules.
+#'
+#' With a cache, only the remaining steps enter the scheduling decision.
+#' Reused steps emit a single `"success"` event with `cached = TRUE`.
+#' Other events have `cached = FALSE` when a cache is supplied.
 #'
 #' In parallel, `on_progress` runs in the calling session and events for
 #' different nodes may interleave. Indices and returned results retain
@@ -56,7 +63,8 @@
 #'     - `explanation`: a named character vector or list of explanations for each plot and table,
 #'        with keys like `tables$node_1__summary`.
 #'     - `steps`: a character vector of the steps of the analysis.
-#'     - `nodes`: each step's producer, route, status and reason.
+#'     - `nodes`: each step's producer, route, status and reason, plus a
+#'       logical `cached` flag when a cache is supplied.
 #'     - `logs`: the messages and outputs from each step.
 #'     - `execution`: for `workers = "auto"` only, the selected `workers`
 #'       (one means local), a `reason`, and estimated seconds for `serial`,
@@ -90,12 +98,18 @@ forge_analysis <- function(
   group_col = "group",
   on_progress = NULL,
   workers = 1L,
-  pool = NULL
+  pool = NULL,
+  cache = NULL
 ) {
   .assert_blueprint(blueprint)
   .assert_data_container(exp)
   checkmate::assert_string(group_col)
   checkmate::assert_function(on_progress, null.ok = TRUE)
+  if (!is.null(cache)) {
+    .check_cache(cache)
+    cache$busy <- TRUE
+    on.exit(cache$busy <- FALSE, add = TRUE)
+  }
   auto <- identical(workers, "auto")
   if (is.null(pool) && !auto) {
     workers <- checkmate::assert_count(workers, positive = TRUE, coerce = TRUE)
@@ -127,7 +141,8 @@ forge_analysis <- function(
     ctx,
     on_progress = on_progress,
     workers = workers,
-    pool = pool
+    pool = pool,
+    cache = cache
   )
 
   exp <- ctx_get_data(ctx, "exp")
