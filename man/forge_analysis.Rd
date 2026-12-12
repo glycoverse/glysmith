@@ -28,8 +28,8 @@ list per progress event. Each event contains the node \code{id}, its one-based
 \code{step}, \code{label}, \code{parent}, \code{route}, \code{status} and \code{reason} fields as
 \code{meta$nodes[[id]]}. A \code{"running"} event precedes evaluation, including
 condition checks. Each node has one final event with status \code{"success"},
-\code{"failed"}, \code{"skipped"} or \code{"blocked"}. Blocked nodes emit only the
-final event. Retries occur within a single pair of events. The callback's
+\code{"failed"}, \code{"skipped"} or \code{"blocked"}. Blocked and cached nodes emit only
+the final event. Retries occur within a single pair of events. The callback's
 return value is ignored. Callback errors stop the analysis.}
 
 \item{workers}{A positive integer or \code{"auto"}. The default, \code{1L}, runs steps sequentially

@@ -12,8 +12,8 @@
 #'   `step`, `label`, `parent`, `route`, `status` and `reason` fields as
 #'   `meta$nodes[[id]]`. A `"running"` event precedes evaluation, including
 #'   condition checks. Each node has one final event with status `"success"`,
-#'   `"failed"`, `"skipped"` or `"blocked"`. Blocked nodes emit only the
-#'   final event. Retries occur within a single pair of events. The callback's
+#'   `"failed"`, `"skipped"` or `"blocked"`. Blocked and cached nodes emit only
+#'   the final event. Retries occur within a single pair of events. The callback's
 #'   return value is ignored. Callback errors stop the analysis.
 #' @param workers A positive integer or `"auto"`. The default, `1L`, runs steps sequentially
 #'   in the current R session. Higher values allow up to that many local R

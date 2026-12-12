@@ -28,10 +28,14 @@ its descendants. Route names and node numbers can change between runs.
 A cache hit reuses the full result, including plots, reports and logs.
 Check \code{result$meta$nodes[[id]]$cached} to see which steps were reused.
 
-Steps with untracked inputs, such as remote queries, unseeded stochastic
-models and arbitrary R functions in filters, run again. For filters,
-prefer simple comparisons and inject external values with \verb{!!}.
-Clear the cache after changing external resources or global options
+The cache supports experiments with in-memory matrix assays. It checks
+the contents of the protein file used by \code{\link[=step_adjust_protein]{step_adjust_protein()}}.
+Enrichment, logo plots, t-SNE, UMAP, PLS-DA and OPLS-DA run again on
+each call. Steps with untracked settings, such as a custom function in
+a filter, and their descendants also run again. For filters, prefer
+simple comparisons and inject external values with \verb{!!}.
+
+Clear the cache after changing global options or other external resources
 that affect your analysis. Clearing it releases its references to the
 previous results. Results you have saved separately remain available.
 }

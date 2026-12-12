@@ -2,7 +2,8 @@
 #'
 #' Start a pool once and pass it to successive [forge_analysis()] calls.
 #' This saves startup time when comparing blueprints or rerunning an analysis
-#' with different settings. Each call computes its own results.
+#' with different settings. Each call computes its own results unless you
+#' also pass a [forge_cache()] to reuse unchanged steps.
 #' Pass both `pool` and `workers = "auto"` to [forge_analysis()] to let
 #' glysmith choose how many of the available workers to use for each call.
 #'
