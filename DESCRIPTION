@@ -71,7 +71,6 @@ Imports:
     glyexp (>= 0.20.0),
     glue,
     jsonlite,
-    methods,
     purrr,
     readr,
     rlang,
