@@ -143,6 +143,46 @@ experiment on the main route, or the input if that route only fits or plots.
 With multiple top-level routes, `cast_exp()` returns the original input. If the single main-route producer failed or was skipped, the main experiment is `NULL`.
 Significant-variable boxplots with more than 25 retained rows require unique fitted variable names for ranking.
 
+## Run independent steps in parallel
+
+By default, `forge_analysis()` runs one step at a time. Install
+`mirai` (>= 2.6.0) and set `workers` to the maximum number of local R
+processes you want to use for analysis.
+
+```{r, eval = FALSE}
+bp <- blueprint(
+  step_preprocess() |>
+    fork(
+      scores = step_pca(),
+      differential = step_dea_limma() |> step_volcano()
+    )
+)
+set.seed(123)
+result <- forge_analysis(
+  glyexp::real_experiment2,
+  bp,
+  workers = 2,
+  on_progress = function(event) message(event$id, " ", event$status)
+)
+```
+
+Preprocessing runs once in the main session while the workers load
+packages. PCA and limma can then run together. If limma
+finishes first, the volcano plot can start while PCA is still running.
+Independent top-level routes and side branches created with `br()` follow
+the same rule. The progress callback runs in your R session. Events can
+arrive out of order, so use `event$id` to track each step. The result always
+follows the printed blueprint order.
+
+Workers receive copies of their inputs, and starting R sessions takes time.
+Use a small worker count for large experiments or steps that already use
+multiple threads. A linear route runs in your current session. For parallel
+runs, use package-qualified functions in filter expressions and inject
+external values with `!!`, for example
+`step_filter_col(NULL, .sample %in% !!ids)`. Each worker task gets a separate random
+seed, so setting a seed reproduces a parallel run even if steps finish in
+a different order. Random draws can differ from a sequential run.
+
 ## Select variables and samples
 
 An experiment has one assay row per variable and one assay column per sample.

@@ -1,5 +1,6 @@
 # glysmith (development version)
 
+* `forge_analysis()` now runs independent steps in parallel when `workers` is greater than one and keeps results in blueprint order.
 * `forge_analysis()` gains an optional `on_progress` callback that reports each blueprint step as it starts and finishes. (#55)
 
 # glysmith 0.15.1
