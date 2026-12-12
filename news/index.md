@@ -1,5 +1,17 @@
 # Changelog
 
+## glysmith 0.15.0
+
+### Breaking changes
+
+- [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md),
+  [`inquire_blueprint()`](https://glycoverse.github.io/glysmith/reference/inquire_blueprint.md),
+  and
+  [`modify_blueprint()`](https://glycoverse.github.io/glysmith/reference/modify_blueprint.md)
+  no longer accept
+  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
+  inputs. Use a `GlycomicSE` or `GlycoproteomicSE` object. (#52)
+
 ## glysmith 0.14.0
 
 ### Breaking changes
