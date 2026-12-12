@@ -183,6 +183,50 @@ external values with `!!`, for example
 seed, so setting a seed reproduces a parallel run even if steps finish in
 a different order. Random draws can differ from a sequential run.
 
+### Choose a worker count automatically
+
+Use `workers = "auto"` when you run related blueprints repeatedly. Install
+`mirai` (>= 2.6.0), `parallelly` and `ps` to enable automatic parallel
+execution. Without them, automatic mode runs locally.
+
+```{r, eval = FALSE}
+bp <- blueprint(
+  step_remove() |>
+    fork(
+      step_impute(method = "miss_forest", seed = 123),
+      step_impute(method = "miss_forest", seed = 124)
+    )
+)
+result <- forge_analysis(glyexp::real_experiment2, bp, workers = "auto")
+result$meta$execution
+```
+
+The first call with unfamiliar steps runs locally. Subsequent calls can use
+recent timings from successful steps, including explicit serial runs. The
+history is limited to this R session. The planner compares the input size,
+group counts, sampled missingness, step settings and upstream operations.
+Each call computes its own results once. A different input or an unmeasured
+plot transfer can lead to another local run.
+
+Before starting any workers, glysmith estimates how soon branches can run
+and how long the longest dependency path will take. It allows for startup,
+data transfer, memory, CPU limits and internal threads. A long common prefix
+can cover part of startup. Two expensive branches of similar duration are
+good candidates. A long step paired with a quick filter offers little overlap.
+
+Automatic mode considers up to four workers and respects the size of a
+supplied pool. The predicted saving must exceed 15% of the serial estimate
+and 0.5 seconds for a ready pool or 2 seconds for a new or initializing pool.
+Among qualifying counts within 5% of the fastest estimate, it chooses the
+smallest. Estimates can change with machine load and package initialization.
+Use `result$meta$execution$workers` to check the choice and
+`result$meta$execution$reason` to see why. The other fields are estimates
+in seconds. A candidate ruled out early may have no time estimate.
+
+Set the same seed before each automatic run to reproduce per-node random
+draws when the selected worker count changes. Switching to an explicit
+worker count can change those draws.
+
 ### Reuse workers for several blueprints
 
 When comparing several analyses in one R session, create a pool once and
@@ -210,7 +254,11 @@ session. Subsequent calls reuse those R processes and their loaded packages.
 Both blueprints compute PCA independently. To share a calculation, put it
 upstream of a `fork()` or pass its result explicitly, as with `cleaned` above.
 
-Omit `workers` when passing `pool`. If you create the pool interactively,
+Omit `workers` when passing `pool` to use the available workers directly.
+To decide separately for each blueprint, use
+`forge_analysis(cleaned, bp, pool = pool, workers = "auto")` in the loop.
+An analysis that stays local leaves the pool available for the next call.
+If you create the pool interactively,
 call `close_pool(pool)` when you finish to free the workers and their memory.
 For a single run, `workers = 2` manages startup and cleanup automatically.
 

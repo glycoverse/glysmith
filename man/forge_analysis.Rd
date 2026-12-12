@@ -31,14 +31,17 @@ condition checks. Each node has one final event with status \code{"success"},
 final event. Retries occur within a single pair of events. The callback's
 return value is ignored. Callback errors stop the analysis.}
 
-\item{workers}{Positive integer. The default, \code{1L}, runs steps sequentially
+\item{workers}{A positive integer or \code{"auto"}. The default, \code{1L}, runs steps sequentially
 in the current R session. Higher values allow up to that many local R
-workers to run independent steps concurrently. Parallel execution requires
-the optional package \code{mirai} (>= 2.6.0).}
+workers to run independent steps concurrently. Use \code{"auto"} to let
+glysmith decide whether to use up to four workers. Parallel execution
+requires the optional package \code{mirai} (>= 2.6.0). Automatic selection
+also uses \code{parallelly} and \code{ps} to check available resources.}
 
-\item{pool}{Optional reusable pool created by \code{\link[=forge_pool]{forge_pool()}}. Supply either
-\code{pool} or \code{workers}. A pool stays open for subsequent analyses until
-you call \code{\link[=close_pool]{close_pool()}}.}
+\item{pool}{Optional reusable pool created by \code{\link[=forge_pool]{forge_pool()}}. Omit
+\code{workers} to use the pool directly or set \code{workers = "auto"} to let
+glysmith use some or all of the workers or run locally. The pool stays
+open until you call \code{\link[=close_pool]{close_pool()}}.}
 }
 \value{
 A \code{glysmith_result} object, with the following components:
@@ -55,6 +58,10 @@ with keys like \code{tables$node_1__summary}.
 \item \code{steps}: a character vector of the steps of the analysis.
 \item \code{nodes}: each step's producer, route, status and reason.
 \item \code{logs}: the messages and outputs from each step.
+\item \code{execution}: for \code{workers = "auto"} only, the selected \code{workers}
+(one means local), a \code{reason}, and estimated seconds for \code{serial},
+the best parallel candidate (\code{parallel}) and the selected time
+saving (\code{saving}). Unavailable estimates are \code{NA}.
 }
 \item \code{blueprint}: the blueprint used for the analysis.
 }
@@ -69,11 +76,18 @@ Steps before the first split run in the current session while workers load
 packages. A linear blueprint uses no workers. Each worker receives a copy
 of its input. Without a pool, workers start and stop within this call.
 
+With \code{workers = "auto"}, glysmith estimates the cost of each branch using
+recent successful steps in this R session, including manual runs.
+It runs locally when timings or resource information are missing, or
+when the estimated savings are too small to justify parallel execution.
+The decision is made once per call. No extra trial analysis is run.
+See \code{vignette("blueprint")} for the decision rules.
+
 In parallel, \code{on_progress} runs in the calling session and events for
 different nodes may interleave. Indices and returned results retain
-blueprint order. Use \code{set.seed()} before the call for reproducible parallel
-seeds assigned to worker tasks by node index. Serial and parallel random
-draws can differ.
+blueprint order. Use \code{set.seed()} before the call for reproducible random
+draws. Automatic mode assigns seeds by node index for both local and
+parallel execution. Explicit worker counts can use different random draws.
 }
 \examples{
 bp <- blueprint(subset = step_filter_col(NULL, group \%in\% c("H", "C")))
@@ -82,6 +96,10 @@ result <- forge_analysis(
   bp,
   on_progress = function(event) message(event$id, " ", event$status)
 )
+branches <- blueprint(step_filter_col(NULL, group == "H"),
+                      step_filter_col(NULL, group == "C"))
+fit <- forge_analysis(glyexp::real_experiment2, branches, workers = "auto")
+fit$meta$execution
 
 \dontrun{
 exp <- glyexp::real_experiment2

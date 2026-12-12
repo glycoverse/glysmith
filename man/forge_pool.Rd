@@ -23,6 +23,8 @@ stops its workers and returns \code{NULL} invisibly.
 Start a pool once and pass it to successive \code{\link[=forge_analysis]{forge_analysis()}} calls.
 This saves startup time when comparing blueprints or rerunning an analysis
 with different settings. Each call computes its own results.
+Pass both \code{pool} and \code{workers = "auto"} to \code{\link[=forge_analysis]{forge_analysis()}} to let
+glysmith choose how many of the available workers to use for each call.
 }
 \details{
 Workers load glysmith and glyexp in the background. The first analysis

@@ -1,15 +1,15 @@
 # Choosing a process count for a blueprint
 
-This is a design proposal for glysmith. The benchmark includes an offline
-prototype. The public API and the sequential default are unchanged.
+Use `forge_analysis(..., workers = "auto")` to opt into automatic selection
+for one blueprint at a time. The default remains sequential. The benchmark
+at the end of this document contains the original offline prototype.
 
 ## Decision before execution
 
-1. Keep an explicit integer or an explicit pool authoritative. An opt-in
-   `workers = "auto"` could allow the planner to run locally or use up to the
-   size of a supplied pool. That combination needs an explicit exception to
-   today's argument validation. A busy, unavailable or closed pool is still
-   an error. Never create a second pool to supplement a supplied one.
+1. Keep an explicit integer or a pool supplied alone authoritative. With
+   both `workers = "auto"` and `pool`, use at most the available pool size.
+   A busy, unavailable or closed pool is an error. Never create a second
+   pool to supplement a supplied one.
 2. Compile the blueprint once. Walk its single-child prefix, then identify
    the independent subtrees at the first split. A linear plan stays local.
    Bound candidates by leaves, [available CPU quota](https://parallelly.futureverse.org/reference/availableCores.html),
@@ -23,7 +23,7 @@ prototype. The public API and the sequential default are unchanged.
    bound below. Simulate the surviving plans and compare their estimated
    wall times with serial execution. Require a minimum gain, then choose
    the smallest qualifying count within 5% of the fastest estimate.
-5. Expose the decision, estimated saving, uncertainty and limiting factor.
+5. Expose the decision, estimated saving and reason in `meta$execution`.
    Keep the decision fixed during execution. Late failures or interrupts
    must follow the existing cleanup and error paths.
 
@@ -49,35 +49,31 @@ open     = B + max(P, residual_init) + simulated_schedule(k)
 ```
 
 Startup of the [persistent workers](https://mirai.r-lib.org/reference/daemons.html)
-can overlap the prefix. An initialized pool may still lack step-specific
-packages. For a known batch, compare the sum of per-analysis savings with
-one pool's startup and shutdown, accounting for time spent on earlier local
-analyses while the pool warms. Skip local-only plans when dispatching to
-the pool. Avoid predicting savings from unspecified future runs. For a
-caller-owned pool, leave the lifetime under the caller's control.
+can overlap the prefix. Each worker returns its ready timestamp, so a long
+prefix does not inflate the startup estimate. The common overhead `B` is
+omitted from reported estimates. For known batches, pass a shared pool
+to successive calls. The caller controls its lifetime. Each call makes
+its own decision without assuming any future runs.
 
 ## Updating estimates
 
-- Keep a bounded history in session memory. Key by step type, cost-relevant
-  parameters, package versions, experiment class, dimensions after filtering,
-  missingness, group and contrast counts. Exclude raw data and expressions.
-  Never force an arbitrary expression to obtain a cost estimate.
-- Track local compute, remote compute and submit-to-receipt latency
-  separately. Parallel node intervals overlap. Adding them together gives
-  neither wall time nor a reliable serial baseline. Track first use and
-  sustained throughput separately. Ignore skipped, blocked and failed runs.
-- Once comparable local and remote observations exist, replace generic
-  multipliers with those per-step measurements. For a shared prefix, also
-  compare elapsed time minus the prefix. This helps distinguish faster
-  concurrent execution from changes in preprocessing time.
-- Use robust recent estimates and prefer serial if uncertainty spans the
-  required gain. Downweight older timings when CPU load or memory pressure
-  changes. A recent regression should suspend automatic dispatch until the
-  next estimate supports it. Keep manual overrides available.
-- Before exposing automatic scheduling, define a common per-node seed
-  policy for both execution modes under auto. The current serial and
-  parallel modes can draw different random numbers. Test explicit seeds,
-  user-defined steps, cancellation, nested forks and resource limits.
+- [Session history](../R/auto-history.R) keeps up to 256 recent keys with
+  five observations per timing category. Keys hash the experiment class,
+  dimensions, group sizes, sampled missingness, upstream operations, step
+  type, call signature and declared dependencies. Imputation seeds can vary.
+  Expressions are never evaluated to estimate cost. Dynamic arguments with
+  identical syntax can therefore share a key even when their values differ.
+- Use the median local step time and separate submit-to-receipt timings by
+  concurrency and first use of a step type in a pool. Pool-level first use
+  approximates per-worker package readiness. Ignore skipped, blocked and
+  failed steps. Recent pool startup and shutdown replace the initial setup
+  assumptions once a pool has initialized and closed.
+- The [planner](../R/auto-plan.R) compares up to four workers subject to
+  [resource limits](../R/auto-resources.R). An unmeasured plot transfer rules
+  out that candidate. A known slow transfer also constrains cold predictions.
+  Estimates are heuristic and do not reserve memory or predict future CPU load.
+- Auto assigns seeds for both constructor arguments and execution by node
+  index. Explicit worker counts retain their original random number behavior.
 
 ## Reproducing the offline evaluation
 
@@ -115,6 +111,6 @@ Vary the assumed slowdown in `recommend()` and flag decisions that flip
 with small changes. Use the measured setup in the benchmark only. A real
 planner must use recent setup telemetry or a prior, since starting a pool
 just to measure the cost would pay that cost even for serial decisions.
-Before enabling this in the package, validate across held-out blueprint
-families, machines and load levels, including the first run and the choice
-among several worker counts.
+Further calibration should cover held-out blueprint families, machines
+and load levels, including the first run and the choice among several
+worker counts.

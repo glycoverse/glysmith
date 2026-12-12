@@ -3,6 +3,8 @@
 #' Start a pool once and pass it to successive [forge_analysis()] calls.
 #' This saves startup time when comparing blueprints or rerunning an analysis
 #' with different settings. Each call computes its own results.
+#' Pass both `pool` and `workers = "auto"` to [forge_analysis()] to let
+#' glysmith choose how many of the available workers to use for each call.
 #'
 #' @param workers Number of local R workers to start. Supply an integer of at
 #'   least two. Requires the optional package `mirai` (>= 2.6.0).
