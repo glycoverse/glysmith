@@ -9,25 +9,32 @@
   list(status = "failed", reason = conditionMessage(e))
 }
 
-.run_nodes <- function(nodes, exp, group_col, workers, quiet, on_progress) {
+.run_nodes <- function(
+  nodes,
+  exp,
+  group_col,
+  workers,
+  quiet,
+  on_progress,
+  pool
+) {
   parents <- purrr::map_chr(nodes, "parent")
   children <- split(seq_along(nodes), parents)
   # Each active subtree contains at least one distinct leaf.
   workers <- min(workers, sum(!names(nodes) %in% parents))
-  setup <- NULL
+  running <- list()
+  parallel <- FALSE
   if (workers > 1L) {
-    if (!rlang::is_installed("mirai (>= 2.6.0)")) {
-      cli::cli_abort(
-        "Install {.pkg mirai} (>= 2.6.0) to run steps in parallel."
-      )
-    }
     # Assign seeds by index, before completion order can affect dispatch.
     rng <- RNGkind()
     seeds <- sample.int(.Machine$integer.max, length(nodes))
-    profile <- basename(tempfile("glysmith_"))
-    mirai::daemons(workers, .compute = profile)
-    on.exit(mirai::daemons(0, .compute = profile), add = TRUE)
-    setup <- .initialize_workers(profile, workers)
+    if (is.null(pool)) {
+      pool <- forge_pool(workers)
+      on.exit(close_pool(pool), add = TRUE)
+    } else {
+      # On a callback error or interrupt, cancel this analysis only.
+      on.exit(if (length(running)) mirai::stop_mirai(running), add = TRUE)
+    }
   }
 
   progress <- function(index, status, reason = NULL) {
@@ -43,12 +50,11 @@
 
   results <- list(root = list(output = list(exp = exp)))
   ready <- children[["root"]]
-  running <- list()
   while (length(ready) || length(running)) {
     # Run the shared prefix here while workers load packages asynchronously.
-    if (!is.null(setup) && length(ready) > 1L) {
-      .await_workers(setup)
-      setup <- NULL
+    if (!parallel && workers > 1L && length(ready) > 1L) {
+      .await_pool(pool)
+      parallel <- TRUE
     }
     if (length(ready) && length(running) < workers) {
       index <- ready[[1L]]
@@ -59,7 +65,7 @@
         res <- list(status = "blocked", reason = parent$reason)
       } else {
         progress(index, "running")
-        if (workers == 1L || !is.null(setup)) {
+        if (!parallel) {
           res <- .evaluate_node(node, parent$output, group_col)
         } else {
           res <- tryCatch(
@@ -69,7 +75,7 @@
               group_col,
               seeds[[index]],
               rng,
-              profile
+              pool$profile
             ),
             error = .node_failure
           )
@@ -80,7 +86,7 @@
         }
       }
     } else {
-      done <- mirai::race_mirai(running, .compute = profile)
+      done <- mirai::race_mirai(running, .compute = pool$profile)
       index <- match(names(running)[[done]], names(nodes))
       node <- nodes[[index]]
       res <- running[[done]]$data

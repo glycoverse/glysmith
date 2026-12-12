@@ -19,13 +19,16 @@
 #'   in the current R session. Higher values allow up to that many local R
 #'   workers to run independent steps concurrently. Parallel execution requires
 #'   the optional package `mirai` (>= 2.6.0).
+#' @param pool Optional reusable pool created by [forge_pool()]. Supply either
+#'   `pool` or `workers`. A pool stays open for subsequent analyses until
+#'   you call [close_pool()].
 #'
 #' @details
 #' Independent entry routes and branches created by [fork()] or [br()] can
 #' run concurrently. A step becomes eligible as soon as its parent succeeds.
 #' Steps before the first split run in the current session while workers load
-#' packages. A linear blueprint uses no workers. Workers start and stop within
-#' this call and each receives a copy of its input.
+#' packages. A linear blueprint uses no workers. Each worker receives a copy
+#' of its input. Without a pool, workers start and stop within this call.
 #'
 #' In parallel, `on_progress` runs in the calling session and events for
 #' different nodes may interleave. Indices and returned results retain
@@ -68,13 +71,24 @@ forge_analysis <- function(
   blueprint = blueprint_default(),
   group_col = "group",
   on_progress = NULL,
-  workers = 1L
+  workers = 1L,
+  pool = NULL
 ) {
   .assert_blueprint(blueprint)
   .assert_data_container(exp)
   checkmate::assert_string(group_col)
   checkmate::assert_function(on_progress, null.ok = TRUE)
-  workers <- checkmate::assert_count(workers, positive = TRUE, coerce = TRUE)
+  if (is.null(pool)) {
+    workers <- checkmate::assert_count(workers, positive = TRUE, coerce = TRUE)
+  } else {
+    if (!missing(workers)) {
+      cli::cli_abort("Supply only one of {.arg workers} and {.arg pool}.")
+    }
+    .check_pool(pool)
+    pool$busy <- TRUE
+    on.exit(pool$busy <- FALSE, add = TRUE)
+    workers <- pool$workers
+  }
   sample_info <- .get_sample_info(exp)
   if (!group_col %in% colnames(sample_info)) {
     cli::cli_abort(
@@ -91,7 +105,8 @@ forge_analysis <- function(
     blueprint,
     ctx,
     on_progress = on_progress,
-    workers = workers
+    workers = workers,
+    pool = pool
   )
 
   exp <- ctx_get_data(ctx, "exp")

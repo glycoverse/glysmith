@@ -415,7 +415,8 @@ run_blueprint <- function(
   ctx,
   quiet = FALSE,
   on_progress = NULL,
-  workers = 1L
+  workers = 1L,
+  pool = NULL
 ) {
   plan <- .compile_blueprint(blueprint)
   ctx$data$root <- ctx$data$exp
@@ -425,7 +426,8 @@ run_blueprint <- function(
     ctx$group_col,
     workers,
     quiet,
-    on_progress
+    on_progress,
+    pool
   )
 
   # Assemble in blueprint order, even if workers finished out of order.

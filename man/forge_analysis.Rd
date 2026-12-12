@@ -9,7 +9,8 @@ forge_analysis(
   blueprint = blueprint_default(),
   group_col = "group",
   on_progress = NULL,
-  workers = 1L
+  workers = 1L,
+  pool = NULL
 )
 }
 \arguments{
@@ -34,6 +35,10 @@ return value is ignored. Callback errors stop the analysis.}
 in the current R session. Higher values allow up to that many local R
 workers to run independent steps concurrently. Parallel execution requires
 the optional package \code{mirai} (>= 2.6.0).}
+
+\item{pool}{Optional reusable pool created by \code{\link[=forge_pool]{forge_pool()}}. Supply either
+\code{pool} or \code{workers}. A pool stays open for subsequent analyses until
+you call \code{\link[=close_pool]{close_pool()}}.}
 }
 \value{
 A \code{glysmith_result} object, with the following components:
@@ -61,8 +66,8 @@ This function performs a comprehensive analysis for group comparison.
 Independent entry routes and branches created by \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}} can
 run concurrently. A step becomes eligible as soon as its parent succeeds.
 Steps before the first split run in the current session while workers load
-packages. A linear blueprint uses no workers. Workers start and stop within
-this call and each receives a copy of its input.
+packages. A linear blueprint uses no workers. Each worker receives a copy
+of its input. Without a pool, workers start and stop within this call.
 
 In parallel, \code{on_progress} runs in the calling session and events for
 different nodes may interleave. Indices and returned results retain
