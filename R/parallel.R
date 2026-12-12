@@ -61,6 +61,29 @@
   )
 }
 
+# A constructor can retain its entire upstream route. Only its local
+# bindings referenced by the callback are analysis settings.
+.step_bindings <- function(fn, for_cache = FALSE) {
+  env <- environment(fn)
+  refs <- all.names(body(fn))
+  keys <- intersect(refs, ls(env))
+  if (for_cache) {
+    for (key in keys) {
+      .cache_check_binding(key, env)
+    }
+  }
+  values <- mget(keys, envir = env, inherits = FALSE)
+  if ("..." %in% refs && exists("...", env, inherits = FALSE)) {
+    if (for_cache) {
+      for (arg in eval(quote(rlang::enquos0(...)), env)) {
+        .cache_check_argument(arg)
+      }
+    }
+    values[["..."]] <- eval(quote(list(...)), env)
+  }
+  values
+}
+
 .worker_step <- function(step) {
   env <- environment(step$run)
   if (is.null(env) || !identical(parent.env(env), asNamespace("glysmith"))) {
@@ -69,12 +92,7 @@
   # Resolve lazy constructor arguments in the caller before serialization.
   for (fn in list(step$run, step$condition, step$report)) {
     if (is.function(fn) && identical(environment(fn), env)) {
-      refs <- all.names(body(fn))
-      keys <- intersect(refs, ls(env))
-      mget(keys, envir = env, inherits = FALSE)
-      if ("..." %in% refs && exists("...", env, inherits = FALSE)) {
-        eval(quote(list(...)), env)
-      }
+      .step_bindings(fn)
     }
   }
   if (exists("predicates", env, inherits = FALSE)) {

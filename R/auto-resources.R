@@ -44,6 +44,8 @@
   }
 
   # The shared prefix runs locally. Only downstream steps compete for cores.
+  # Children of different cached producers are all ready at time zero.
+  parents[!parents %in% names(nodes)] <- "root"
   first <- which(duplicated(parents, fromLast = TRUE))[[1L]]
   ids <- purrr::map_chr(nodes[first:length(nodes)], c("step", "id"))
   threads <- 1L

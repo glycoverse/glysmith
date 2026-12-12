@@ -10,7 +10,8 @@ forge_analysis(
   group_col = "group",
   on_progress = NULL,
   workers = 1L,
-  pool = NULL
+  pool = NULL,
+  cache = NULL
 )
 }
 \arguments{
@@ -27,8 +28,8 @@ list per progress event. Each event contains the node \code{id}, its one-based
 \code{step}, \code{label}, \code{parent}, \code{route}, \code{status} and \code{reason} fields as
 \code{meta$nodes[[id]]}. A \code{"running"} event precedes evaluation, including
 condition checks. Each node has one final event with status \code{"success"},
-\code{"failed"}, \code{"skipped"} or \code{"blocked"}. Blocked nodes emit only the
-final event. Retries occur within a single pair of events. The callback's
+\code{"failed"}, \code{"skipped"} or \code{"blocked"}. Blocked and cached nodes emit only
+the final event. Retries occur within a single pair of events. The callback's
 return value is ignored. Callback errors stop the analysis.}
 
 \item{workers}{A positive integer or \code{"auto"}. The default, \code{1L}, runs steps sequentially
@@ -42,6 +43,10 @@ also uses \code{parallelly} and \code{ps} to check available resources.}
 \code{workers} to use the pool directly or set \code{workers = "auto"} to let
 glysmith use some or all of the workers or run locally. The pool stays
 open until you call \code{\link[=close_pool]{close_pool()}}.}
+
+\item{cache}{Optional in-memory cache created by \code{\link[=forge_cache]{forge_cache()}}. Pass
+the same object across runs to reuse unchanged steps. By default each
+call runs the full blueprint.}
 }
 \value{
 A \code{glysmith_result} object, with the following components:
@@ -56,7 +61,8 @@ identify main outputs and prefix auxiliary object, plot and table names.
 \item \code{explanation}: a named character vector or list of explanations for each plot and table,
 with keys like \code{tables$node_1__summary}.
 \item \code{steps}: a character vector of the steps of the analysis.
-\item \code{nodes}: each step's producer, route, status and reason.
+\item \code{nodes}: each step's producer, route, status and reason, plus a
+logical \code{cached} flag when a cache is supplied.
 \item \code{logs}: the messages and outputs from each step.
 \item \code{execution}: for \code{workers = "auto"} only, the selected \code{workers}
 (one means local), a \code{reason}, and estimated seconds for \code{serial},
@@ -82,6 +88,10 @@ It runs locally when timings or resource information are missing, or
 when the estimated savings are too small to justify parallel execution.
 The decision is made once per call. No extra trial analysis is run.
 See \code{vignette("blueprint")} for the decision rules.
+
+With a cache, only the remaining steps enter the scheduling decision.
+Reused steps emit a single \code{"success"} event with \code{cached = TRUE}.
+Other events have \code{cached = FALSE} when a cache is supplied.
 
 In parallel, \code{on_progress} runs in the calling session and events for
 different nodes may interleave. Indices and returned results retain

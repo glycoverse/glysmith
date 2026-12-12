@@ -365,3 +365,32 @@ test_that("single, independent and shared preprocessing bind both consumers to e
     }
   }
 })
+
+test_that("editing the volcano plot reuses a fitted model and its other consumers", {
+  make <- function(width) {
+    blueprint(
+      step_zero_to_na() |>
+        step_dea_limma() |>
+        fork(step_volcano(plot_width = width), step_filter_sig_vars())
+    )
+  }
+  skip_if_glysmith_deps_not_installed(make(5))
+  skip_if_not_installed("limma")
+  exp <- connected_fixture()
+  cache <- forge_cache()
+  a <- forge_analysis(exp, make(5), cache = cache)
+  b <- forge_analysis(exp, make(7), cache = cache)
+  c <- forge_analysis(exp, make(7), cache = cache)
+  expect_identical(
+    unname(vapply(b$meta$nodes, "[[", logical(1), "cached")),
+    c(TRUE, TRUE, FALSE, TRUE)
+  )
+  expect_true(all(vapply(c$meta$nodes, "[[", logical(1), "cached")))
+  expect_identical(a$data, b$data)
+  expect_identical(b$tables, a$tables)
+  expect_identical(b$meta$reports, a$meta$reports)
+  expect_gt(length(b$plots), 0L)
+  expect_true(all(vapply(b$plots, "[[", 0, "width") == 7))
+  expect_identical(b$plots, c$plots)
+  expect_identical(b$meta$explanation, c$meta$explanation)
+})

@@ -60,6 +60,15 @@
 }
 
 .auto_estimate <- function(nodes, exp, pool, keys) {
+  if (!length(nodes)) {
+    return(list(
+      workers = 1L,
+      reason = "all steps cached",
+      serial = 0,
+      parallel = NA_real_,
+      saving = 0
+    ))
+  }
   parents <- match(purrr::map_chr(nodes, "parent"), names(nodes), nomatch = 0L)
   history <- lapply(keys, function(key) .auto_history$records[[key]])
   recent <- function(entry, field) {
