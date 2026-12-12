@@ -2,6 +2,8 @@
 
 ## glysmith (development version)
 
+## glysmith 0.15.1
+
 ### Bug fixes
 
 - Package checks for
