@@ -15,6 +15,23 @@
 #'   `"failed"`, `"skipped"` or `"blocked"`. Blocked nodes emit only the
 #'   final event. Retries occur within a single pair of events. The callback's
 #'   return value is ignored. Callback errors stop the analysis.
+#' @param workers Positive integer. The default, `1L`, runs steps sequentially
+#'   in the current R session. Higher values allow up to that many local R
+#'   workers to run independent steps concurrently. Parallel execution requires
+#'   the optional package `mirai` (>= 2.6.0).
+#'
+#' @details
+#' Independent entry routes and branches created by [fork()] or [br()] can
+#' run concurrently. A step becomes eligible as soon as its parent succeeds.
+#' Steps before the first split run in the current session while workers load
+#' packages. A linear blueprint uses no workers. Workers start and stop within
+#' this call and each receives a copy of its input.
+#'
+#' In parallel, `on_progress` runs in the calling session and events for
+#' different nodes may interleave. Indices and returned results retain
+#' blueprint order. Use `set.seed()` before the call for reproducible parallel
+#' seeds assigned to worker tasks by node index. Serial and parallel random
+#' draws can differ.
 #'
 #' @returns A `glysmith_result` object, with the following components:
 #'   - `exp`: the input experiment for multiple entry routes. A single route returns its last main-route experiment, or NULL if its producer did not succeed.
@@ -42,6 +59,7 @@
 #' exp <- glyexp::real_experiment2
 #' result <- forge_analysis(exp)
 #' print(result)
+#' result <- forge_analysis(exp, workers = 2)
 #' }
 #'
 #' @export
@@ -49,12 +67,14 @@ forge_analysis <- function(
   exp,
   blueprint = blueprint_default(),
   group_col = "group",
-  on_progress = NULL
+  on_progress = NULL,
+  workers = 1L
 ) {
   .assert_blueprint(blueprint)
   .assert_data_container(exp)
   checkmate::assert_string(group_col)
   checkmate::assert_function(on_progress, null.ok = TRUE)
+  workers <- checkmate::assert_count(workers, positive = TRUE, coerce = TRUE)
   sample_info <- .get_sample_info(exp)
   if (!group_col %in% colnames(sample_info)) {
     cli::cli_abort(
@@ -67,7 +87,12 @@ forge_analysis <- function(
   exp <- .set_sample_info(exp, sample_info)
 
   ctx <- new_ctx(exp, group_col)
-  ctx <- run_blueprint(blueprint, ctx, on_progress = on_progress)
+  ctx <- run_blueprint(
+    blueprint,
+    ctx,
+    on_progress = on_progress,
+    workers = workers
+  )
 
   exp <- ctx_get_data(ctx, "exp")
   glysmith_result(

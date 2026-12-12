@@ -8,7 +8,8 @@ forge_analysis(
   exp,
   blueprint = blueprint_default(),
   group_col = "group",
-  on_progress = NULL
+  on_progress = NULL,
+  workers = 1L
 )
 }
 \arguments{
@@ -28,6 +29,11 @@ condition checks. Each node has one final event with status \code{"success"},
 \code{"failed"}, \code{"skipped"} or \code{"blocked"}. Blocked nodes emit only the
 final event. Retries occur within a single pair of events. The callback's
 return value is ignored. Callback errors stop the analysis.}
+
+\item{workers}{Positive integer. The default, \code{1L}, runs steps sequentially
+in the current R session. Higher values allow up to that many local R
+workers to run independent steps concurrently. Parallel execution requires
+the optional package \code{mirai} (>= 2.6.0).}
 }
 \value{
 A \code{glysmith_result} object, with the following components:
@@ -51,6 +57,19 @@ with keys like \code{tables$node_1__summary}.
 \description{
 This function performs a comprehensive analysis for group comparison.
 }
+\details{
+Independent entry routes and branches created by \code{\link[=fork]{fork()}} or \code{\link[=br]{br()}} can
+run concurrently. A step becomes eligible as soon as its parent succeeds.
+Steps before the first split run in the current session while workers load
+packages. A linear blueprint uses no workers. Workers start and stop within
+this call and each receives a copy of its input.
+
+In parallel, \code{on_progress} runs in the calling session and events for
+different nodes may interleave. Indices and returned results retain
+blueprint order. Use \code{set.seed()} before the call for reproducible parallel
+seeds assigned to worker tasks by node index. Serial and parallel random
+draws can differ.
+}
 \examples{
 bp <- blueprint(subset = step_filter_col(NULL, group \%in\% c("H", "C")))
 result <- forge_analysis(
@@ -63,6 +82,7 @@ result <- forge_analysis(
 exp <- glyexp::real_experiment2
 result <- forge_analysis(exp)
 print(result)
+result <- forge_analysis(exp, workers = 2)
 }
 
 }
