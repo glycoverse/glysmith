@@ -1,6 +1,6 @@
 #' Create analysis context
 #'
-#' @param exp A `glyexp_experiment`.
+#' @param exp A `GlycomicSE` or `GlycoproteomicSE` object.
 #' @param group_col Group column name.
 #'
 #' @returns A context list.

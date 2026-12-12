@@ -250,7 +250,7 @@ step_derive_traits <- function(
 #' @noRd
 .condition_trait_motif_input <- function(ctx) {
   exp <- ctx_get_data(ctx, "exp")
-  if (identical(glyexp::get_scale(.as_glyco_se(exp)), "logx")) {
+  if (identical(glyexp::get_scale(exp), "logx")) {
     return(list(
       check = FALSE,
       reason = "trait and motif quantification requires linear abundances. Run it before step_coda()"

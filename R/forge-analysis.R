@@ -37,8 +37,6 @@ forge_analysis <- function(
   .assert_blueprint(blueprint)
   .assert_data_container(exp)
   checkmate::assert_string(group_col)
-  legacy <- inherits(exp, "glyexp_experiment")
-  exp <- .as_glyco_se(exp)
   sample_info <- .get_sample_info(exp)
   if (!group_col %in% colnames(sample_info)) {
     cli::cli_abort(
@@ -53,11 +51,6 @@ forge_analysis <- function(
   ctx <- new_ctx(exp, group_col)
   ctx <- run_blueprint(blueprint, ctx)
 
-  ctx$data <- purrr::map(
-    ctx$data,
-    .restore_data_container,
-    legacy = legacy
-  )
   exp <- ctx_get_data(ctx, "exp")
   glysmith_result(
     exp = exp,
