@@ -2,6 +2,13 @@
 
 ## glysmith (development version)
 
+- [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md)
+  can reuse successful steps from the previous run when you pass the
+  same
+  [`forge_cache()`](https://glycoverse.github.io/glysmith/dev/reference/forge_cache.md)
+  object to `cache`. Edit a plot without refitting the model, and use
+  [`clear_cache()`](https://glycoverse.github.io/glysmith/dev/reference/forge_cache.md)
+  to release the stored results. (#58)
 - `forge_analysis(workers = "auto")` uses recent step timings and
   available resources to choose between local execution and up to four
   workers, including in a reusable pool. Inspect `result$meta$execution`

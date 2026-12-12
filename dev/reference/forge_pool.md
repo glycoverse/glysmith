@@ -3,8 +3,10 @@
 Start a pool once and pass it to successive
 [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md)
 calls. This saves startup time when comparing blueprints or rerunning an
-analysis with different settings. Each call computes its own results.
-Pass both `pool` and `workers = "auto"` to
+analysis with different settings. Each call computes its own results
+unless you also pass a
+[`forge_cache()`](https://glycoverse.github.io/glysmith/dev/reference/forge_cache.md)
+to reuse unchanged steps. Pass both `pool` and `workers = "auto"` to
 [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md)
 to let glysmith choose how many of the available workers to use for each
 call.

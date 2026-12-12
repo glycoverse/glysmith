@@ -39,6 +39,8 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="glysmith-development-version">glysmith (development version)<a class="anchor" aria-label="anchor" href="#glysmith-development-version"></a></h2>
 <ul><li>
+<code><a href="../reference/forge_analysis.html">forge_analysis()</a></code> can reuse successful steps from the previous run when you pass the same <code><a href="../reference/forge_cache.html">forge_cache()</a></code> object to <code>cache</code>. Edit a plot without refitting the model, and use <code><a href="../reference/forge_cache.html">clear_cache()</a></code> to release the stored results. (#58)</li>
+<li>
 <code>forge_analysis(workers = "auto")</code> uses recent step timings and available resources to choose between local execution and up to four workers, including in a reusable pool. Inspect <code>result$meta$execution</code> for the decision and estimated savings. (#57)</li>
 <li>
 <code><a href="../reference/forge_pool.html">forge_pool()</a></code> and <code><a href="../reference/forge_pool.html">close_pool()</a></code> let you reuse local workers across calls to <code><a href="../reference/forge_analysis.html">forge_analysis()</a></code> with the new <code>pool</code> argument. (#57)</li>

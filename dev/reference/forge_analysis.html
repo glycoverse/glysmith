@@ -49,7 +49,8 @@
 <span>  group_col <span class="op">=</span> <span class="st">"group"</span>,</span>
 <span>  on_progress <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  workers <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>  pool <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  pool <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  cache <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -77,8 +78,8 @@ list per progress event. Each event contains the node <code>id</code>, its one-b
 <code>step</code>, <code>label</code>, <code>parent</code>, <code>route</code>, <code>status</code> and <code>reason</code> fields as
 <code>meta$nodes[[id]]</code>. A <code>"running"</code> event precedes evaluation, including
 condition checks. Each node has one final event with status <code>"success"</code>,
-<code>"failed"</code>, <code>"skipped"</code> or <code>"blocked"</code>. Blocked nodes emit only the
-final event. Retries occur within a single pair of events. The callback's
+<code>"failed"</code>, <code>"skipped"</code> or <code>"blocked"</code>. Blocked and cached nodes emit only
+the final event. Retries occur within a single pair of events. The callback's
 return value is ignored. Callback errors stop the analysis.</p></dd>
 
 
@@ -97,6 +98,12 @@ also uses <code>parallelly</code> and <code>ps</code> to check available resourc
 glysmith use some or all of the workers or run locally. The pool stays
 open until you call <code><a href="forge_pool.html">close_pool()</a></code>.</p></dd>
 
+
+<dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
+<dd><p>Optional in-memory cache created by <code><a href="forge_cache.html">forge_cache()</a></code>. Pass
+the same object across runs to reuse unchanged steps. By default each
+call runs the full blueprint.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -108,7 +115,8 @@ identify main outputs and prefix auxiliary object, plot and table names.</p></li
 <li><p><code>meta</code>: a named list of metadata, containing:</p><ul><li><p><code>explanation</code>: a named character vector or list of explanations for each plot and table,
 with keys like <code>tables$node_1__summary</code>.</p></li>
 <li><p><code>steps</code>: a character vector of the steps of the analysis.</p></li>
-<li><p><code>nodes</code>: each step's producer, route, status and reason.</p></li>
+<li><p><code>nodes</code>: each step's producer, route, status and reason, plus a
+logical <code>cached</code> flag when a cache is supplied.</p></li>
 <li><p><code>logs</code>: the messages and outputs from each step.</p></li>
 <li><p><code>execution</code>: for <code>workers = "auto"</code> only, the selected <code>workers</code>
 (one means local), a <code>reason</code>, and estimated seconds for <code>serial</code>,
@@ -130,6 +138,9 @@ It runs locally when timings or resource information are missing, or
 when the estimated savings are too small to justify parallel execution.
 The decision is made once per call. No extra trial analysis is run.
 See <code><a href="../articles/blueprint.html">vignette("blueprint")</a></code> for the decision rules.</p>
+<p>With a cache, only the remaining steps enter the scheduling decision.
+Reused steps emit a single <code>"success"</code> event with <code>cached = TRUE</code>.
+Other events have <code>cached = FALSE</code> when a cache is supplied.</p>
 <p>In parallel, <code>on_progress</code> runs in the calling session and events for
 different nodes may interleave. Indices and returned results retain
 blueprint order. Use <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the call for reproducible random

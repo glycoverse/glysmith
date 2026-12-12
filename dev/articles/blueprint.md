@@ -189,6 +189,54 @@ was skipped, the main experiment is `NULL`. Significant-variable
 boxplots with more than 25 retained rows require unique fitted variable
 names for ranking.
 
+## Reuse steps while editing a blueprint
+
+Create a cache once and pass it to each run of the same analysis. In
+this example, changing the fold-change cutoff redraws the volcano plots.
+The preprocessed experiment, limma fit and filtered experiment are
+reused.
+
+``` r
+
+make_plan <- function(cutoff) {
+  blueprint(
+    step_preprocess() |>
+      step_dea_limma() |>
+      fork(
+        step_volcano(log2fc_cutoff = cutoff),
+        step_filter_sig_vars()
+      )
+  )
+}
+
+exp <- glyexp::real_experiment2
+cache <- forge_cache()
+first <- forge_analysis(exp, make_plan(1), cache = cache)
+edited <- forge_analysis(exp, make_plan(2), cache = cache)
+vapply(edited$meta$nodes, function(node) node$cached, logical(1))
+# node_1 node_2 node_3 node_4
+#   TRUE   TRUE  FALSE   TRUE
+clear_cache(cache)
+```
+
+Changing an upstream setting reruns that step and every step that
+depends on it. A change to the input experiment or `group_col` starts a
+fresh analysis. Only successful, reusable steps from the last completed
+call stay in memory. An interrupt or a progress callback error leaves
+the previous cache intact. Use a separate cache for each project.
+
+Use ordinary values for options and simple filter expressions such as
+`group %in% c("H", "C")`. Inject external values with `!!` to fix them
+when you build the blueprint. Steps with inputs that glysmith cannot
+track, including complex predicates, unseeded stochastic models and
+remote queries, run again. Clear the cache after changing global options
+or other external resources that affect the analysis.
+
+You can combine `cache` with `workers` or `pool`. Cached nodes emit a
+single `"success"` event with `cached = TRUE` before the remaining steps
+run. Only those remaining steps enter the automatic scheduling decision.
+Omit `cache` to run the entire blueprint independently.
+
 ## Run independent steps in parallel
 
 By default,
@@ -256,9 +304,9 @@ The first call with unfamiliar steps runs locally. Subsequent calls can
 use recent timings from successful steps, including explicit serial
 runs. The history is limited to this R session. The planner compares the
 input size, group counts, sampled missingness, step settings and
-upstream operations. Each call computes its own results once. A
-different input or an unmeasured plot transfer can lead to another local
-run.
+upstream operations. Without a cache, each call computes its own
+results. A different input or an unmeasured plot transfer can lead to
+another local run.
 
 Before starting any workers, glysmith estimates how soon branches can
 run and how long the longest dependency path will take. It allows for
@@ -307,10 +355,10 @@ results <- compare_fits(glyexp::real_experiment2)
 
 Workers load glysmith and glyexp while preprocessing runs in the main
 session. Subsequent calls reuse those R processes and their loaded
-packages. Both blueprints compute PCA independently. To share a
-calculation, put it upstream of a
-[`fork()`](https://glycoverse.github.io/glysmith/dev/reference/fork.md)
-or pass its result explicitly, as with `cleaned` above.
+packages. Both blueprints compute PCA independently. To reuse PCA across
+the two calls, create a single
+[`forge_cache()`](https://glycoverse.github.io/glysmith/dev/reference/forge_cache.md)
+before the loop and pass it to both calls with `cache = cache`.
 
 Omit `workers` when passing `pool` to use the available workers
 directly. To decide separately for each blueprint, use

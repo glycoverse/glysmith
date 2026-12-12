@@ -11,7 +11,8 @@ forge_analysis(
   group_col = "group",
   on_progress = NULL,
   workers = 1L,
-  pool = NULL
+  pool = NULL,
+  cache = NULL
 )
 ```
 
@@ -43,10 +44,10 @@ forge_analysis(
   same `step`, `label`, `parent`, `route`, `status` and `reason` fields
   as `meta$nodes[[id]]`. A `"running"` event precedes evaluation,
   including condition checks. Each node has one final event with status
-  `"success"`, `"failed"`, `"skipped"` or `"blocked"`. Blocked nodes
-  emit only the final event. Retries occur within a single pair of
-  events. The callback's return value is ignored. Callback errors stop
-  the analysis.
+  `"success"`, `"failed"`, `"skipped"` or `"blocked"`. Blocked and
+  cached nodes emit only the final event. Retries occur within a single
+  pair of events. The callback's return value is ignored. Callback
+  errors stop the analysis.
 
 - workers:
 
@@ -66,6 +67,13 @@ forge_analysis(
   let glysmith use some or all of the workers or run locally. The pool
   stays open until you call
   [`close_pool()`](https://glycoverse.github.io/glysmith/dev/reference/forge_pool.md).
+
+- cache:
+
+  Optional in-memory cache created by
+  [`forge_cache()`](https://glycoverse.github.io/glysmith/dev/reference/forge_cache.md).
+  Pass the same object across runs to reuse unchanged steps. By default
+  each call runs the full blueprint.
 
 ## Value
 
@@ -89,7 +97,8 @@ A `glysmith_result` object, with the following components:
 
   - `steps`: a character vector of the steps of the analysis.
 
-  - `nodes`: each step's producer, route, status and reason.
+  - `nodes`: each step's producer, route, status and reason, plus a
+    logical `cached` flag when a cache is supplied.
 
   - `logs`: the messages and outputs from each step.
 
@@ -118,6 +127,10 @@ when the estimated savings are too small to justify parallel execution.
 The decision is made once per call. No extra trial analysis is run. See
 [`vignette("blueprint")`](https://glycoverse.github.io/glysmith/dev/articles/blueprint.md)
 for the decision rules.
+
+With a cache, only the remaining steps enter the scheduling decision.
+Reused steps emit a single `"success"` event with `cached = TRUE`. Other
+events have `cached = FALSE` when a cache is supplied.
 
 In parallel, `on_progress` runs in the calling session and events for
 different nodes may interleave. Indices and returned results retain
