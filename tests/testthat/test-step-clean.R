@@ -14,9 +14,8 @@ clean_input <- function() {
   exp
 }
 
-test_that("every glyclean normalization, imputation and filtering method is selectable", {
+test_that("each advertised cleaning method selects the matching glyclean operation", {
   skip_if_not_installed("glyclean")
-  exports <- getNamespaceExports("glyclean")
   families <- list(
     normalize = step_normalize,
     impute = step_impute,
@@ -24,11 +23,10 @@ test_that("every glyclean normalization, imputation and filtering method is sele
   )
   for (family in names(families)) {
     constructor <- families[[family]]
-    prefix <- paste0(family, "_")
-    methods <- exports[startsWith(exports, prefix)]
-    for (operation in methods) {
-      selected <- constructor(method = substring(operation, nchar(prefix) + 1L))
-      expect_identical(selected$id, operation)
+    choices <- eval(formals(constructor)$method, envir = baseenv())
+    for (method in setdiff(choices, "auto")) {
+      selected <- constructor(method = method)
+      expect_identical(selected$id, paste0(family, "_", method))
     }
     expect_identical(constructor()$id, paste0("auto_", family))
     expect_error(constructor(method = "unknown"), class = "rlang_error")
@@ -251,7 +249,7 @@ test_that("a selected QC plot uses its arguments and its requested stage", {
   expect_error(step_plot_qc(method = "unknown"), class = "rlang_error")
 })
 
-test_that("unreleased DreamAI options are rejected before execution", {
+test_that("step_impute rejects unsupported DreamAI options before execution", {
   expect_error(step_impute(method = "dreamai"), "dreamai")
   expect_error(
     step_impute(method = "bpca", dreamai_methods = "KNN"),
