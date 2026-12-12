@@ -1,6 +1,6 @@
 # glysmith (development version)
 
-* `forge_analysis()` gains an optional `on_progress` callback that reports each blueprint step as it starts and finishes.
+* `forge_analysis()` gains an optional `on_progress` callback that reports each blueprint step as it starts and finishes. (#55)
 
 # glysmith 0.15.1
 
