@@ -2,7 +2,7 @@
 
 ## Bug fixes
 
-* Package checks for `step_impute()` now work with glyclean versions that export `impute_dreamai()`. The supported imputation methods are unchanged.
+* Package checks for `step_impute()` now work with glyclean versions that export `impute_dreamai()`. The supported imputation methods are unchanged. (#54)
 
 # glysmith 0.15.0
 
