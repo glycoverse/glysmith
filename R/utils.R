@@ -404,61 +404,17 @@
 
 #' Check a glysmith data container
 #'
-#' @param exp A `GlycomicSE`, `GlycoproteomicSE`, or supported legacy glyexp
-#'   data container.
+#' @param exp A `GlycomicSE` or `GlycoproteomicSE` object.
 #'
 #' @returns `NULL` invisibly, or an error if `exp` is unsupported.
 #' @noRd
 .assert_data_container <- function(exp) {
-  if (
-    inherits(exp, "glyexp_experiment") ||
-      glyexp::is_glycomic_se(exp) ||
-      glyexp::is_glycoproteomic_se(exp)
-  ) {
-    return(invisible(NULL))
-  }
-
-  cli::cli_abort(
-    paste0(
-      "{.arg exp} must be a {.cls glyexp_experiment}, ",
-      "{.cls GlycomicSE}, or {.cls GlycoproteomicSE} object."
-    )
-  )
-}
-
-#' Convert a supported data container to a glyco SummarizedExperiment
-#'
-#' @inheritParams .assert_data_container
-#'
-#' @returns A `GlycomicSE` or `GlycoproteomicSE` object.
-#' @noRd
-.as_glyco_se <- function(exp) {
-  if (glyexp::is_glycomic_se(exp) || glyexp::is_glycoproteomic_se(exp)) {
-    return(exp)
-  }
-
-  switch(
-    S4Vectors::metadata(glyexp::as_se(exp))[["exp_type"]],
-    glycomics = glyexp::as_glycomic_se(exp),
-    glycoproteomics = glyexp::as_glycoproteomic_se(exp),
+  if (!glyexp::is_glycomic_se(exp) && !glyexp::is_glycoproteomic_se(exp)) {
     cli::cli_abort(
-      "{.arg exp} must contain glycomics or glycoproteomics data."
+      "{.arg exp} must be a {.cls GlycomicSE} or {.cls GlycoproteomicSE} object."
     )
-  )
-}
-
-#' Restore a legacy experiment container
-#'
-#' @param exp A data object produced while running a blueprint.
-#' @param legacy Whether the original input used the legacy glyexp container.
-#'
-#' @returns `exp`, converted back to the legacy container when appropriate.
-#' @noRd
-.restore_data_container <- function(exp, legacy) {
-  if (legacy && methods::is(exp, "SummarizedExperiment")) {
-    return(glyexp::from_se(exp))
   }
-  exp
+  invisible(NULL)
 }
 
 #' Extract sample information
@@ -468,9 +424,6 @@
 #' @returns Sample annotations, without treating SE annotation columns as IDs.
 #' @noRd
 .get_sample_info <- function(exp) {
-  if (inherits(exp, "glyexp_experiment")) {
-    return(exp$sample_info)
-  }
   tibble::as_tibble(SummarizedExperiment::colData(exp))
 }
 
@@ -482,10 +435,6 @@
 #' @returns `exp` with updated `colData`.
 #' @noRd
 .set_sample_info <- function(exp, sample_info) {
-  if (inherits(exp, "glyexp_experiment")) {
-    exp$sample_info <- sample_info
-    return(exp)
-  }
   samples <- colnames(exp)
   SummarizedExperiment::colData(exp) <- S4Vectors::DataFrame(
     sample_info,
@@ -502,9 +451,6 @@
 #' @returns Variable annotations, without treating SE annotation columns as IDs.
 #' @noRd
 .get_var_info <- function(exp) {
-  if (inherits(exp, "glyexp_experiment")) {
-    return(exp$var_info)
-  }
   tibble::as_tibble(SummarizedExperiment::rowData(exp))
 }
 
@@ -516,10 +462,6 @@
 #' @returns `exp` with updated `rowData`.
 #' @noRd
 .set_var_info <- function(exp, var_info) {
-  if (inherits(exp, "glyexp_experiment")) {
-    exp$var_info <- var_info
-    return(exp)
-  }
   variables <- rownames(exp)
   SummarizedExperiment::rowData(exp) <- S4Vectors::DataFrame(
     var_info,
@@ -536,9 +478,6 @@
 #' @returns Either `"glycomics"` or `"glycoproteomics"`.
 #' @noRd
 .get_exp_type <- function(exp) {
-  if (inherits(exp, "glyexp_experiment")) {
-    return(exp$meta_data$exp_type)
-  }
   if (glyexp::is_glycomic_se(exp)) {
     return("glycomics")
   }
@@ -552,9 +491,6 @@
 #' @returns The glycan type stored in `metadata(exp)`.
 #' @noRd
 .get_glycan_type <- function(exp) {
-  if (inherits(exp, "glyexp_experiment")) {
-    return(exp$meta_data$glycan_type)
-  }
   S4Vectors::metadata(exp)[["glycan_type"]]
 }
 

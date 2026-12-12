@@ -31,3 +31,10 @@ test_that("forge_analysis works natively for GlycoproteomicSE data", {
   expect_true(is.factor(SummarizedExperiment::colData(result$exp)$group))
   expect_equal(result$meta$steps, "mock_pipeline")
 })
+
+test_that("forge_analysis validates the input class before reading annotations", {
+  expect_error(
+    forge_analysis(list(group = c("A", "B"))),
+    "GlycomicSE.*GlycoproteomicSE"
+  )
+})
