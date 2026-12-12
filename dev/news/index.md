@@ -2,6 +2,13 @@
 
 ## glysmith (development version)
 
+### Bug fixes
+
+- Package checks for
+  [`step_impute()`](https://glycoverse.github.io/glysmith/dev/reference/step_impute.md)
+  now work with glyclean versions that export `impute_dreamai()`. The
+  supported imputation methods are unchanged. (#54)
+
 ## glysmith 0.15.0
 
 ### Breaking changes
