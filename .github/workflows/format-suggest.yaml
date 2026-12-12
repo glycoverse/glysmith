@@ -11,11 +11,11 @@ jobs:
       pull-requests: write
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
-      - uses: posit-dev/setup-air@v1
+      - uses: posit-dev/setup-air@482cb5912394878ab5a63b75db0f9d19cc6df5ba # v1
 
       - name: Format
         run: air format .
@@ -23,7 +23,7 @@ jobs:
       # Forks and Dependabot have read-only tokens. Check their diffs below.
       - name: Suggest
         if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
-        uses: reviewdog/action-suggester@v1
+        uses: reviewdog/action-suggester@fd22a83b1ebc13fd8aee5d57b06793fce6f20fb9 # v1
         with:
           level: error
           fail_level: error
