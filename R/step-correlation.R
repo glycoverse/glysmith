@@ -70,7 +70,7 @@ step_correlation <- function(
   step(
     .upstream = .upstream,
     id = id,
-    connected = .exp_port(),
+    connected = .model_port("correlation"),
     label = "Correlation analysis",
     run = function(ctx) {
       .run_correlation(
@@ -132,6 +132,7 @@ step_correlation <- function(
     !!!cor_args
   )
 
+  ctx <- ctx_add_data(ctx, "dea_res", cor_res)
   tidy_result <- glystats::get_tidy_result(cor_res)
   ctx <- ctx_add_table(
     ctx,

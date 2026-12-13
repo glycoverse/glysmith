@@ -11,7 +11,8 @@ step_filter_sig_vars(
   p_val_cutoff = NULL,
   fc_cutoff = NULL,
   on = "main_test",
-  comparison = NULL
+  comparison = NULL,
+  term = NULL
 )
 }
 \arguments{
@@ -31,7 +32,9 @@ If you insist to use it, please set \code{p_adj_cutoff} to NULL.}
 For example, \code{2} means fold change > 2 or < 1/2.
 Explicit \code{NULL} disables fold-change filtering for every scale. When omitted,
 the default is \code{2} for glycoproteomics comparisons with available fold changes
-and \code{NULL} otherwise. For \code{"logx"} results, a non-\code{NULL} cutoff warns and is
+and \code{NULL} otherwise. When \code{metadata(exp)$exp_type} is absent, the
+\code{GlycoproteomicSE} class identifies glycoproteomics input.
+For \code{"logx"} results, a non-\code{NULL} cutoff warns and is
 ignored because original-abundance fold changes are unavailable; filtering
 uses only the selected significance cutoff. Raw-scale \code{\link[glystats:gly_limma]{gly_limma()}} results
 and other \code{\link[glystats:gly_linear_model]{gly_linear_model()}} results reject non-\code{NULL} cutoffs.}
@@ -45,6 +48,10 @@ Specifies which comparison to filter on. A string with the format "group1_vs_gro
 For \code{\link[glystats:gly_anova]{gly_anova()}} and \code{\link[glystats:gly_kruskal]{gly_kruskal()}} results, \code{comparison} is only used when \code{on} is "post_hoc_test".
 If not provided, filtering will be performed on the main test results for \code{\link[glystats:gly_anova]{gly_anova()}} and \code{\link[glystats:gly_kruskal]{gly_kruskal()}},
 and variables will be kept if they are significant in any comparison for \code{\link[glystats:gly_limma]{gly_limma()}}.}
+
+\item{term}{(For \code{\link[glystats:gly_linear_model]{gly_linear_model()}} results only) A coefficient or contrast
+name to filter on. If \code{NULL}, variables significant for any reported term
+are retained.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

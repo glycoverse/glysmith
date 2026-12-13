@@ -54,6 +54,11 @@ all_steps <- function() {
     step_quantify_motifs(),
     step_quantify_dynamic_motifs(),
     step_quantify_branch_motifs(),
+    step_dea_ancova(),
+    step_linear_model(),
+    step_set_test(),
+    step_bubble(),
+    step_fold_change(),
     step_roc()
   )
   names(steps) <- purrr::map_chr(steps, "id")
