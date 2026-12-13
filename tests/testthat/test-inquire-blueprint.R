@@ -1150,3 +1150,40 @@ test_that("AI filters preserve predicates across pipes and reject unsupported ex
     expect_match(response$error, "filter predicates")
   }
 })
+
+test_that("generated routes preserve typed models and their filters", {
+  routes <- c(
+    "step_linear_model(formula = '~ age + group') |> step_filter_sig_vars(term = 'age')",
+    "step_pattern_hunter(template = c(A = 0, B = 1)) |> step_filter_pattern()",
+    "step_dea_sam(delta = 1) |> step_filter_calls()",
+    "step_hclust(k_values = c(2, 3)) |> step_filter_cluster(k = 2, clusters = 1)",
+    "step_dea_ttest() |> step_gsea_go(scope = 'glycan_trait', by = 'trait')",
+    "step_biosynthesis_network(plot = 'overview')"
+  )
+  response <- function(x) {
+    .process_blueprint_response(jsonlite::toJSON(list(steps = x)))
+  }
+  generated <- response(routes)
+  expect_true(generated$valid)
+  bp <- generated$blueprint
+  nodes <- .compile_blueprint(bp)$nodes
+  expect_identical(
+    unname(vapply(nodes, function(n) n$step$id, character(1))),
+    c(
+      "linear_model",
+      "filter_sig_vars",
+      "pattern_hunter",
+      "filter_pattern",
+      "dea_sam",
+      "filter_calls",
+      "hclust",
+      "filter_cluster",
+      "dea_ttest",
+      "gsea_go",
+      "biosynthesis_network"
+    )
+  )
+  expect_true(response(.format_blueprint_for_prompt(bp))$valid)
+  expect_false(response("step_set_test() |> step_filter_sig_vars()")$valid)
+  expect_false(response("step_linear_model(formula = '~ fn(age)')")$valid)
+})
