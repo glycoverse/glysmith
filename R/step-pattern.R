@@ -72,6 +72,7 @@ step_pattern_hunter <- function(
       if (length(top)) {
         groups <- .get_sample_info(exp)[[fit$group_col]]
         mat <- SummarizedExperiment::assay(exp)[top, , drop = FALSE]
+        feature_ids <- tbl[[.stats_id_column(fit)]][top]
         labels <- names(fit$template)
         means <- do.call(
           cbind,
@@ -82,8 +83,8 @@ step_pattern_hunter <- function(
         trends <- tibble::tibble(
           group = factor(rep(labels, each = length(top)), levels = labels),
           feature = factor(
-            rep(tbl$.variable[top], length(labels)),
-            levels = tbl$.variable[top]
+            rep(feature_ids, length(labels)),
+            levels = feature_ids
           ),
           abundance = as.vector(means)
         )

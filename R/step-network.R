@@ -344,6 +344,7 @@ step_biosynthesis_network <- function(
   edges$y <- nodes$y[from]
   edges$xend <- nodes$x[to]
   edges$yend <- nodes$y[to]
+  dense <- nrow(nodes) > 100L
   p <- ggplot2::ggplot(nodes, ggplot2::aes(.data$x, .data$y)) +
     ggplot2::geom_segment(
       data = edges,
@@ -352,41 +353,74 @@ step_biosynthesis_network <- function(
         yend = .data$yend,
         linetype = .data$is_virtual
       ),
-      colour = "#526577",
-      alpha = 0.5,
-      linewidth = 0.35,
-      arrow = grid::arrow(length = grid::unit(2, "mm"))
+      colour = "#4A6279",
+      alpha = if (dense) 0.32 else 0.65,
+      linewidth = if (dense) 0.28 else 0.42,
+      arrow = grid::arrow(length = grid::unit(2, "mm"), type = "closed")
     ) +
-    ggplot2::geom_point(ggplot2::aes(colour = .data$role), size = 2.6) +
+    ggplot2::geom_point(
+      ggplot2::aes(colour = .data$role, size = .data$target)
+    ) +
+    ggplot2::scale_size_manual(
+      values = c("FALSE" = if (dense) 1.6 else 2, "TRUE" = 2.8),
+      guide = "none"
+    ) +
     ggplot2::scale_colour_manual(
       values = c(
         target = "#126B76",
-        intermediate = "#A5B1C0",
+        intermediate = "#8298AC",
         unreachable = "#C94F39",
         unsupported = "#B3780D"
+      ),
+      labels = c(
+        target = "Target",
+        intermediate = "Intermediate",
+        unreachable = "Unreachable",
+        unsupported = "Unsupported"
       )
     ) +
     (if (nrow(edges)) {
       ggplot2::scale_linetype_manual(
-        values = c("TRUE" = "dashed", "FALSE" = "solid")
+        values = c("TRUE" = "dashed", "FALSE" = "solid"),
+        labels = c("TRUE" = "Virtual", "FALSE" = "Known enzyme")
       )
     }) +
     ggplot2::labs(
-      colour = "Structure",
-      linetype = "Virtual",
-      title = "Glycan biosynthesis network"
+      colour = NULL,
+      linetype = NULL,
+      title = "Glycan biosynthesis network",
+      subtitle = sprintf(
+        "%d target nodes, %d intermediates and %d reactions",
+        sum(nodes$target),
+        sum(!nodes$target),
+        nrow(edges)
+      )
     ) +
     ggplot2::theme_void() +
     ggplot2::theme(
       legend.position = "bottom",
+      plot.margin = ggplot2::margin(14, 16, 7, 16),
+      plot.title = ggplot2::element_text(
+        colour = "#19364B",
+        face = "bold",
+        size = 15
+      ),
+      plot.subtitle = ggplot2::element_text(
+        colour = "#4A6279",
+        margin = ggplot2::margin(3, 0, 10, 0)
+      ),
       plot.background = ggplot2::element_rect(fill = "white", colour = NA)
     )
   if (sum(nodes$target) <= 80) {
+    # Stagger labels so consecutive targets in a dense layer remain legible.
+    targets <- nodes[nodes$target, , drop = FALSE]
+    targets <- targets[order(targets$y, targets$x), ]
+    targets$align <- ifelse(dense & seq_len(nrow(targets)) %% 2 == 0, 1.9, -0.9)
     p <- p +
       ggplot2::geom_text(
-        data = nodes[nodes$target, , drop = FALSE],
-        ggplot2::aes(label = .data$node),
-        vjust = -0.8,
+        data = targets,
+        ggplot2::aes(label = .data$node, vjust = .data$align),
+        colour = "#19364B",
         size = 3,
         check_overlap = TRUE
       )
