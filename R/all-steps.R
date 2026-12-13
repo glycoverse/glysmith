@@ -68,6 +68,14 @@ all_steps <- function() {
     step_kmeans(),
     step_hclust(),
     step_filter_cluster(),
+    step_add_meta_properties(),
+    step_filter_structure(),
+    step_annotate_glytoucan(),
+    step_add_site_seq(),
+    step_enhance_structure(),
+    step_enhance_composition(),
+    step_pseudo_glycome(),
+    step_product_substrate_ratio(),
     step_roc()
   )
   names(steps) <- purrr::map_chr(steps, "id")

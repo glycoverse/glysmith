@@ -35,7 +35,7 @@ receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis(
 
 \item{batch_confounding_threshold}{Threshold for batch confounding detection.}
 
-\item{group_col}{The column name in sample_info for groups. Default is "group".
+\item{group_col}{The column name in \code{colData()} for groups. Default is "group".
 Can be NULL when no group information is available.}
 
 \item{standardize_variable}{Whether to call \code{\link[glyexp:standardize_variable]{glyexp::standardize_variable()}}

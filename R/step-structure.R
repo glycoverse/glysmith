@@ -19,6 +19,8 @@
 #' - `inferred_structures`: A table containing the inferred structure for each
 #'   original variable and whether inference succeeded.
 #'
+#' @param glycan_type Restrict the database by glycan type. When omitted,
+#'   use the input glycan type. Supply `NULL` explicitly to search all types.
 #' @param species Species name used to restrict the glycan structure database.
 #'   Default is `NULL`, which does not restrict by species.
 #' @param structure_level Structure level passed to [glydb::glydb_structures()].
@@ -38,10 +40,12 @@ step_infer_structure <- function(
   species = NULL,
   structure_level = "topological",
   mono_range = NULL,
-  mono_type = "concrete"
+  mono_type = "concrete",
+  glycan_type = NULL
 ) {
   .check_step_upstream(.upstream, sys.call())
   rlang::check_dots_empty()
+  use_input_type <- missing(glycan_type)
   checkmate::assert_string(species, null.ok = TRUE)
   checkmate::assert_choice(structure_level, c("intact", "topological", "basic"))
 
@@ -66,7 +70,12 @@ step_infer_structure <- function(
         structure_level = structure_level,
         species = species,
         mono_range = mono_range,
-        mono_type = mono_type
+        mono_type = mono_type,
+        glycan_type = if (use_input_type) {
+          .get_glycan_type(ctx$data$exp)
+        } else {
+          glycan_type
+        }
       )
     },
     report = .report_infer_structure,
@@ -111,7 +120,8 @@ step_infer_structure <- function(
   structure_level,
   species,
   mono_range = NULL,
-  mono_type = "concrete"
+  mono_type = "concrete",
+  glycan_type = .get_glycan_type(ctx$data$exp)
 ) {
   if (structure_level == "basic") {
     structure_level <- "topological"
@@ -126,7 +136,7 @@ step_infer_structure <- function(
   inferred_structures <- glyanno::comp_to_struc(
     comps,
     return_best = TRUE,
-    glycan_type = .get_glycan_type(exp),
+    glycan_type = glycan_type,
     species = species,
     structure_level = structure_level,
     mono_type = mono_type,

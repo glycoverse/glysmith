@@ -29,7 +29,7 @@ experiments, it uses CLR for up to 50 features and attempts ALR above 50.
 The ALR method falls back to CLR if no suitable reference is available.
 Glycoproteomics supports \code{"auto"} and \code{"clr"}.}
 
-\item{by}{Either a column name in \code{sample_info} or a factor/vector with one
+\item{by}{Either a column name in \code{colData()} or a factor/vector with one
 value per sample.}
 
 \item{gamma}{Standard deviation of the scale-uncertainty model on the \code{log2}

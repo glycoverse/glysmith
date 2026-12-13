@@ -3,7 +3,8 @@
 .cache_key <- function(step, parent) {
   if (
     is.null(parent$key) ||
-      step$id %in% c("tsne", "umap", "plsda", "oplsda", "logo") ||
+      step$id %in%
+        c("tsne", "umap", "plsda", "oplsda", "logo", "add_site_seq") ||
       startsWith(step$id, "sig_enrich_")
   ) {
     return(NULL)
