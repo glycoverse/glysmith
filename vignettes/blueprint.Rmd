@@ -106,14 +106,19 @@ print(bp)
 
 | Step | Input | Main output |
 |:-----|:------|:------------|
-| Preprocessing, row and column filtering, structure inference, traits, motifs | Experiment | Transformed experiment |
+| Preprocessing, filtering, annotation, traits, motifs, pseudo-glycomes and product-to-substrate ratios | Experiment | Transformed experiment |
 | Limma, t-test, Wilcoxon | Experiment | Contrast fit |
-| ANOVA, Kruskal–Wallis | Experiment | Omnibus fit |
-| `step_filter_sig_vars()` | Either fit | Filtered experiment |
+| ANOVA, ANCOVA, Kruskal–Wallis | Experiment | Omnibus fit |
+| `step_linear_model()` | Experiment | Coefficients or contrasts |
+| `step_filter_sig_vars()` | Contrast, omnibus or linear model fit | Filtered experiment |
+| `step_filter_pattern()` | Pattern Hunter fit | Filtered experiment |
+| `step_filter_calls()` | SAM or EBAM fit | Filtered experiment |
+| `step_filter_cluster()` | K-means, hierarchical clustering or SOM fit | Selected variables or samples |
+| `step_bubble()` | Contrast, omnibus, linear model, set, correlation or Cox fit | Terminal plot |
 | `step_volcano()` | Contrast fit with abundance fold changes | Terminal plot |
-| Enrichment | Fit and its bound experiment | Terminal analysis |
-| `step_sig_boxplot()` | Filtered experiment from `step_filter_sig_vars()` | Terminal plot |
-| QC, PCA and other dimension reduction, heatmap, ROC, correlation, Cox and other summaries | Experiment (including filtered) | Terminal analysis |
+| ORA or GSEA | Two-group contrast fit with protein identifiers | Terminal analysis |
+| `step_sig_boxplot()` | Output of `step_filter_sig_vars()` or `step_filter_pattern()` | Terminal plot |
+| QC, PCA and other dimension reduction, heatmap, ROC, fold changes, biosynthesis network | Experiment (including filtered) | Terminal analysis |
 
 DEA steps fit the experiment on their incoming wire. Set cutoffs on
 `step_filter_sig_vars()`. A fit's `filter_*` arguments supply defaults that each
@@ -141,7 +146,99 @@ with the producing node ID and two underscores. The prepared input is available 
 used to fit the model. `cast_exp()` returns the last
 experiment on the main route, or the input if that route only fits or plots.
 With multiple top-level routes, `cast_exp()` returns the original input. If the single main-route producer failed or was skipped, the main experiment is `NULL`.
-Significant-variable boxplots with more than 25 retained rows require unique fitted variable names for ranking.
+Significant-variable boxplots with more than `n_top` retained rows require unique fitted variable names for ranking.
+
+## Choose a fit and its filter
+
+Use a formula to test several coefficients in one model. In the example below,
+the plot covers all coefficients and the heatmap uses only rows selected by
+the age coefficient. Use the exact coefficient or contrast name from the
+`term` column of the `linear_model` table.
+
+```{r}
+adjusted <- blueprint(
+  step_linear_model(formula = ~ group + age) |>
+    fork(
+      effects = step_bubble(),
+      age = step_filter_sig_vars(term = "age") |> step_heatmap()
+    )
+)
+```
+
+For an overall group test adjusted for age, use
+`step_dea_ancova(covariate_cols = "age")`. For a joint test of correlated
+features, use `step_set_test() |> step_bubble()`. Each p-value belongs to a
+set. The `set_test_members` table describes the features that contributed to
+each test.
+
+A named template assigns scores to the observed groups. The following plan
+keeps features with a positive trend and clusters samples in a separate
+branch. Set `k` in the cluster filter to select one of the fitted tree cuts.
+
+```{r}
+profiles <- blueprint(
+  step_pattern_hunter(template = c(A = 0, B = 1, C = 2), method = "spearman") |>
+    step_filter_pattern(direction = "positive", cor_cutoff = 0.7) |>
+    step_heatmap(),
+  step_hclust(on = "sample", k_values = c(2, 3)) |>
+    step_filter_cluster(k = 3, clusters = c(1, 2)) |>
+    step_pca()
+)
+```
+
+For two independent groups, `step_dea_sam(delta = c(0.5, 1))` evaluates
+two thresholds. Connect `step_filter_calls(threshold = 1)` to use the second
+one, or `step_filter_calls(q_cutoff = 0.05)` to filter SAM q-values.
+For EBAM, select a fitted posterior threshold with `threshold`.
+
+## Build one biosynthesis network
+
+`step_biosynthesis_network()` pools structures across all proteins and sites
+in the input. A shared precursor is represented once. Run the step before
+any filters that would remove glycans you want in the network.
+
+```{r, eval = FALSE}
+network <- forge_analysis(
+  glyexp::real_experiment2,
+  blueprint(step_biosynthesis_network(plot = "overview"))
+)
+graph <- cast_data(network, "node_1__biosynthesis_network")
+features <- cast_table(network, "node_1__biosynthesis_features")
+nodes <- cast_table(network, "node_1__biosynthesis_nodes")
+edges <- cast_table(network, "node_1__biosynthesis_edges")
+```
+
+Join `features$node` to `nodes$node` for input features and match
+`edges$from` and `edges$to` to `nodes$name` for reactions. Rows missing a
+structure stay in the feature table. Unsupported or unreachable targets
+remain visible in the graph. Virtual tracing infers possible structural
+steps. Use `method = "known"` for the curated human enzyme rules.
+Neither tracing method measures enzyme activity or flux.
+
+## Compare enrichment across traits
+
+ORA selects hits, whereas GSEA uses the full protein ranking. Connect either
+analysis directly to the two-group fit. A trait-level analysis ranks or
+selects proteins separately for each value of `by` and records the group
+in `Cluster`. For glycoproteomics data with two groups and structures, try
+the following plan.
+
+```{r}
+by_trait <- blueprint(
+  step_derive_traits() |>
+    step_dea_limma() |>
+    fork(
+      step_sig_enrich_go(scope = "glycan_trait", by = "trait",
+                         universe = "detected"),
+      step_enrich(method = "gsea", database = "GO", scope = "glycan_trait",
+                  by = "trait", rank_by = "log10p")
+    )
+)
+```
+
+For a signed ranking, use `rank_by = "signed_log10p"` with abundance fold
+changes. The `"log10p"` ranking uses significance alone and also works on
+log-ratio coordinates.
 
 ## Reuse steps while editing a blueprint
 
@@ -359,7 +456,7 @@ unused levels remain in the factor.
 
 ## Available steps
 
-Here's the full lineup of available step functions:
+The table lists each step and its input requirements. GP stands for glycoproteomics and G stands for glycomics.
 
 | Function | Description | Require Glycan Structure | Experiment Type |
 |:---------|:------------|:------------------------:|:---------------:|
@@ -379,6 +476,8 @@ Here's the full lineup of available step functions:
 | `step_filter_row()` | Select variables by row annotations | No | GP/G |
 | `step_filter_col()` | Select samples by sample annotations | No | GP/G |
 | `step_adjust_protein()` | Adjust glycoform quantification by protein abundance | No | GP |
+| `step_add_site_seq()` | Add sequence windows around glycosylation sites | No | GP |
+| `step_pseudo_glycome()` | Aggregate glycopeptides into a glycan abundance experiment | No | GP |
 | **Differential Analysis** | | | |
 | `step_dea_limma()` | Differential expression analysis using limma | No | GP/G |
 | `step_dea_ttest()` | Differential expression analysis using t-test | No | GP/G |
@@ -386,7 +485,20 @@ Here's the full lineup of available step functions:
 | `step_dea_wilcox()` | Differential expression analysis using Wilcoxon test | No | GP/G |
 | `step_dea_kruskal()` | Differential expression analysis using Kruskal-Wallis test | No | GP/G |
 | `step_filter_sig_vars()` | Filter the fitted experiment by significance | No | GP/G |
+| `step_dea_ancova()` | Test adjusted group effects and pairwise contrasts | No | GP/G |
+| `step_linear_model()` | Fit a formula and test coefficients or named contrasts | No | GP/G |
+| `step_set_test()` | Test correlated or user-defined feature sets jointly | No | GP/G |
+| `step_fold_change()` | Calculate pairwise log2 fold changes | No | GP/G |
+| `step_dea_sam()` | Run significance analysis of microarrays | No | GP/G |
+| `step_dea_ebam()` | Run empirical Bayes analysis of microarrays | No | GP/G |
+| `step_filter_calls()` | Select features called by SAM or EBAM | No | GP/G |
 | **Visualization** | | | |
+| `step_bubble()` | Display significance and effect sizes for a compatible fit | No | GP/G |
+| `step_plot_fuc_sia()` | Summarize fucosylation and sialylation combinations | No | GP/G |
+| `step_plot_n_glycan_profile()` | Summarize N-glycan structural features | Yes | GP/G |
+| `step_plot_o_glycan_profile()` | Summarize O-GalNAc cores | Yes | GP/G |
+| `step_plot_isomers_per_comp()` | Count isomers per composition | Yes | GP/G |
+| `step_plot_top_n_glycans()` | Plot the most frequent N-glycans at glycosylation sites | Yes | GP |
 | `step_volcano()` | Create volcano plot from DEA results | No | GP/G |
 | `step_heatmap()` | Create heatmap plot | No | GP/G |
 | `step_logo()` | Create logo plot for glycosylation sites | No | GP |
@@ -399,8 +511,22 @@ Here's the full lineup of available step functions:
 | `step_umap()` | UMAP analysis | No | GP/G |
 | `step_plsda()` | Partial Least Squares Discriminant Analysis | No | GP/G |
 | `step_oplsda()` | Orthogonal Partial Least Squares Discriminant Analysis | No | GP/G |
+| **Profiles and clustering** | | | |
+| `step_pattern_hunter()` | Find profiles correlated with a named group template | No | GP/G |
+| `step_filter_pattern()` | Select features by correlation strength, sign and significance | No | GP/G |
+| `step_kmeans()` | Cluster profiles by k-means | No | GP/G |
+| `step_hclust()` | Cluster profiles hierarchically at one or more cuts | No | GP/G |
+| `step_som()` | Fit a self-organizing map to abundance profiles | No | GP/G |
+| `step_filter_cluster()` | Select samples or features by cluster or map unit | No | GP/G |
 | **Correlation & Enrichment** | | | |
 | `step_correlation()` | Pairwise correlation analysis | No | GP/G |
+| `step_enrich()` | Run ORA or GSEA for proteins or individual glycan traits | No | GP |
+| `step_gsea_go()` | Run GO GSEA | No | GP |
+| `step_gsea_kegg()` | Run KEGG GSEA | No | GP |
+| `step_gsea_reactome()` | Run Reactome GSEA | No | GP |
+| `step_gsea_ncg()` | Run NCG GSEA | No | GP |
+| `step_gsea_wp()` | Run WikiPathways GSEA | No | GP |
+| `step_gsea_do()` | Run Disease Ontology GSEA | No | GP |
 | `step_sig_enrich_go()` | GO enrichment analysis on DE variables | No | GP |
 | `step_sig_enrich_kegg()` | KEGG enrichment analysis on DE variables | No | GP |
 | `step_sig_enrich_reactome()` | Reactome enrichment analysis on DE variables | No | GP |
@@ -408,6 +534,13 @@ Here's the full lineup of available step functions:
 | `step_sig_enrich_wp()` | WikiPathways enrichment analysis on DE variables | No | GP |
 | `step_sig_enrich_do()` | Disease Ontology enrichment analysis on DE variables | No | GP |
 | **Advanced Analysis** | | | |
+| `step_enhance_composition()` | Refine generic compositions using database candidates | No | GP/G |
+| `step_enhance_structure()` | Refine incomplete structures using database candidates | Yes | GP/G |
+| `step_add_meta_properties()` | Append structural attributes without aggregating abundances | Yes | GP/G |
+| `step_filter_structure()` | Retain or exclude glycans using a glyrex pattern | Yes | GP/G |
+| `step_annotate_glytoucan()` | Look up GlyTouCan accessions | Yes | GP/G |
+| `step_product_substrate_ratio()` | Compute product-to-substrate abundance ratios for selected enzymes | Yes | GP/G |
+| `step_biosynthesis_network()` | Build one directed network across all input structures | Yes | GP/G |
 | `step_infer_structure()` | Infer glycan structures from glycan compositions | No | GP/G |
 | `step_derive_traits()` | Calculate glycan derived traits | **Yes** | GP/G |
 | `step_quantify_motifs()` | Quantify a custom set of glycan motifs | **Yes** | GP/G |
@@ -416,8 +549,6 @@ Here's the full lineup of available step functions:
 | `step_roc()` | ROC analysis for biomarker discovery | No | GP/G |
 | **Survival Analysis** | | | |
 | `step_cox()` | Cox proportional hazards model | No | GP/G |
-
-*GP: glycoproteomics, G: glycomics*
 
 ## Choose individual preprocessing operations
 
@@ -441,3 +572,9 @@ Each cleaning step reads the experiment on its incoming connection. The root inp
 `method = "auto"` for automatic selection within a single operation, such
 as imputation. For an explicit method, use the options listed for that method in the step help. For example, `step_impute(method = "fw_knn", k = 3)` calls
 `glyclean::impute_fw_knn()` with three neighbors.
+
+Use `step_impute(method = "dreamai", dreamai_methods = c("KNN", "MissForest"))`
+when the separate DreamAI backend is already installed. Check dependencies
+with `check_glysmith_deps(bp, action = "note")` for the blueprint you plan
+to run. Glysmith never installs DreamAI. To customize a missingness heatmap,
+use `step_plot_qc(method = "missing_heatmap", show_colnames = FALSE)`.

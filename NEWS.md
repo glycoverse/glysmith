@@ -1,5 +1,17 @@
 # glysmith (development version)
 
+* New `step_biosynthesis_network()` builds one directed graph across all input glycans, with tables for targets, intermediates, reactions and input features.
+* New `step_add_meta_properties()`, `step_filter_structure()`, `step_annotate_glytoucan()` and `step_add_site_seq()` add annotations or select features by a structural pattern.
+* New `step_enhance_structure()` and `step_enhance_composition()` record database candidates and keep unmatched annotations. Use `glycan_type` in `step_infer_structure()` to override the experiment's type filter.
+* New `step_pseudo_glycome()` aggregates glycopeptide measurements into a glycome. New `step_product_substrate_ratio()` computes enzyme-specific abundance ratios for downstream analysis.
+* New `step_dea_ancova()`, `step_linear_model()`, `step_fold_change()` and `step_set_test()` support adjusted group tests, model coefficients, pairwise changes and joint tests of correlated features. Select a model coefficient or contrast with `step_filter_sig_vars(term = "age")`.
+* New `step_bubble()` plots effect sizes and significance for differential, linear model, set test, Cox and correlation results.
+* New `step_pattern_hunter()` finds profiles that follow a group template. Use `step_filter_pattern()` to select by strength, direction and significance.
+* New `step_dea_sam()` and `step_dea_ebam()` report permutation results. Use `step_filter_calls()` to select a fitted threshold or apply a SAM q-value cutoff.
+* New `step_kmeans()`, `step_hclust()` and `step_som()` cluster variables or samples. Use `step_filter_cluster()` to retain selected clusters or map units.
+* New `step_enrich()` and six `step_gsea_*()` shortcuts support ranked enrichment. These and the existing `step_sig_enrich_*()` steps can analyze proteins separately by glycan trait with `scope = "glycan_trait"` and `by`.
+* `step_impute(method = "dreamai")` uses glyclean's DreamAI interface when the separate backend is already installed.
+* `step_plot_qc()` gains missingness heatmap controls. `step_draw_glycans()` gains `layout` and `auto_size` to control cartoon layout and page dimensions.
 * `forge_analysis()` can reuse successful steps from the previous run when you pass the same `forge_cache()` object to `cache`. Edit a plot without refitting the model, and use `clear_cache()` to release the stored results. (#58)
 * `forge_analysis(workers = "auto")` uses recent step timings and available resources to choose between local execution and up to four workers, including in a reusable pool. Inspect `result$meta$execution` for the decision and estimated savings. (#57)
 * `forge_pool()` and `close_pool()` let you reuse local workers across calls to `forge_analysis()` with the new `pool` argument. (#57)
