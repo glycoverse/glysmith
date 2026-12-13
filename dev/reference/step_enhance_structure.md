@@ -57,7 +57,7 @@ step_enhance_structure(
 - mono_range:
 
   Named list of monosaccharide count ranges; see
-  [`glydb::glydb_structures()`](https://glycoverse.github.io/glydb/reference/glydb_structures.html).
+  [`glydb::glydb_structures()`](https://rdrr.io/pkg/glydb/man/glydb_structures.html).
 
 ## Value
 

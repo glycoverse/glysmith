@@ -4,7 +4,7 @@ Infer glycan structures from the `glycan_composition` column in
 `var_info`. This step uses
 [`glyanno::comp_to_struc()`](https://glycoverse.github.io/glyanno/reference/comp_to_struc.html)
 with a structure database from
-[`glydb::glydb_structures()`](https://glycoverse.github.io/glydb/reference/glydb_structures.html)
+[`glydb::glydb_structures()`](https://rdrr.io/pkg/glydb/man/glydb_structures.html)
 and keeps only variables with an inferred structure.
 
 This step requires `exp` (experiment data).
@@ -48,7 +48,7 @@ step_infer_structure(
 - structure_level:
 
   Structure level passed to
-  [`glydb::glydb_structures()`](https://glycoverse.github.io/glydb/reference/glydb_structures.html).
+  [`glydb::glydb_structures()`](https://rdrr.io/pkg/glydb/man/glydb_structures.html).
   Use `"intact"` or `"topological"`. The legacy `"basic"` selects
   topological structures with generic monosaccharides. Default is
   `"topological"`.
@@ -95,7 +95,7 @@ Tables generated:
 ## See also
 
 [`glyanno::comp_to_struc()`](https://glycoverse.github.io/glyanno/reference/comp_to_struc.html),
-[`glydb::glydb_structures()`](https://glycoverse.github.io/glydb/reference/glydb_structures.html)
+[`glydb::glydb_structures()`](https://rdrr.io/pkg/glydb/man/glydb_structures.html)
 
 ## Examples
 

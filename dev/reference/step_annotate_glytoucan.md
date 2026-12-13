@@ -1,7 +1,7 @@
 # Add GlyTouCan accessions from a local structure lookup
 
 Use
-[`glydb::struc_to_glytoucan()`](https://glycoverse.github.io/glydb/reference/struc_to_glytoucan.html)
+[`glydb::struc_to_glytoucan()`](https://rdrr.io/pkg/glydb/man/struc_to_glytoucan.html)
 on non-missing structures. Unmatched entries retain missing accessions
 and all abundance rows are preserved.
 
