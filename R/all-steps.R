@@ -64,6 +64,10 @@ all_steps <- function() {
     step_dea_sam(),
     step_dea_ebam(),
     step_filter_calls(),
+    step_som(),
+    step_kmeans(),
+    step_hclust(),
+    step_filter_cluster(),
     step_roc()
   )
   names(steps) <- purrr::map_chr(steps, "id")
