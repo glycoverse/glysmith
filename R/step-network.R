@@ -4,7 +4,11 @@
 #' and samples in one directed graph. The `biosynthesis_network` data object
 #' is an igraph. The `biosynthesis_nodes`, `biosynthesis_edges` and
 #' `biosynthesis_features` tables link intermediates, reactions and input
-#' variables. Unsupported or unreachable structures remain visible as targets
+#' variables. The feature table keeps the original structure and links it to
+#' each matching target node. When known enzyme rules resolve a generic sugar
+#' to a more specific residue, `match_type` is `"compatible"`. Multiple possible
+#' targets produce multiple rows for that input feature.
+#' Unsupported or unreachable structures remain visible as targets
 #' without an inferred pathway. Rows missing structures appear only in the
 #' feature table. If all structures are missing the step is skipped.
 #'
@@ -76,6 +80,7 @@ step_biosynthesis_network <- function(
     condition = .condition_draw_glycans,
     packages = c(
       "glyenzy",
+      "glymotif",
       "glyrepr",
       "igraph",
       if (plot %in% c("auto", "cartoons")) c("glydraw", "ggraph")
@@ -83,7 +88,8 @@ step_biosynthesis_network <- function(
     run = function(ctx) {
       exp <- ctx$data$exp
       targets <- .extract_unique_glycan_structures(exp)
-      net <- .biosynthesis_graph(targets, method, args)
+      network <- .biosynthesis_graph(targets, method, args)
+      net <- network$graph
       nodes <- tibble::as_tibble(igraph::as_data_frame(net, what = "vertices"))
       edges <- tibble::as_tibble(igraph::as_data_frame(net, what = "edges"))
       if ("enzymes" %in% names(edges)) {
@@ -95,13 +101,16 @@ step_biosynthesis_network <- function(
         )
       }
       structures <- .get_var_info(exp)$glycan_structure
-      idx <- match(as.character(structures), nodes$name)
       features <- tibble::tibble(
-        .variable = rownames(exp),
-        node = nodes$node[idx],
-        structure = as.character(structures),
-        status = ifelse(is.na(idx), "missing", nodes$status[idx])
-      )
+        .variable = rownames(exp) %||% as.character(seq_len(nrow(exp))),
+        structure = as.character(structures)
+      ) |>
+        dplyr::left_join(
+          network$targets,
+          by = "structure",
+          relationship = "many-to-many"
+        )
+      features$status[is.na(features$node)] <- "missing"
       ctx <- ctx |>
         ctx_add_data("biosynthesis_network", net) |>
         ctx_add_table(
@@ -160,7 +169,7 @@ step_biosynthesis_network <- function(
       sprintf(
         "One %s network covers %d unique target structures and %d reactions. %d targets lack a resolved path and %d input rows lack structures. Inferred paths do not establish biological activity.",
         method,
-        sum(nodes$target),
+        length(unique(features$structure[features$status != "missing"])),
         nrow(x$tables$biosynthesis_edges),
         sum(nodes$status %in% c("unsupported", "unreachable")),
         sum(features$status == "missing")
@@ -176,7 +185,13 @@ step_biosynthesis_network <- function(
   net <- tryCatch(rlang::exec(trace, targets, !!!args), error = function(e) {
     if (
       !grepl(
-        "No synthesis path found|Only sulfate substituents are supported|Cannot decide the starting point",
+        paste(
+          "No synthesis path found",
+          "Only sulfate substituents are supported",
+          "Cannot decide the starting point",
+          "No enzymes are predicted to contribute",
+          sep = "|"
+        ),
         conditionMessage(e)
       )
     ) {
@@ -185,7 +200,7 @@ step_biosynthesis_network <- function(
     NULL
   })
   if (!is.null(net)) {
-    return(list(net))
+    return(list(list(graph = net, matches = .network_matches(net, targets))))
   }
   n <- length(targets)
   if (n == 1L) {
@@ -196,6 +211,32 @@ step_biosynthesis_network <- function(
     .trace_targets(targets[left], trace, args),
     .trace_targets(targets[-left], trace, args)
   )
+}
+
+# Known enzyme rules may replace generic residues with more specific ones.
+# Match only the target vertices from this search, never unrelated precursors.
+.network_matches <- function(net, targets) {
+  vertices <- igraph::vertex_attr(net, "name")
+  candidates <- vertices[igraph::vertex_attr(net, "target")]
+  inputs <- as.character(targets)
+  exact <- intersect(inputs, candidates)
+  result <- tibble::tibble(structure = exact, name = exact)
+  resolved <- setdiff(candidates, inputs)
+  if (!length(resolved)) {
+    return(result)
+  }
+
+  structures <- glyrepr::as_glycan_structure(resolved)
+  compatible <- lapply(seq_along(targets), function(i) {
+    matches <- glymotif::have_motif(
+      structures,
+      targets[i],
+      alignment = "whole",
+      mode = "lenient"
+    )
+    tibble::tibble(structure = inputs[i], name = resolved[which(matches)])
+  })
+  dplyr::bind_rows(result, compatible)
 }
 
 .biosynthesis_graph <- function(targets, method, args) {
@@ -212,30 +253,43 @@ step_biosynthesis_network <- function(
     !glyrepr::has_floating_parts(targets) &
     !glyrepr::has_floating_substituents(targets)
   groups <- split(which(ok), paste(type[ok], level[ok]))
-  networks <- list()
+  searches <- list()
   for (idx in groups) {
-    networks <- c(networks, .trace_targets(targets[idx], trace, args))
+    searches <- c(searches, .trace_targets(targets[idx], trace, args))
   }
   names_in <- as.character(targets)
+  networks <- lapply(searches, "[[", "graph")
+  matches <- dplyr::bind_rows(
+    tibble::tibble(structure = character(), name = character()),
+    lapply(searches, "[[", "matches")
+  )
+  mapping <- dplyr::left_join(
+    tibble::tibble(structure = names_in),
+    matches,
+    by = "structure"
+  )
+  mapping$name <- dplyr::coalesce(mapping$name, mapping$structure)
   reached <- unique(unlist(
     lapply(networks, igraph::vertex_attr, name = "name"),
     use.names = FALSE
   ))
-  keys <- unique(c(names_in, reached))
+  keys <- unique(c(mapping$name, reached))
+  is_target <- keys %in% mapping$name
   nodes <- tibble::tibble(
     name = keys,
     node = seq_along(keys),
-    target = keys %in% names_in,
+    target = is_target,
     status = ifelse(
-      !target,
+      !is_target,
       "intermediate",
-      ifelse(name %in% reached, "target", "unreachable")
+      ifelse(keys %in% reached, "target", "unreachable")
     )
   )
   nodes$status[match(names_in[!ok], keys)] <- "unsupported"
-  if (any(!names_in %in% reached)) {
+  unresolved <- sum(is_target & !keys %in% reached)
+  if (unresolved > 0L) {
     cli::cli_warn(
-      "Retained {sum(!names_in %in% reached)} targets without inferred paths. See the biosynthesis node table."
+      "Retained {unresolved} target{?s} without inferred paths. See the biosynthesis node table."
     )
   }
   edges <- tibble::tibble(
@@ -246,11 +300,8 @@ step_biosynthesis_network <- function(
     step = integer(),
     enzymes = list()
   )
-  for (net in networks) {
-    if (igraph::ecount(net)) {
-      edges <- dplyr::bind_rows(edges, igraph::as_data_frame(net))
-    }
-  }
+  with_edges <- Filter(function(net) igraph::ecount(net) > 0L, networks)
+  edges <- dplyr::bind_rows(edges, lapply(with_edges, igraph::as_data_frame))
   edges <- dplyr::distinct(edges, .data$from, .data$to, .keep_all = TRUE)
   graph <- igraph::graph_from_data_frame(
     edges[setdiff(names(edges), "enzymes")],
@@ -263,7 +314,16 @@ step_biosynthesis_network <- function(
     "glyenzy_biosynthesis_network",
     class(graph)
   )
-  graph
+  index <- match(mapping$name, nodes$name)
+  mapping$node <- nodes$node[index]
+  mapping$status <- nodes$status[index]
+  mapping$match_type <- ifelse(
+    mapping$status == "target",
+    ifelse(mapping$structure == mapping$name, "exact", "compatible"),
+    NA_character_
+  )
+  mapping$name <- NULL
+  list(graph = graph, targets = mapping)
 }
 
 .network_overview <- function(graph, nodes, edges) {

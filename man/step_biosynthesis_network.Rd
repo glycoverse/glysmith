@@ -65,7 +65,11 @@ Combine all unique non-missing glycan structures across proteins, sites
 and samples in one directed graph. The \code{biosynthesis_network} data object
 is an igraph. The \code{biosynthesis_nodes}, \code{biosynthesis_edges} and
 \code{biosynthesis_features} tables link intermediates, reactions and input
-variables. Unsupported or unreachable structures remain visible as targets
+variables. The feature table keeps the original structure and links it to
+each matching target node. When known enzyme rules resolve a generic sugar
+to a more specific residue, \code{match_type} is \code{"compatible"}. Multiple possible
+targets produce multiple rows for that input feature.
+Unsupported or unreachable structures remain visible as targets
 without an inferred pathway. Rows missing structures appear only in the
 feature table. If all structures are missing the step is skipped.
 }
