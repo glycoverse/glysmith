@@ -64,7 +64,8 @@ default glyvis blue. Signed plots accept colors for \code{"Negative"},
 Defaults are blue, grey and vermilion. An open, dark grey ring
 indicates a missing magnitude.}
 
-\item{plot_width, plot_height}{Export dimensions in inches.}
+\item{plot_width, plot_height}{Export dimensions in inches. The default
+7 by 5 inch page expands along each unspecified dimension to fit the plot.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

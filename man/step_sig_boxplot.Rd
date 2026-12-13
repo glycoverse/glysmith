@@ -40,9 +40,9 @@ receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis(
 Must be between 1 and 25 (inclusive).
 Default is 25.}
 
-\item{panel_width}{Width of each panel in inches. Default is 1.5.}
-
-\item{panel_height}{Height of each panel in inches. Default is 1.2.}
+\item{panel_width, panel_height}{Space to reserve per panel on the export
+page, in inches. The page expands to fit the rendered panels and axes,
+subject to the minimum and maximum dimensions below.}
 
 \item{min_width}{Minimum plot width in inches. Default is 5.}
 

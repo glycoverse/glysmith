@@ -38,9 +38,8 @@ receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis(
 the positive class. If \code{NULL} (default), the second level (alphabetically) will be
 used as the positive class.}
 
-\item{plot_width}{Width of the plot in inches. Default is 5.}
-
-\item{plot_height}{Height of the plot in inches. Default is 5.}
+\item{plot_width, plot_height}{Export dimensions in inches. Omitted dimensions
+start at 5 inches and expand to fit the plot and legend.}
 
 \item{group_col}{A character string specifying the column name of the grouping variable
 in the sample information. Default is \code{"group"}. The grouping variable must have

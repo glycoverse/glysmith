@@ -37,9 +37,8 @@ receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis(
 
 \item{...}{Must be empty. Supply analysis options by their exact names.}
 
-\item{plot_width}{Width of the plot in inches. Default is 7.}
-
-\item{plot_height}{Height of the plot in inches. Default is 7.}
+\item{plot_width, plot_height}{Export dimensions in inches. Omitted dimensions
+start at 7 inches and expand to fit the matrix, labels and legends.}
 
 \item{scale}{Standardize rows (\code{"row"}, the default), columns (\code{"column"}),
 or neither (\code{"none"}). Applied after and independently of \code{log_transform}.}

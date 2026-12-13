@@ -38,6 +38,23 @@ test_that("step_heatmap generates plot", {
   expect_true("node_1__heatmap" %in% names(res$plots))
 })
 
+test_that("fixed panels expand only unspecified export dimensions", {
+  bp <- blueprint(
+    step_heatmap(width = 185, height = 190, annotation_col = "group"),
+    step_heatmap(width = 185, height = 190, plot_width = 7),
+    step_heatmap(width = 185, height = 190, plot_height = 7)
+  )
+  res <- forge_analysis_se(step_fixture(n = 6), bp)
+  expect_nodes_ok(res)
+  automatic <- res$plots$node_1__heatmap
+  expect_gt(automatic$width, 185 / 25.4)
+  expect_gt(automatic$height, 190 / 25.4)
+  expect_equal(res$plots$node_2__heatmap$width, 7)
+  expect_gt(res$plots$node_2__heatmap$height, 190 / 25.4)
+  expect_gt(res$plots$node_3__heatmap$width, 185 / 25.4)
+  expect_equal(res$plots$node_3__heatmap$height, 7)
+})
+
 test_that("step_heatmap works on sig_exp", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
@@ -119,6 +136,24 @@ test_that("step_logo is skipped for glycomics experiments", {
 })
 
 # ----- step_sig_boxplot -----
+test_that("boxplot pages fit the facets within user-specified limits", {
+  skip_if_not_installed("glyvis", "0.11.0")
+  ctx <- new_ctx(step_fixture(n = 6), group_col = "group")
+  fit <- step_sig_boxplot(width = 60, height = 60)
+  capped <- step_sig_boxplot(
+    width = 60,
+    height = 60,
+    max_width = 6,
+    max_height = 4
+  )
+  automatic <- fit$run(ctx)$plots$sig_boxplot
+  limited <- capped$run(ctx)$plots$sig_boxplot
+  expect_gt(automatic$width, 3 * 60 / 25.4)
+  expect_gt(automatic$height, 2 * 60 / 25.4)
+  expect_equal(limited$width, 6)
+  expect_equal(limited$height, 4)
+})
+
 test_that("overlay keeps boxes centered on the group ticks", {
   bp <- blueprint(
     step_dea_ttest() |>

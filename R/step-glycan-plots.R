@@ -158,7 +158,8 @@ step_plot_n_glycan_profile <- function(
 #' @seealso [glyvis::plot_o_type_pie()]
 #'
 #' @inheritParams glyvis::plot_o_type_pie
-#' @param plot_width,plot_height Export width and height in inches.
+#' @param plot_width,plot_height Export dimensions in inches. Omitted dimensions
+#'   start at 4 inches and expand to fit the core annotations.
 #' @template step-route
 #' @examples
 #' blueprint(step_plot_o_glycan_profile(core_set = "8cores"))
@@ -182,12 +183,14 @@ step_plot_o_glycan_profile <- function(
   .check_step_upstream(.upstream, sys.call())
   rlang::check_dots_empty()
   checkmate::assert_choice(core_set, c("4cores", "8cores"))
+  auto_size <- c(missing(plot_width), missing(plot_height))
   .step_glycan_plot(
     .upstream = .upstream,
     signature = .step_signature(match.call()),
     name = "o_glycan_profile",
     step_label = "O-GalNAc core profile",
     plots = list(.plot_o_galnac_profile),
+    auto_size = auto_size,
     glycan_type = c("O", "O-GalNAc"),
     core_set = core_set,
     layout = layout,
@@ -287,7 +290,8 @@ step_plot_isomers_per_comp <- function(
 #' @seealso [glyvis::plot_top10_bar()]
 #'
 #' @inheritParams glyvis::plot_top10_bar
-#' @param plot_width,plot_height Export width and height in inches.
+#' @param plot_width,plot_height Export dimensions in inches. Omitted dimensions
+#'   start at 4 inches and expand to fit both rankings and their cartoons.
 #' @template step-route
 #' @examples
 #' blueprint(step_plot_top_n_glycans())
@@ -308,12 +312,14 @@ step_plot_top_n_glycans <- function(
 ) {
   .check_step_upstream(.upstream, sys.call())
   rlang::check_dots_empty()
+  auto_size <- c(missing(plot_width), missing(plot_height))
   .step_glycan_plot(
     .upstream = .upstream,
     signature = .step_signature(match.call()),
     name = "top_n_glycans",
     step_label = "Top ten N-glycans",
     plots = list(glyvis::plot_top10_bar),
+    auto_size = auto_size,
     glycan_type = "N",
     proteomics_only = TRUE,
     explanation = "Top ten N-glycans ranked independently with and without oligomannose.",
@@ -343,6 +349,7 @@ step_plot_top_n_glycans <- function(
   ...,
   plot_names = name,
   plot_args = NULL,
+  auto_size = c(FALSE, FALSE),
   auto_width_plots = character(),
   annotations = "glycan_structure",
   glycan_type = NULL,
@@ -388,17 +395,18 @@ step_plot_top_n_glycans <- function(
           ...,
           !!!plot_args[[i]]
         )
-        export_width <- plot_width %||% 4
+        auto <- auto_size
         if (is.null(plot_width) && plot_names[[i]] %in% auto_width_plots) {
-          export_width <- .glycan_plot_export_width(p, minimum = export_width)
+          auto[[1L]] <- TRUE
         }
-        ctx <- ctx_add_plot(
+        ctx <- .add_glyvis_plot(
           ctx,
           plot_names[[i]],
           p,
           explanation[[i]],
-          width = export_width,
-          height = plot_height
+          width = plot_width %||% 4,
+          height = plot_height,
+          auto_size = auto
         )
       }
       ctx
@@ -406,16 +414,9 @@ step_plot_top_n_glycans <- function(
   )
 }
 
+# N-glycan profile steps saved by write_blueprint() still call this helper.
 .glycan_plot_export_width <- function(plot, minimum) {
-  widths <- ggplot2::ggplotGrob(plot)$widths
-  # Include axes, labels, and margins, not only the fixed panel width.
-  # Allow the same 1 mm clearance and 10% padding as tidyplots::save_plot().
-  inches <- grid::convertWidth(
-    sum(widths) + grid::unit(1, "mm"),
-    "inches",
-    valueOnly = TRUE
-  )
-  max(minimum, inches * 1.1)
+  max(minimum, .glyvis_plot_size(plot)$width)
 }
 
 .condition_glycan_plot <- function(

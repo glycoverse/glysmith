@@ -119,6 +119,10 @@ test_that("branch steps retain dependencies for blueprint preflight checks", {
 })
 
 test_that("runtime dependency checks include released version requirements", {
+  expect_identical(
+    collect_blueprint_packages(blueprint(step_heatmap())),
+    "glyvis"
+  )
   expect_equal(
     .dependency_specs(c("glyvis", "glystats", "custom")),
     c("glyvis (>= 0.11.0)", "glystats (>= 0.16.0)", "custom")

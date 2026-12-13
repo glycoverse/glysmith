@@ -186,7 +186,8 @@ step_set_test <- function(
 #' to select identifiers explicitly. Choose `p_col = "p_val"` when fitting
 #' without multiple testing adjustment.
 #' @inheritParams glyvis::plot_bubble
-#' @param plot_width,plot_height Export dimensions in inches.
+#' @param plot_width,plot_height Export dimensions in inches. The default
+#'   7 by 5 inch page expands along each unspecified dimension to fit the plot.
 #' @template step-route
 #' @examples
 #' blueprint(step_dea_limma() |> step_bubble())
@@ -210,6 +211,7 @@ step_bubble <- function(
   .check_step_upstream(.upstream, sys.call())
   rlang::check_dots_empty()
   checkmate::assert_choice(p_col, c("p_adj", "p_val"))
+  auto_size <- c(missing(plot_width), missing(plot_height))
   args <- list(
     variables = variables,
     p_col = p_col,
@@ -250,13 +252,14 @@ step_bubble <- function(
     },
     run = function(ctx) {
       plot <- rlang::exec(glyvis::plot_bubble, ctx$data$dea_res, !!!args)
-      ctx_add_plot(
+      .add_glyvis_plot(
         ctx,
         "bubble",
         plot,
         "Effect magnitude and significance of fitted results.",
         plot_width,
-        plot_height
+        plot_height,
+        auto_size
       )
     }
   )

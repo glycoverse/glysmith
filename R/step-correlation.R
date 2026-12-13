@@ -14,8 +14,8 @@
 #' @param p_adj_method A character string specifying the method to adjust p-values.
 #'   See `p.adjust.methods` for available methods. Default is "BH".
 #'   If NULL, no adjustment is performed.
-#' @param plot_width Width of the plot in inches. Default is 7.
-#' @param plot_height Height of the plot in inches. Default is 7.
+#' @param plot_width,plot_height Export dimensions in inches. Omitted dimensions
+#'   start at 7 inches and expand to fit the matrix, labels and legends.
 #'
 #' @inheritParams glystats::gly_cor
 #' @inheritParams glyvis::plot_corrplot
@@ -71,6 +71,7 @@ step_correlation <- function(
   )
   signature <- .step_signature(match.call())
   cor_args <- list(log_transform = log_transform)
+  auto_size <- c(missing(plot_width), missing(plot_height))
   id <- "correlation"
 
   step(
@@ -88,6 +89,7 @@ step_correlation <- function(
         plot_width = plot_width,
         plot_args = plot_args,
         plot_height = plot_height,
+        auto_size = auto_size,
         cor_args = cor_args
       )
     },
@@ -126,6 +128,7 @@ step_correlation <- function(
   plot_width,
   plot_height,
   cor_args,
+  auto_size = c(FALSE, FALSE),
   plot_args = list()
 ) {
   exp <- ctx$data$exp
@@ -152,7 +155,7 @@ step_correlation <- function(
   )
 
   p <- rlang::exec(glyvis::plot_corrplot, cor_res, !!!plot_args)
-  ctx_add_plot(
+  .add_glyvis_plot(
     ctx,
     id,
     p,
@@ -162,7 +165,8 @@ step_correlation <- function(
       "s)."
     ),
     width = plot_width,
-    height = plot_height
+    height = plot_height,
+    auto_size = auto_size
   )
 }
 

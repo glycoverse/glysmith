@@ -48,7 +48,8 @@ account for the size of both text and cartoons.}
 \item{digits}{Number of decimal places in pie percentages (0 to 6).
 Small positive shares are distinguished from zero.}
 
-\item{plot_width, plot_height}{Export width and height in inches.}
+\item{plot_width, plot_height}{Export dimensions in inches. Omitted dimensions
+start at 4 inches and expand to fit the core annotations.}
 
 \item{title}{Optional plot title. Long strings wrap to fit the plot width.}
 

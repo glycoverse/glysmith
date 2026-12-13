@@ -48,9 +48,8 @@ One of "pearson" (default) or "spearman".}
 See \code{p.adjust.methods} for available methods. Default is "BH".
 If NULL, no adjustment is performed.}
 
-\item{plot_width}{Width of the plot in inches. Default is 7.}
-
-\item{plot_height}{Height of the plot in inches. Default is 7.}
+\item{plot_width, plot_height}{Export dimensions in inches. Omitted dimensions
+start at 7 inches and expand to fit the matrix, labels and legends.}
 
 \item{log_transform}{\code{NULL} (default) uses \code{metadata(exp)$scale} to avoid
 logging data twice. \code{TRUE} requests the method's log transformation for

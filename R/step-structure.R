@@ -712,8 +712,8 @@ step_quantify_branch_motifs <- function(
 #' - `roc_dotplot`: AUC estimates for all variables or the requested `top_n`.
 #'   Plot selection leaves the full `roc_auc` table unchanged.
 #'
-#' @param plot_width Width of the plot in inches. Default is 5.
-#' @param plot_height Height of the plot in inches. Default is 5.
+#' @param plot_width,plot_height Export dimensions in inches. Omitted dimensions
+#'   start at 5 inches and expand to fit the plot and legend.
 #' @inheritParams glystats::gly_roc
 #'
 #' @param type Use `"roc"` (default) for curves with optional `show_auc`,
@@ -750,6 +750,7 @@ step_roc <- function(
   .check_step_upstream(.upstream, sys.call())
   rlang::check_dots_empty()
   checkmate::assert_choice(type, c("roc", "dotplot"))
+  auto_size <- c(missing(plot_width), missing(plot_height))
   plot_args <- c(
     .method_options(
       type,
@@ -785,6 +786,7 @@ step_roc <- function(
       .run_roc(
         ctx,
         type = type,
+        auto_size = auto_size,
         pos_class = pos_class,
         group_col = group_col,
         add_info = add_info,
@@ -843,6 +845,7 @@ step_roc <- function(
   add_info = TRUE,
   log_transform = NULL,
   type = "roc",
+  auto_size = c(FALSE, FALSE),
   plot_args = list()
 ) {
   exp <- ctx_get_data(ctx, "exp")
@@ -882,13 +885,14 @@ step_roc <- function(
   }
   p_roc <- rlang::exec(glyvis::plot_roc, roc_res, type = type, !!!plot_args)
 
-  ctx_add_plot(
+  .add_glyvis_plot(
     ctx,
     plot_name,
     p_roc,
     explanation,
     width = plot_width,
-    height = plot_height
+    height = plot_height,
+    auto_size = auto_size
   )
 }
 

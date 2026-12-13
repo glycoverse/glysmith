@@ -35,7 +35,8 @@ count once in equal mode and contribute their summed abundance otherwise.}
 \item{label}{Show the numerical value between each bar and its glycan.
 \code{NULL} shows values on panels at least 90 mm wide.}
 
-\item{plot_width, plot_height}{Export width and height in inches.}
+\item{plot_width, plot_height}{Export dimensions in inches. Omitted dimensions
+start at 4 inches and expand to fit both rankings and their cartoons.}
 
 \item{title}{Optional plot title. Long strings wrap to fit the plot width.}
 
