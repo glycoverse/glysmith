@@ -13,6 +13,11 @@ step_roc(
   group_col = "group",
   add_info = TRUE,
   log_transform = NULL,
+  type = "roc",
+  auc_cutoff = 0.5,
+  top_n = NULL,
+  show_auc = TRUE,
+  show_ci = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -33,9 +38,8 @@ receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis(
 the positive class. If \code{NULL} (default), the second level (alphabetically) will be
 used as the positive class.}
 
-\item{plot_width}{Width of the plot in inches. Default is 5.}
-
-\item{plot_height}{Height of the plot in inches. Default is 5.}
+\item{plot_width, plot_height}{Export dimensions in inches. Omitted dimensions
+start at 5 inches and expand to fit the plot and legend.}
 
 \item{group_col}{A character string specifying the column name of the grouping variable
 in the sample information. Default is \code{"group"}. The grouping variable must have
@@ -51,31 +55,49 @@ raw data; if the input is already on \code{"log"}, \code{"log2"}, \code{"log10"}
 uses the supplied values unchanged. This argument must be named when it
 follows \code{...}.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{type}{Use \code{"roc"} (default) for curves with optional \code{show_auc},
+or \code{"dotplot"} for a ranked plot with \code{auc_cutoff}, \code{top_n} and \code{show_ci}.}
 
-\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
-tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
-These are not export-page dimensions.}
+\item{auc_cutoff}{Highlight dot plot estimates at or above this AUC.}
+
+\item{top_n}{Number of variables to retain when \code{type = "dotplot"}. \code{NULL}
+retains all variables; a positive integer selects the largest AUC values.
+Does not affect ROC curves.}
+
+\item{show_auc}{Include the supplied area under the curve in each curve's
+legend label. Defaults to \code{TRUE}.}
+
+\item{show_ci}{Draw 95\% confidence intervals on dot plots where both
+\code{auc_ci_low} and \code{auc_ci_high} are available. \code{NULL} draws intervals
+when there is at least 3 mm per variable. \code{TRUE} always draws supplied
+intervals and \code{FALSE} hides them. All estimates remain visible.}
+
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
+
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
+uses \code{\link[glyvis:glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
 this step connected to its upstream.
 }
 \description{
-Perform ROC analysis using \code{glystats::gly_roc()},
-extract top 10 variables with highest AUC,
-and plot ROC curves for these variables using \code{glyvis::plot_roc()}.
+Fit \code{\link[glystats:gly_roc]{glystats::gly_roc()}} once and plot either the highest-AUC curves
+or a ranked AUC dot plot with \code{\link[glyvis:plot_roc]{glyvis::plot_roc()}}.
 
 This step requires \code{exp} (experiment data).
 }
@@ -92,11 +114,14 @@ Tables generated:
 
 Plots generated:
 \itemize{
-\item \code{roc_curves}: ROC curves for the top 10 variables
+\item \code{roc_curves}: ROC curves for up to 10 variables with the highest AUC.
+\item \code{roc_dotplot}: AUC estimates for all variables or the requested \code{top_n}.
+Plot selection leaves the full \code{roc_auc} table unchanged.
 }
 }
 \examples{
 step_roc()
+step_roc(type = "dotplot", top_n = 15, show_ci = TRUE)
 }
 \seealso{
 \code{\link[glystats:gly_roc]{glystats::gly_roc()}}, \code{\link[glyvis:plot_roc]{glyvis::plot_roc()}}

@@ -4,9 +4,11 @@ test_that("one N-glycan profile node produces all four plots", {
   bp <- blueprint(
     step_filter_col(NULL, group == "A") |>
       fork(
-        step_plot_n_glycan_profile(),
+        step_plot_n_glycan_profile(layout = "key", digits = 2L, label = FALSE),
         step_plot_fuc_sia(
           weight = "abundance",
+          layout = "key",
+          digits = 2L,
           plot_width = 6,
           title = "Group A"
         )
@@ -17,16 +19,40 @@ test_that("one N-glycan profile node produces all four plots", {
   res <- forge_analysis(exp, bp)
   selected <- exp[, 1:2]
   reference <- list(
-    node_2__n_glycan_type = glyvis::plot_n_type_pie(selected),
-    node_2__n_glycan_core = glyvis::plot_n_core_pie(selected),
-    node_2__n_glycan_antennae = glyvis::plot_n_branch_pie(selected),
-    node_2__n_glycan_branch_motifs = glyvis::plot_n_branch_bar(selected),
-    node_3__fuc_sia = glyvis::plot_fuc_sia_pie(selected, weight = "abundance")
+    node_2__n_glycan_type = glyvis::plot_n_type_pie(
+      selected,
+      layout = "key",
+      digits = 2L
+    ),
+    node_2__n_glycan_core = glyvis::plot_n_core_pie(
+      selected,
+      layout = "key",
+      digits = 2L
+    ),
+    node_2__n_glycan_antennae = glyvis::plot_n_branch_pie(
+      selected,
+      layout = "key",
+      digits = 2L
+    ),
+    node_2__n_glycan_branch_motifs = glyvis::plot_n_branch_bar(
+      selected,
+      label = FALSE
+    ),
+    node_3__fuc_sia = glyvis::plot_fuc_sia_pie(
+      selected,
+      weight = "abundance",
+      layout = "key",
+      digits = 2L
+    )
   )
   expect_named(res$plots, names(reference))
   for (key in names(reference)) {
     p <- cast_plot(res, key)
     expect_equal(p$data, reference[[key]]$data)
+    expect_equal(
+      ggplot2::ggplot_build(p)$data,
+      ggplot2::ggplot_build(reference[[key]])$data
+    )
     expect_s3_class(ggplot2::ggplotGrob(p), "gtable")
   }
   expect_identical(res$plots$node_3__fuc_sia$width, 6)
@@ -66,7 +92,12 @@ test_that("branch motif plots use their layout width unless overridden", {
 test_that("O-GalNAc plots honor both core sets", {
   bp <- blueprint(
     step_plot_o_glycan_profile(),
-    step_plot_o_glycan_profile(core_set = "8cores", weight = "abundance")
+    step_plot_o_glycan_profile(
+      core_set = "8cores",
+      weight = "abundance",
+      layout = "key",
+      digits = 0L
+    )
   )
   skip_if_glysmith_deps_not_installed(bp)
   withr::local_pdf(file = tempfile(fileext = ".pdf"))
@@ -85,6 +116,10 @@ test_that("O-GalNAc plots honor both core sets", {
   eight <- cast_plot(res, "node_2__o_glycan_profile")
   expect_equal(four$data$value, c(1, 1, 0, 0))
   expect_equal(eight$data$value, c(1, 3, rep(0, 6)))
+  expect_equal(
+    ggplot2::layer_data(eight, length(eight$layers))$label,
+    c("25%", "75%", rep("0%", 6))
+  )
   expect_s3_class(ggplot2::ggplotGrob(eight), "gtable")
 
   S4Vectors::metadata(exp)[["glycan_type"]] <- "O-GalNAc"
@@ -102,8 +137,8 @@ test_that("O-GalNAc plots honor both core sets", {
 
 test_that("glycoproteomic plots count annotations and rank both sides", {
   bp <- blueprint(
-    step_plot_top_n_glycans(),
-    step_plot_isomers_per_comp(),
+    step_plot_top_n_glycans(label = TRUE),
+    step_plot_isomers_per_comp(label = FALSE),
     step_plot_fuc_sia()
   )
   skip_if_glysmith_deps_not_installed(bp)
@@ -136,6 +171,11 @@ test_that("glycoproteomic plots count annotations and rank both sides", {
   right <- ranked$data$side == "Excluding oligomannose"
   expect_false(any(ranked$data$type[right] == "oligomannose"))
   expect_equal(isomers$data$count, c(1, 1, rep(0, 6)))
+  expect_length(isomers$layers, 1)
+  expect_equal(
+    ggplot2::layer_data(ranked, length(ranked$layers))$label,
+    as.character(ranked$data$value)
+  )
   expect_equal(fuc$data$value, c(0, 0, 0, 3))
   expect_s3_class(ggplot2::ggplotGrob(ranked), "gtable")
   expect_s3_class(ggplot2::ggplotGrob(isomers), "gtable")

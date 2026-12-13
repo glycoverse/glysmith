@@ -116,7 +116,7 @@ test_that("execution retains downstream rejection of noninvertible experiment sc
 
 test_that("DEA and plotting preserve the actual analysis scale", {
   skip_if_not_installed("glystats")
-  skip_if_not_installed("glyvis")
+  skip_if_not_installed("glyvis", "0.11.0")
   skip_if_not_installed("EnhancedVolcano")
   for (scale in c("raw", "log2", "logx")) {
     d <- protein_step_fixture(scale)

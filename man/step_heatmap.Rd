@@ -16,7 +16,10 @@ step_heatmap(
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   log_transform = NULL,
   title = NULL,
   width = NULL,
@@ -34,9 +37,8 @@ receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis(
 
 \item{...}{Must be empty. Supply analysis options by their exact names.}
 
-\item{plot_width}{Width of the plot in inches. Default is 7.}
-
-\item{plot_height}{Height of the plot in inches. Default is 7.}
+\item{plot_width, plot_height}{Export dimensions in inches. Omitted dimensions
+start at 7 inches and expand to fit the matrix, labels and legends.}
 
 \item{scale}{Standardize rows (\code{"row"}, the default), columns (\code{"column"}),
 or neither (\code{"none"}). Applied after and independently of \code{log_transform}.}
@@ -54,6 +56,16 @@ be computed.}
 \item{show_colnames}{Whether to display column labels. \code{NULL} displays them
 automatically for at most 40 samples.}
 
+\item{annotation_col}{Optional column in \code{colData(x)} for a categorical
+sample strip. The strip follows the filtered and clustered sample order.}
+
+\item{annotation_palette}{Optional colours for the sample strip. Name the
+colours by group to use the same assignments across figures.}
+
+\item{raster}{Draw cells as a raster. \code{NULL} uses a raster above 10,000
+cells. Set to \code{FALSE} for vector tiles at any size. Text and trees
+remain vector elements on vector devices.}
+
 \item{na_col}{Color for missing values.}
 
 \item{log_transform}{\code{NULL} (default) uses recorded abundance scale metadata:
@@ -62,22 +74,24 @@ are unchanged. \code{FALSE} always uses the supplied values unchanged. \code{TRU
 requests the same transformation for raw values, but warns and is ignored
 for already logged values. This argument must be named after \code{...}.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
 
-\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
-tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
-These are not export-page dimensions.}
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
+uses \code{\link[glyvis:glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
@@ -90,6 +104,7 @@ The upstream step supplies the experiment.
 }
 \examples{
 step_heatmap(cluster_cols = FALSE, show_rownames = TRUE)
+step_heatmap(annotation_col = "group", raster = FALSE)
 }
 \seealso{
 \code{\link[glyvis:plot_heatmap]{glyvis::plot_heatmap()}}

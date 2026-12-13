@@ -17,6 +17,9 @@ step_correlation(
   label = FALSE,
   digits = 2,
   triangle = "lower",
+  show_names = NULL,
+  na_col = "#C2C9CF",
+  raster = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -45,9 +48,8 @@ One of "pearson" (default) or "spearman".}
 See \code{p.adjust.methods} for available methods. Default is "BH".
 If NULL, no adjustment is performed.}
 
-\item{plot_width}{Width of the plot in inches. Default is 7.}
-
-\item{plot_height}{Height of the plot in inches. Default is 7.}
+\item{plot_width, plot_height}{Export dimensions in inches. Omitted dimensions
+start at 7 inches and expand to fit the matrix, labels and legends.}
 
 \item{log_transform}{\code{NULL} (default) uses \code{metadata(exp)$scale} to avoid
 logging data twice. \code{TRUE} requests the method's log transformation for
@@ -63,22 +65,33 @@ follows \code{...}.}
 \item{triangle}{Part of the matrix to display: \code{"lower"} (default), \code{"upper"},
 or \code{"full"}. Colors always span -1 to 1.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{show_names}{Show row and column IDs. \code{NULL} displays names for up
+to 40 variables. Only tick labels are hidden on larger matrices.}
 
-\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
-tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
-These are not export-page dimensions.}
+\item{na_col}{Color for missing values.}
+
+\item{raster}{Draw cells as a raster. \code{NULL} uses a raster above 10,000
+cells. Set to \code{FALSE} for vector tiles at any size. Text and trees
+remain vector elements on vector devices.}
+
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
+
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
+uses \code{\link[glyvis:glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

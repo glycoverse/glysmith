@@ -1,4 +1,32 @@
 # ----- step_heatmap -----
+test_that("heatmap annotations and correlation styling reach the plotted matrix", {
+  palette <- c(A = "#009988", B = "#CC6677")
+  x <- step_fixture(n = 6)
+  x$batch <- rep(c("B", "A"), length.out = ncol(x))
+  bp <- blueprint(
+    step_heatmap(
+      annotation_col = "batch",
+      annotation_palette = palette,
+      raster = TRUE
+    ),
+    step_correlation(show_names = FALSE, raster = TRUE, na_col = "grey80")
+  )
+  res <- forge_analysis_se(x, bp)
+  expect_nodes_ok(res)
+  heatmap <- cast_plot(res, "node_1__heatmap")
+  expect_s3_class(heatmap$layers[[1]]$geom, "GeomRaster")
+  expect_identical(heatmap$labels$colour, "batch")
+  order <- match(levels(heatmap$data$sample), colnames(x))
+  expect_equal(
+    ggplot2::layer_data(heatmap, 2)$fill,
+    unname(palette[x$batch[order]])
+  )
+  corr <- cast_plot(res, "node_2__correlation")
+  expect_s3_class(corr$layers[[1]]$geom, "GeomRaster")
+  expect_s3_class(corr$theme$axis.text.y, "element_blank")
+  expect_identical(corr$scales$get_scales("fill")$na.value, "grey80")
+})
+
 test_that("step_heatmap generates plot", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
@@ -8,6 +36,23 @@ test_that("step_heatmap generates plot", {
   bp <- blueprint(step_heatmap())
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_1__heatmap" %in% names(res$plots))
+})
+
+test_that("fixed panels expand only unspecified export dimensions", {
+  bp <- blueprint(
+    step_heatmap(width = 185, height = 190, annotation_col = "group"),
+    step_heatmap(width = 185, height = 190, plot_width = 7),
+    step_heatmap(width = 185, height = 190, plot_height = 7)
+  )
+  res <- forge_analysis_se(step_fixture(n = 6), bp)
+  expect_nodes_ok(res)
+  automatic <- res$plots$node_1__heatmap
+  expect_gt(automatic$width, 185 / 25.4)
+  expect_gt(automatic$height, 190 / 25.4)
+  expect_equal(res$plots$node_2__heatmap$width, 7)
+  expect_gt(res$plots$node_2__heatmap$height, 190 / 25.4)
+  expect_gt(res$plots$node_3__heatmap$width, 185 / 25.4)
+  expect_equal(res$plots$node_3__heatmap$height, 7)
 })
 
 test_that("step_heatmap works on sig_exp", {
@@ -28,14 +73,17 @@ test_that("step_heatmap works on sig_exp", {
 
 # ----- step_plot_glycosite_profile -----
 test_that("step_plot_glycosite_profile counts distinct glycans and sites", {
-  skip_if_not_installed("glyvis", "0.9.0")
+  skip_if_not_installed("glyvis", "0.11.0")
   exp <- glyexp::real_experiment[1:5, ]
   info <- SummarizedExperiment::rowData(exp)
   info$protein <- c("A", "A", "A", "A", "B")
   info$protein_site <- c(10L, 10L, 10L, 20L, 10L)
   info$glycan_id <- c("g1", "g1", "g2", "g1", "g2")
   SummarizedExperiment::rowData(exp) <- info
-  bp <- blueprint(step_plot_glycosite_profile(glycan_col = "glycan_id"))
+  bp <- blueprint(step_plot_glycosite_profile(
+    glycan_col = "glycan_id",
+    label = FALSE
+  ))
 
   result <- forge_analysis_se(exp, bp)
 
@@ -49,6 +97,8 @@ test_that("step_plot_glycosite_profile counts distinct glycans and sites", {
   expect_s3_class(sites, "ggplot")
   expect_equal(glycans$data$count, c(2, 1, rep(0, 6)))
   expect_equal(sites$data$count, c(1, 1, rep(0, 6)))
+  expect_length(glycans$layers, 1)
+  expect_length(sites$layers, 1)
 })
 
 test_that("step_plot_glycosite_profile skips glycomics", {
@@ -58,6 +108,21 @@ test_that("step_plot_glycosite_profile skips glycomics", {
 })
 
 # ----- step_logo -----
+test_that("site logos can hide the residue legend without a lookup", {
+  x <- step_fixture(n = 4)
+  SummarizedExperiment::rowData(x)$site_sequence <- c(
+    "DKNIT",
+    "AQNST",
+    "FRNAA",
+    "PINDF"
+  )
+  res <- forge_analysis_se(
+    x,
+    blueprint(step_logo(n_aa = 2L, show_legend = FALSE))
+  )
+  expect_identical(cast_plot(res, "node_1__logo")$theme$legend.position, "none")
+})
+
 test_that("step_logo is skipped for glycomics experiments", {
   skip_if_not_installed("ggseqlogo")
   suppressMessages(
@@ -71,6 +136,35 @@ test_that("step_logo is skipped for glycomics experiments", {
 })
 
 # ----- step_sig_boxplot -----
+test_that("boxplot pages fit the facets within user-specified limits", {
+  skip_if_not_installed("glyvis", "0.11.0")
+  ctx <- new_ctx(step_fixture(n = 6), group_col = "group")
+  fit <- step_sig_boxplot(width = 60, height = 60)
+  capped <- step_sig_boxplot(
+    width = 60,
+    height = 60,
+    max_width = 6,
+    max_height = 4
+  )
+  automatic <- fit$run(ctx)$plots$sig_boxplot
+  limited <- capped$run(ctx)$plots$sig_boxplot
+  expect_gt(automatic$width, 3 * 60 / 25.4)
+  expect_gt(automatic$height, 2 * 60 / 25.4)
+  expect_equal(limited$width, 6)
+  expect_equal(limited$height, 4)
+})
+
+test_that("overlay keeps boxes centered on the group ticks", {
+  bp <- blueprint(
+    step_dea_ttest() |>
+      step_filter_sig_vars(p_adj_cutoff = 1, fc_cutoff = NULL) |>
+      step_sig_boxplot(n_top = 3, point_position = "overlay")
+  )
+  res <- forge_analysis_se(step_fixture(), bp)
+  p <- cast_plot(res, "node_3__sig_boxplot")
+  expect_equal(as.numeric(ggplot2::layer_data(p)$x), rep(1:2, 3))
+})
+
 test_that("step_sig_boxplot generates plot", {
   suppressMessages(
     exp <- glyexp::real_experiment |>

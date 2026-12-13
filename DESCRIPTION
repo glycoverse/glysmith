@@ -36,7 +36,7 @@ Suggests:
     glyparse (>= 1.0.1),
     glyrepr (>= 1.2.0),
     glystats (>= 0.16.0),
-    glyvis (>= 0.10.0),
+    glyvis (>= 0.11.0),
     limma,
     siggenes,
     kohonen (>= 3.0.0),

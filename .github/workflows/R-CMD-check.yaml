@@ -41,7 +41,8 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          # New glyvis releases can precede the R-universe index update.
+          extra-packages: any::rcmdcheck, glycoverse/glyvis@*release
           needs: check
 
       - uses: r-lib/actions/check-r-package@v2

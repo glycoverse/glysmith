@@ -9,6 +9,8 @@ step_bubble(
   ...,
   variables = NULL,
   p_col = "p_adj",
+  alpha = 0.85,
+  max_size = 5,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -40,11 +42,17 @@ limited to ten rows.}
 explicitly request unadjusted p-values (\code{"p_val"}). If adjusted p-values
 were not computed, request \code{"p_val"}. The plot does not adjust p-values.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{alpha}{Point opacity, from 0 to 1.}
 
-\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
-tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
-These are not export-page dimensions.}
+\item{max_size}{Maximum size of the area-scaled points in millimetres.
+The relative areas and the underlying effect sizes are unchanged.}
+
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
+
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
@@ -53,10 +61,11 @@ These are not export-page dimensions.}
 \item{palette}{Color vector. Unsigned plots use the first color, or the
 default glyvis blue. Signed plots accept colors for \code{"Negative"},
 \code{"Zero"} and \code{"Positive"}; an unnamed palette follows this order.
-Defaults are orange, glyvis blue, and dark blue, respectively. Missing
-effects use the default glyvis blue. All points use alpha 0.3.}
+Defaults are blue, grey and vermilion. An open, dark grey ring
+indicates a missing magnitude.}
 
-\item{plot_width, plot_height}{Export dimensions in inches.}
+\item{plot_width, plot_height}{Export dimensions in inches. The default
+7 by 5 inch page expands along each unspecified dimension to fit the plot.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

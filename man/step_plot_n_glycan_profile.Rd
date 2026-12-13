@@ -8,6 +8,9 @@ step_plot_n_glycan_profile(
   .upstream = NULL,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
+  label = TRUE,
   plot_width = NULL,
   plot_height = 4,
   title = NULL,
@@ -34,27 +37,40 @@ abundances over all rows and samples. Duplicate measurements contribute
 their summed abundance. Missing abundances are omitted; negative or
 infinite values and recorded non-raw scales are rejected.}
 
+\item{layout}{Pie labels can surround the sectors (\code{"radial"}) or form
+an aligned key (\code{"key"}). \code{"auto"} uses the key for more than four
+categories, a single category, or any share below 4\%. Automatic dimensions
+account for the size of both text and cartoons.}
+
+\item{digits}{Number of decimal places in pie percentages (0 to 6).
+Small positive shares are distinguished from zero.}
+
+\item{label}{Show values above branch motif bars. The three pies use
+\code{layout} and \code{digits} for their annotations.}
+
 \item{plot_width}{Export width in inches. By default (\code{NULL}), the pies
 use four inches and the branch motif plot widens as needed.}
 
 \item{plot_height}{Export height in inches.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
 
-\item{width, height}{Plot-area dimensions in millimetres. With \code{NULL}, both
-dimensions default to 50 mm, except that the branch bar plot widens to
-fit its x-axis labels. Use \code{NA} to fill the available device dimension.}
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
+uses \code{\link[glyvis:glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
@@ -77,7 +93,7 @@ contribute to several motif bars.
 Abundance weighting requires raw, linear-scale abundances.
 }
 \examples{
-blueprint(step_plot_n_glycan_profile())
+blueprint(step_plot_n_glycan_profile(layout = "key", digits = 0L, label = FALSE))
 }
 \seealso{
 \code{\link[glyvis:plot_n_core_pie]{glyvis::plot_n_core_pie()}}, \code{\link[glyvis:plot_n_core_pie]{glyvis::plot_n_branch_pie()}},

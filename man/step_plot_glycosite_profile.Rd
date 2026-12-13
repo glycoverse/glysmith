@@ -11,6 +11,7 @@ step_plot_glycosite_profile(
   plot_width = 4,
   plot_height = 4,
   weight = "equal",
+  label = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -41,22 +42,27 @@ samples with \code{\link[glydet:wsum]{glydet::wsum()}}. Abundance weighting requ
 finite, linear-scale abundances; missing values are omitted. These sums
 describe measured glycoforms, not independently measured protein abundance.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{label}{Show the count or scaled pooled abundance above each bar.
+Count labels are exact. Abundance labels use the same units as the axis.}
 
-\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
-tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
-These are not export-page dimensions.}
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
+
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
+uses \code{\link[glyvis:glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
@@ -76,7 +82,7 @@ sites observed on each protein, using \code{\link[glyvis:plot_glycans_per_site]{
 }
 \examples{
 bp <- blueprint(step_plot_glycosite_profile())
-if (requireNamespace("glyvis", quietly = TRUE)) {
+if (rlang::is_installed("glyvis", version = "0.11.0")) {
   result <- forge_analysis(glyexp::real_experiment, bp)
   cast_plot(result, "node_1__glycans_per_site")
   cast_plot(result, "node_1__sites_per_protein")

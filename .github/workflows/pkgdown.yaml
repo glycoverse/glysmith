@@ -34,7 +34,8 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::pkgdown, local::.
+          # New glyvis releases can precede the R-universe index update.
+          extra-packages: any::pkgdown, local::., glycoverse/glyvis@*release
           needs: website
 
       - name: Build site

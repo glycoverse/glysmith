@@ -4,13 +4,14 @@
 #' The heatmap visualizes expression values across samples.
 #' The upstream step supplies the experiment.
 #'
-#' @param plot_width Width of the plot in inches. Default is 7.
-#' @param plot_height Height of the plot in inches. Default is 7.
+#' @param plot_width,plot_height Export dimensions in inches. Omitted dimensions
+#'   start at 7 inches and expand to fit the matrix, labels and legends.
 #'
 #' @inheritParams glyvis::plot_heatmap
 #' @template step-route
 #' @examples
 #' step_heatmap(cluster_cols = FALSE, show_rownames = TRUE)
+#' step_heatmap(annotation_col = "group", raster = FALSE)
 #' @seealso [glyvis::plot_heatmap()]
 #' @export
 step_heatmap <- function(
@@ -25,7 +26,10 @@ step_heatmap <- function(
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   log_transform = NULL,
   title = NULL,
   width = NULL,
@@ -40,6 +44,7 @@ step_heatmap <- function(
 
   plot_name <- "heatmap"
   label <- "Heatmap"
+  auto_size <- c(missing(plot_width), missing(plot_height))
 
   step(
     .upstream = .upstream,
@@ -52,6 +57,7 @@ step_heatmap <- function(
         plot_name = plot_name,
         plot_width = plot_width,
         plot_height = plot_height,
+        auto_size = auto_size,
         scale = scale,
         cluster_rows = cluster_rows,
         cluster_cols = cluster_cols,
@@ -59,6 +65,9 @@ step_heatmap <- function(
         col_cluster_tree = col_cluster_tree,
         show_rownames = show_rownames,
         show_colnames = show_colnames,
+        annotation_col = annotation_col,
+        annotation_palette = annotation_palette,
+        raster = raster,
         na_col = na_col,
         log_transform = log_transform,
         title = title,
@@ -69,7 +78,7 @@ step_heatmap <- function(
         palette = palette
       )
     },
-    packages = c("glyvis", "pheatmap"),
+    packages = "glyvis",
     signature = signature
   )
 }
@@ -81,19 +90,66 @@ step_heatmap <- function(
 #' @param plot_width Plot width in inches.
 #' @param plot_height Plot height in inches.
 #' @param ... Additional arguments passed to [glyvis::plot_heatmap()].
+#' @param auto_size Whether the export width and height can expand.
 #'
 #' @returns Updated analysis context.
 #' @noRd
-.run_heatmap <- function(ctx, plot_name, plot_width, plot_height, ...) {
+.run_heatmap <- function(
+  ctx,
+  plot_name,
+  plot_width,
+  plot_height,
+  ...,
+  auto_size = c(FALSE, FALSE)
+) {
   exp <- ctx$data$exp
   p <- glyvis::plot_heatmap(exp, ...)
-  ctx_add_plot(
+  .add_glyvis_plot(
     ctx,
     plot_name,
     p,
     paste0("Heatmap of the input experiment."),
     width = plot_width,
-    height = plot_height
+    height = plot_height,
+    auto_size = auto_size
+  )
+}
+
+# A glyvis panel has fixed physical dimensions. Include axes, annotations
+# and legends in the page size, leaving explicit export dimensions alone.
+.add_glyvis_plot <- function(
+  ctx,
+  id,
+  p,
+  explanation,
+  width,
+  height,
+  auto_size
+) {
+  if (any(auto_size)) {
+    size <- .glyvis_plot_size(p)
+    if (auto_size[[1L]]) {
+      width <- max(width, size$width)
+    }
+    if (auto_size[[2L]]) {
+      height <- max(height, size$height)
+    }
+  }
+  ctx_add_plot(ctx, id, p, explanation, width, height)
+}
+
+.glyvis_plot_size <- function(plot) {
+  if (grDevices::dev.cur() == 1L) {
+    grDevices::pdf(NULL)
+    on.exit(grDevices::dev.off(), add = TRUE)
+  }
+  layout <- ggplot2::ggplotGrob(plot)
+  # Match the clearance and padding used by tidyplots::save_plot().
+  pad <- grid::unit(1, "mm")
+  list(
+    width = grid::convertWidth(sum(layout$widths) + pad, "inches", TRUE) * 1.1,
+    height = grid::convertHeight(sum(layout$heights) + pad, "inches", TRUE) *
+      1.1
   )
 }
 
@@ -113,7 +169,7 @@ step_heatmap <- function(
 #' @template step-route
 #' @examples
 #' bp <- blueprint(step_plot_glycosite_profile())
-#' if (requireNamespace("glyvis", quietly = TRUE)) {
+#' if (rlang::is_installed("glyvis", version = "0.11.0")) {
 #'   result <- forge_analysis(glyexp::real_experiment, bp)
 #'   cast_plot(result, "node_1__glycans_per_site")
 #'   cast_plot(result, "node_1__sites_per_protein")
@@ -126,6 +182,7 @@ step_plot_glycosite_profile <- function(
   plot_width = 4,
   plot_height = 4,
   weight = "equal",
+  label = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -156,6 +213,7 @@ step_plot_glycosite_profile <- function(
             exp,
             glycan_col = glycan_col,
             weight = weight,
+            label = label,
             title = title,
             width = width,
             height = height,
@@ -176,6 +234,7 @@ step_plot_glycosite_profile <- function(
           glyvis::plot_sites_per_protein(
             exp,
             weight = weight,
+            label = label,
             title = title,
             width = width,
             height = height,
@@ -222,6 +281,7 @@ step_logo <- function(
   plot_height = 3,
   tax_id = 9606L,
   logo_args = list(),
+  show_legend = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -254,6 +314,7 @@ step_logo <- function(
         plot_height = plot_height,
         tax_id = tax_id,
         logo_args = logo_args,
+        show_legend = show_legend,
         title = title,
         width = width,
         height = height,
@@ -324,8 +385,9 @@ step_logo <- function(
 #' @param n_top Number of top significant variables to plot.
 #'   Must be between 1 and 25 (inclusive).
 #'   Default is 25.
-#' @param panel_width Width of each panel in inches. Default is 1.5.
-#' @param panel_height Height of each panel in inches. Default is 1.2.
+#' @param panel_width,panel_height Space to reserve per panel on the export
+#'   page, in inches. The page expands to fit the rendered panels and axes,
+#'   subject to the minimum and maximum dimensions below.
 #' @param min_width Minimum plot width in inches. Default is 5.
 #' @param min_height Minimum plot height in inches. Default is 3.
 #' @param max_width Maximum plot width in inches. Default is 14.
@@ -335,7 +397,7 @@ step_logo <- function(
 #' @template step-route
 #' @examples
 #' step_sig_boxplot()
-#' step_sig_boxplot(n_top = 12)
+#' step_sig_boxplot(n_top = 12, point_position = "overlay")
 #' @seealso [glyvis::plot_boxplot()]
 #' @export
 step_sig_boxplot <- function(
@@ -353,6 +415,7 @@ step_sig_boxplot <- function(
   scales = "free_y",
   log_transform = NULL,
   points = TRUE,
+  point_position = "beside",
   title = NULL,
   width = NULL,
   height = NULL,
@@ -395,6 +458,7 @@ step_sig_boxplot <- function(
         scales = scales,
         log_transform = log_transform,
         points = points,
+        point_position = point_position,
         title = title,
         width = width,
         height = height,
@@ -461,6 +525,7 @@ step_sig_boxplot <- function(
 
   dims <- .calc_boxplot_dims(
     n_vars,
+    .glyvis_plot_size(p),
     panel_width,
     panel_height,
     min_width,
@@ -483,6 +548,7 @@ step_sig_boxplot <- function(
 #' Calculate dynamic plot dimensions for boxplot based on number of panels
 #'
 #' @param n_vars Number of variables (panels) to plot.
+#' @param size Measured dimensions of the complete plot in inches.
 #' @param panel_width Width of each panel in inches.
 #' @param panel_height Height of each panel in inches.
 #' @param min_width Minimum plot width in inches.
@@ -494,6 +560,7 @@ step_sig_boxplot <- function(
 #' @noRd
 .calc_boxplot_dims <- function(
   n_vars,
+  size,
   panel_width,
   panel_height,
   min_width,
@@ -506,9 +573,9 @@ step_sig_boxplot <- function(
   ncol <- ncol %||% ceiling(sqrt(n_vars))
   nrow <- ceiling(n_vars / ncol)
 
-  # Calculate total dimensions
-  width <- ncol * panel_width + 1.5 # Add margin for axis labels
-  height <- nrow * panel_height + 2 # Add margin for title and legend
+  # Allow for fixed-size facets in addition to the requested panel spacing.
+  width <- max(ncol * panel_width + 1.5, size$width)
+  height <- max(nrow * panel_height + 2, size$height)
 
   # Apply constraints
   width <- max(min_width, min(width, max_width))
