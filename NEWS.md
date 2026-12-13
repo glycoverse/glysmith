@@ -1,5 +1,13 @@
 # glysmith (development version)
 
+* Plotting steps that use glyvis now require version 0.11.0 or later. `step_heatmap()` gains `annotation_col` and `annotation_palette` for a sample strip. Both `step_heatmap()` and `step_correlation()` accept `raster` and default to `na_col = "#C2C9CF"`. Use `show_names` in `step_correlation()` to control axis labels.
+* Glycan pie charts accept `layout` and `digits`. Use `label` to toggle values on glycan bars, including the branch motif bars in `step_plot_n_glycan_profile()`.
+* `step_roc()` gains `show_auc` for curve legends. Use `type = "dotplot"` with `show_ci`, `auc_cutoff` and `top_n` to display ranked AUC estimates while keeping the complete results table.
+* Dimension reduction and volcano plots accept selected IDs in `label`. `step_pca()`, `step_plsda()` and `step_oplsda()` can label samples and loading arrows with one vector of IDs.
+* `step_sig_boxplot()` places observations beside boxes by default and accepts `point_position = "overlay"`. Export pages expand to fit the panels within `max_width` and `max_height`.
+* Use `step_logo(show_legend = FALSE)` to hide the residue key.
+* `step_bubble()` gains `alpha` and `max_size` to control bubble opacity and size.
+* Heatmaps, correlation matrices, bubble plots, ROC plots, O-GalNAc profiles and top-ten glycan rankings expand the default export page to fit labels and legends. Explicit `plot_width` and `plot_height` still take precedence.
 * `polish_report()` checks for Pandoc before rendering and preserves the previous HTML report if rendering fails. (#60)
 * New `step_biosynthesis_network()` builds one directed graph across all input glycans, with tables for targets, intermediates, reactions and input features. (#59)
 * New `step_add_meta_properties()`, `step_filter_structure()`, `step_annotate_glytoucan()` and `step_add_site_seq()` add annotations or select features by a structural pattern. (#59)
