@@ -56,7 +56,7 @@ connect_step <- function(.upstream, step) {
   )
   class(route) <- "glysmith_sequence"
   lockEnvironment(route, bindings = TRUE)
-  .compile_route(route, c("exp", "filtered_exp", "contrast", "omnibus"))
+  .compile_route(route, c("exp", "filtered_exp", .fit_types))
   route
 }
 
@@ -288,10 +288,9 @@ print.glysmith_blueprint <- function(x, ...) {
     type <- n$step$connected$produces %||% "terminal"
     outlet <- switch(
       type,
-      contrast = ,
-      omnibus = cli::col_magenta(type),
+
       terminal = cli::style_dim(type),
-      cli::col_green(type)
+      if (type %in% .fit_types) cli::col_magenta(type) else cli::col_green(type)
     )
     sprintf(
       " %s  %s%s (%s)",
@@ -320,6 +319,25 @@ print.glysmith_blueprint <- function(x, ...) {
   )
 }
 
+# Each model travels with the exact experiment it was fitted to. Consumers
+# opt into individual result types instead of accepting all statistical fits.
+.fit_types <- c(
+  "contrast",
+  "omnibus",
+  "linear_model",
+  "set_test",
+  "correlation",
+  "cox"
+)
+
+.model_port <- function(type, group_col = NULL, filter_args = NULL) {
+  port <- .exp_port("dea_res")
+  port$produces <- type
+  port$group_col <- group_col
+  port$filter_args <- filter_args
+  port
+}
+
 .fit_port <- function(
   produces = NULL,
   key = NULL,
@@ -336,6 +354,7 @@ print.glysmith_blueprint <- function(x, ...) {
     ctx$data$dea_res <- wire$fit
   }
   ctx$filter_args <- wire$filter_args
+  ctx$term <- wire$term
   specs <- .dependency_specs(step$packages)
   missing <- specs[!vapply(specs, rlang::is_installed, logical(1))]
   if (length(missing)) {
@@ -364,22 +383,23 @@ print.glysmith_blueprint <- function(x, ...) {
   output <- NULL
   if (!is.null(port$key)) {
     value <- ctx_get_data(local, port$key)
-    output <- switch(
-      port$produces,
-      contrast = ,
-      omnibus = list(
+    output <- if (port$produces %in% .fit_types) {
+      list(
         exp = wire$exp,
         fit = value,
-        group_col = port$group_col,
+        group_col = port$group_col %||% ctx$group_col,
         filter_args = port$filter_args
-      ),
-      filtered_exp = list(
+      )
+    } else if (identical(port$produces, "filtered_exp")) {
+      list(
         exp = value,
         fit = wire$fit,
-        group_col = wire$group_col
-      ),
-      exp = list(exp = value)
-    )
+        group_col = wire$group_col,
+        term = local$selected_term
+      )
+    } else {
+      list(exp = value)
+    }
   }
   content <- if (is.function(step$report)) {
     tryCatch(step$report(local), error = function(e) {
@@ -462,9 +482,7 @@ run_blueprint <- function(
       next
     }
     if (!is.null(res$output)) {
-      ctx$data[[id]] <- if (
-        node$step$connected$produces %in% c("contrast", "omnibus")
-      ) {
+      ctx$data[[id]] <- if (node$step$connected$produces %in% .fit_types) {
         res$output$fit
       } else {
         res$output$exp

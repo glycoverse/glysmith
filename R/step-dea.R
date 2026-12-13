@@ -170,6 +170,68 @@ step_dea_anova <- function(
   )
 }
 
+#' Differential analysis using ANCOVA
+#'
+#' Fit [glystats::gly_ancova()] to the incoming experiment. Connect
+#' [step_filter_sig_vars()] to select variables or attach a compatible plot.
+#' @inheritParams glystats::gly_ancova
+#' @param filter_p_adj_cutoff,filter_p_val_cutoff,filter_fc_cutoff Default
+#'   adjusted p-value, raw p-value and fold-change cutoffs for downstream filters.
+#' @param filter_on Default test to select in a downstream filter, either
+#'   `"main_test"` or `"post_hoc_test"`.
+#' @param filter_comparison Default comparison for the post-hoc filter.
+#' @template step-route
+#' @examples
+#' blueprint(
+#'   step_dea_ancova(covariate_cols = c("age", "sex")) |>
+#'   step_filter_sig_vars()
+#' )
+#' @export
+step_dea_ancova <- function(
+  .upstream = NULL,
+  ...,
+  p_adj_method = "BH",
+  filter_p_adj_cutoff = 0.05,
+  filter_p_val_cutoff = NULL,
+  filter_fc_cutoff = NULL,
+  filter_on = "main_test",
+  filter_comparison = NULL,
+  group_col = "group",
+  add_info = TRUE,
+  log_transform = NULL,
+  covariate_cols = NULL,
+  contrasts = NULL,
+  subset = NULL
+) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
+  signature <- .step_signature(match.call())
+  dea_args <- list(
+    p_adj_method = p_adj_method,
+    group_col = group_col,
+    add_info = add_info,
+    log_transform = log_transform,
+    covariate_cols = covariate_cols,
+    contrasts = contrasts,
+    subset = subset
+  )
+  filter_args <- list(
+    p_adj_cutoff = filter_p_adj_cutoff,
+    p_val_cutoff = filter_p_val_cutoff,
+    fc_cutoff = filter_fc_cutoff,
+    on = filter_on,
+    comparison = filter_comparison
+  )
+  .step_dea(
+    .upstream = .upstream,
+    method = "ancova",
+    label = "Differential expression analysis (ANCOVA)",
+    signature = signature,
+    dea_args = dea_args,
+    filter_args = filter_args
+  )
+}
+
 #' Differential analysis using the Wilcoxon test
 #'
 #' Fit [glystats::gly_wilcox()] to the incoming experiment. Connect
@@ -328,7 +390,7 @@ step_dea_kruskal <- function(
 #' @noRd
 .dea_report <- function(x, method, label) {
   # Get the appropriate table
-  if (method %in% c("anova", "kruskal")) {
+  if (method %in% c("anova", "ancova", "kruskal")) {
     tbl <- x$tables$dea_main_test
   } else {
     tbl <- x$tables$dea
@@ -387,14 +449,12 @@ step_dea_kruskal <- function(
   dea_args,
   filter_args
 ) {
-  port <- .exp_port("dea_res")
-  port$produces <- if (method %in% c("anova", "kruskal")) {
+  type <- if (method %in% c("anova", "ancova", "kruskal")) {
     "omnibus"
   } else {
     "contrast"
   }
-  port$group_col <- dea_args$group_col
-  port$filter_args <- filter_args
+  port <- .model_port(type, dea_args$group_col, filter_args)
   step(
     .upstream = .upstream,
     id = paste0("dea_", method),
@@ -412,19 +472,20 @@ step_dea_kruskal <- function(
     method,
     "limma" = rlang::exec(glystats::gly_limma, exp, !!!dea_args),
     "ttest" = rlang::exec(glystats::gly_ttest, exp, !!!dea_args),
+    "ancova" = rlang::exec(glystats::gly_ancova, exp, !!!dea_args),
     "anova" = rlang::exec(glystats::gly_anova, exp, !!!dea_args),
     "wilcox" = rlang::exec(glystats::gly_wilcox, exp, !!!dea_args),
     "kruskal" = rlang::exec(glystats::gly_kruskal, exp, !!!dea_args)
   )
   ctx <- ctx_add_data(ctx, "dea_res", dea_res)
 
-  if (method %in% c("anova", "kruskal")) {
+  if (method %in% c("anova", "ancova", "kruskal")) {
     ctx <- ctx_add_table(
       ctx,
       "dea_main_test",
       glystats::get_tidy_result(dea_res, "main_test"),
       paste0(
-        "Main test results of ANOVA or Kruskal-Wallis test for ",
+        "Main test results for ",
         method,
         " analysis."
       )
@@ -434,7 +495,7 @@ step_dea_kruskal <- function(
       "dea_post_hoc_test",
       glystats::get_tidy_result(dea_res, "post_hoc_test"),
       paste0(
-        "Post-hoc test results of ANOVA or Kruskal-Wallis test for ",
+        "Post-hoc test results for ",
         method,
         " analysis."
       )

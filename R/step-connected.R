@@ -16,7 +16,8 @@ step_filter_sig_vars <- function(
   p_val_cutoff = NULL,
   fc_cutoff = NULL,
   on = "main_test",
-  comparison = NULL
+  comparison = NULL,
+  term = NULL
 ) {
   .check_step_upstream(.upstream, sys.call())
   rlang::check_dots_empty()
@@ -25,7 +26,8 @@ step_filter_sig_vars <- function(
     p_val_cutoff = p_val_cutoff,
     fc_cutoff = fc_cutoff,
     on = on,
-    comparison = comparison
+    comparison = comparison,
+    term = term
   )
   supplied <- names(match.call())
   args <- args[intersect(names(args), supplied)]
@@ -34,7 +36,15 @@ step_filter_sig_vars <- function(
     id = "filter_sig_vars",
     label = "Filter significant variables",
     packages = "glystats",
-    connected = .fit_port("filtered_exp", "selected"),
+    connected = .fit_port(
+      "filtered_exp",
+      "selected",
+      accepts = if ("term" %in% supplied) {
+        "linear_model"
+      } else {
+        c("contrast", "omnibus", "linear_model")
+      }
+    ),
     run = function(ctx) {
       options <- utils::modifyList(ctx$filter_args, args, keep.null = TRUE)
       selected <- rlang::exec(
@@ -43,6 +53,7 @@ step_filter_sig_vars <- function(
         ctx$data$dea_res,
         !!!options
       )
+      ctx$selected_term <- options$term
       ctx_add_data(ctx, "selected", selected)
     },
     report = function(x) {

@@ -37,7 +37,7 @@ step_cox <- function(
   step(
     .upstream = .upstream,
     id = id,
-    connected = .exp_port(),
+    connected = .model_port("cox"),
     label = "Cox proportional hazards model",
     run = function(ctx) {
       .run_cox(
@@ -88,6 +88,7 @@ step_cox <- function(
     p_adj_method = p_adj_method,
     !!!cox_args
   )
+  ctx <- ctx_add_data(ctx, "dea_res", cox_res)
   tidy_result <- glystats::get_tidy_result(cox_res)
   ctx <- ctx_add_data(ctx, paste0(id, "_id_column"), .stats_id_column(cox_res))
   ctx <- ctx_add_table(

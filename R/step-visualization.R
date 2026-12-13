@@ -436,6 +436,9 @@ step_sig_boxplot <- function(
     dea_res <- ctx$data$dea_res
     tidy_res <- .get_sig_boxplot_tidy_result(dea_res)
 
+    if (!is.null(ctx$term) && inherits(dea_res, "glystats_linear_model_res")) {
+      tidy_res <- tidy_res[tidy_res$term == ctx$term, , drop = FALSE]
+    }
     id_col <- .stats_id_column(dea_res)
     if (isTRUE(dea_res$identifiers$variable$generated)) {
       cli::cli_abort(
@@ -521,7 +524,12 @@ step_sig_boxplot <- function(
 #' @returns A tidy result table.
 #' @noRd
 .get_sig_boxplot_tidy_result <- function(dea_res) {
-  if (inherits(dea_res, c("glystats_anova_res", "glystats_kruskal_res"))) {
+  if (
+    inherits(
+      dea_res,
+      c("glystats_anova_res", "glystats_ancova_res", "glystats_kruskal_res")
+    )
+  ) {
     return(glystats::get_tidy_result(dea_res, which = "main_test"))
   }
 
