@@ -44,6 +44,12 @@ check_glysmith_deps <- function(
   unavailable <- !vapply(specs, rlang::is_installed, logical(1))
   missing <- pkgs[unavailable]
 
+  if ("DreamAI" %in% missing && action == "ask") {
+    cli::cli_alert_warning(
+      "DreamAI must already be installed to use this imputation method."
+    )
+    return(invisible(FALSE))
+  }
   switch(
     action,
     ask = {
@@ -130,6 +136,13 @@ collect_blueprint_packages <- function(blueprint) {
 #' @return Character vector suitable for `cli` messages.
 #' @noRd
 format_dependency_install_hint <- function(pkgs) {
+  if ("DreamAI" %in% pkgs) {
+    rest <- setdiff(pkgs, "DreamAI")
+    return(c(
+      "i" = "DreamAI is a separate optional backend and must already be installed.",
+      if (length(rest)) format_dependency_install_hint(rest)
+    ))
+  }
   pkgs <- sort(unique(pkgs))
   install_line <- paste0(
     "Install with: {.code pak::pkg_install(c(",

@@ -317,7 +317,10 @@ step_biosynthesis_network <- function(
       title = "Glycan biosynthesis network"
     ) +
     ggplot2::theme_void() +
-    ggplot2::theme(legend.position = "bottom")
+    ggplot2::theme(
+      legend.position = "bottom",
+      plot.background = ggplot2::element_rect(fill = "white", colour = NA)
+    )
   if (sum(nodes$target) <= 80) {
     p <- p +
       ggplot2::geom_text(

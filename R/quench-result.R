@@ -56,8 +56,10 @@ quench_result <- function(
       .save_quench_plot(
         file_path,
         plot = plot_obj$plot,
-        width = plot_obj$width,
-        height = plot_obj$height,
+        width = plot_obj$width %||%
+          if (identical(plot_obj$auto_size, FALSE)) plot_width,
+        height = plot_obj$height %||%
+          if (identical(plot_obj$auto_size, FALSE)) plot_height,
         default_width = plot_width,
         default_height = plot_height
       )

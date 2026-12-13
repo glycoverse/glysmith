@@ -8,12 +8,16 @@ step_impute(
   .upstream = NULL,
   ...,
   method = c("auto", "zero", "sample_min", "half_sample_min", "sw_knn", "fw_knn", "bpca",
-    "ppca", "svd", "min_prob", "miss_forest"),
+    "ppca", "svd", "min_prob", "miss_forest", "dreamai"),
   by = NULL,
   k = 5,
   q = 0.01,
   tune.sigma = 1,
-  seed = 123
+  seed = 123,
+  dreamai_methods = NULL,
+  ntree = NULL,
+  iter_SpectroFM = NULL,
+  gamma_ADMIN = NULL
 )
 }
 \arguments{
@@ -27,17 +31,24 @@ receives the experiment supplied to \code{\link[=forge_analysis]{forge_analysis(
 \item{method}{Imputation method. \code{"auto"} selects by experiment type and
 sample count. Explicit methods are \code{"zero"}, \code{"sample_min"},
 \code{"half_sample_min"}, \code{"sw_knn"}, \code{"fw_knn"}, \code{"bpca"}, \code{"ppca"},
-\code{"svd"}, \code{"min_prob"} and \code{"miss_forest"}.}
+\code{"svd"}, \code{"min_prob"}, \code{"miss_forest"} and \code{"dreamai"}.}
 
-\item{by}{Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb and missForest imputation.}
+\item{by}{Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb, missForest and DreamAI imputation.}
 
-\item{k}{Number of neighbors for \code{sw_knn} and \code{fw_knn} (default 5).}
+\item{k}{Number of neighbors for \code{sw_knn} and \code{fw_knn} (default 5), or DreamAI (default 10 when omitted).}
 
 \item{q}{Lower quantile for \code{min_prob}.}
 
 \item{tune.sigma}{Scale factor for the standard deviation in \code{min_prob}.}
 
-\item{seed}{Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb and missForest imputation.}
+\item{seed}{Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb, missForest and DreamAI imputation.}
+
+\item{dreamai_methods}{Components for \code{\link[glyclean:impute_dreamai]{glyclean::impute_dreamai()}}. Choose
+from \code{"KNN"}, \code{"MissForest"}, \code{"ADMIN"}, \code{"Birnn"}, \code{"SpectroFM"} and
+\code{"RegImpute"}. The default uses all six. DreamAI must already be installed.}
+
+\item{ntree, iter_SpectroFM, gamma_ADMIN}{Optional DreamAI tuning parameters
+for MissForest, SpectroFM and ADMIN, respectively.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

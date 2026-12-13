@@ -561,6 +561,11 @@ step_sig_boxplot <- function(
 #'   Default `NULL` preserves the native cartoon grid aspect ratio when saving
 #'   via [quench_result()].
 #'
+#' @param layout Optional layout override, `"SNFG"` or `"linear"`. By default
+#'   preserve the selected `style`.
+#' @param auto_size When only one export dimension is set, calculate the
+#'   other from the native cartoon aspect ratio. With neither dimension set,
+#'   `TRUE` uses native sizing and `FALSE` uses the global export dimensions.
 #' @inheritParams glydraw::draw_cartoons
 #' @template step-route
 #' @examples
@@ -584,10 +589,14 @@ step_draw_glycans <- function(
   orient = "left",
   highlight = NULL,
   style = glydraw::style_glydraw(),
-  red_end = NULL
+  red_end = NULL,
+  layout = NULL,
+  auto_size = TRUE
 ) {
   .check_step_upstream(.upstream, sys.call())
   rlang::check_dots_empty()
+  checkmate::assert_choice(layout, c("SNFG", "linear"), null.ok = TRUE)
+  checkmate::assert_flag(auto_size)
   checkmate::assert_count(max_n, positive = TRUE)
   checkmate::assert_count(nrow, positive = TRUE, null.ok = TRUE)
   checkmate::assert_count(ncol, positive = TRUE, null.ok = TRUE)
@@ -622,7 +631,12 @@ step_draw_glycans <- function(
         show_linkage = show_linkage,
         orient = orient,
         highlight = highlight,
-        style = style,
+        style = if (is.null(layout)) {
+          style
+        } else {
+          utils::modifyList(style, list(layout = layout))
+        },
+        auto_size = auto_size,
         red_end = red_end
       )
     },
@@ -683,6 +697,7 @@ step_draw_glycans <- function(
   ncol,
   plot_width,
   plot_height,
+  auto_size = TRUE,
   ...
 ) {
   exp <- ctx_get_data(ctx, "exp")
@@ -708,6 +723,13 @@ step_draw_glycans <- function(
       max_n = page_size,
       ...
     )
+    width <- plot_width
+    height <- plot_height
+    size <- attr(p, "glydraw_size_px")
+    if (auto_size && xor(is.null(width), is.null(height)) && !is.null(size)) {
+      ratio <- size[["width"]] / size[["height"]]
+      if (is.null(width)) width <- height * ratio else height <- width / ratio
+    }
     if (n_pages == 1L) {
       plot_id <- "glycans"
       desc <- sprintf(
@@ -731,9 +753,10 @@ step_draw_glycans <- function(
       plot_id,
       p,
       desc,
-      width = plot_width,
-      height = plot_height
+      width = width,
+      height = height
     )
+    if (!auto_size) ctx$plots[[plot_id]]$auto_size <- FALSE
   }
   ctx
 }

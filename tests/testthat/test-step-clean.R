@@ -249,10 +249,30 @@ test_that("a selected QC plot uses its arguments and its requested stage", {
   expect_error(step_plot_qc(method = "unknown"), class = "rlang_error")
 })
 
-test_that("step_impute rejects unsupported DreamAI options before execution", {
-  expect_error(step_impute(method = "dreamai"), "dreamai")
+test_that("step_impute forwards DreamAI options only to the selected backend", {
+  skip_if_not_installed("glyclean", "0.18.0")
+  received <- NULL
+  local_mocked_bindings(
+    impute_dreamai = function(x, ...) {
+      received <<- list(...)
+      x
+    },
+    .package = "glyclean"
+  )
+  input <- clean_input()
+  step_impute(
+    method = "dreamai",
+    dreamai_methods = c("KNN", "MissForest"),
+    by = "group",
+    k = 3,
+    ntree = 10,
+    seed = 41
+  )$run(new_ctx(input, "group"))
+  expect_identical(received$method, c("KNN", "MissForest"))
+  expect_identical(received$by, "group")
+  expect_equal(c(received$k, received$ntree, received$seed), c(3, 10, 41))
   expect_error(
     step_impute(method = "bpca", dreamai_methods = "KNN"),
-    class = "rlib_error_dots_nonempty"
+    "dreamai_methods"
   )
 })
