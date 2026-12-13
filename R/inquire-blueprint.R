@@ -424,7 +424,9 @@ inquire_blueprint <- function(
     "Use upstream |> fork(a, b |> c) to give both branches the same upstream output. Branch fragments inherit this connection.",
     "Use upstream |> br(name = 'label', route = a) for a side route and continue piping from the same upstream output. Forks and terminal plots end their route.",
     "For step_filter_row() and step_filter_col(), use unnamed predicates with bare column names, simple comparisons, %in%, is.na(), & or |. Pass NULL before predicates when the filter starts a route. In a pipe, the preceding step supplies that argument.",
-    "DEA produces a fit. Use step_filter_sig_vars() to obtain an experiment for a heatmap."
+    "DEA produces a fit. For limma, t-test, Wilcoxon, ANOVA, ANCOVA, Kruskal-Wallis or linear models, use step_filter_sig_vars() to obtain an experiment for a heatmap. Select a term for a multi-term linear model.",
+    "Use step_filter_calls() for SAM or EBAM, step_filter_pattern() for pattern hunter, and step_filter_cluster() for k-means, hierarchical clustering or SOM. A set test supports step_bubble() and reports significance at the set level.",
+    "Connect ORA or GSEA directly to a two-group limma, t-test or Wilcoxon fit with protein identifiers. Run step_biosynthesis_network() once on the whole experiment with glycan structures."
   )
 }
 

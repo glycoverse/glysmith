@@ -288,7 +288,6 @@ print.glysmith_blueprint <- function(x, ...) {
     type <- n$step$connected$produces %||% "terminal"
     outlet <- switch(
       type,
-
       terminal = cli::style_dim(type),
       if (type %in% .fit_types) cli::col_magenta(type) else cli::col_green(type)
     )
