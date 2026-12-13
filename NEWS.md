@@ -1,31 +1,45 @@
-# glysmith (development version)
+# glysmith 0.16.0
 
-* Plotting steps that use glyvis now require version 0.11.0 or later. `step_heatmap()` gains `annotation_col` and `annotation_palette` for a sample strip. Both `step_heatmap()` and `step_correlation()` accept `raster` and default to `na_col = "#C2C9CF"`. Use `show_names` in `step_correlation()` to control axis labels. (#61)
-* Glycan pie charts accept `layout` and `digits`. Use `label` to toggle values on glycan bars, including the branch motif bars in `step_plot_n_glycan_profile()`. (#61)
-* `step_roc()` gains `show_auc` for curve legends. Use `type = "dotplot"` with `show_ci`, `auc_cutoff` and `top_n` to display ranked AUC estimates while keeping the complete results table. (#61)
-* Dimension reduction and volcano plots accept selected IDs in `label`. `step_pca()`, `step_plsda()` and `step_oplsda()` can label samples and loading arrows with one vector of IDs. (#61)
-* `step_sig_boxplot()` places observations beside boxes by default and accepts `point_position = "overlay"`. Export pages expand to fit the panels within `max_width` and `max_height`. (#61)
-* Use `step_logo(show_legend = FALSE)` to hide the residue key. (#61)
-* `step_bubble()` gains `alpha` and `max_size` to control bubble opacity and size. (#61)
+## Dependencies
+
+* glysmith now requires glyexp 0.21.0 or later and dplyr 1.1.1 or later. For plotting steps that use glyvis, install glyvis 0.11.0 or later. (#59, #61)
+
+## Blueprint execution
+
+* `forge_analysis()` now runs independent steps in parallel when `workers` is greater than one and keeps results in blueprint order. (#57)
+* `forge_analysis(workers = "auto")` uses recent step timings and available resources to choose between local execution and up to four workers, including in a reusable pool. Inspect `result$meta$execution` for the decision and estimated savings. (#57)
+* `forge_analysis()` gains an optional `on_progress` callback that reports each blueprint step as it starts and finishes. (#55)
+* `forge_analysis()` can reuse successful steps from the previous run when you pass the same `forge_cache()` object to `cache`. Edit a plot without refitting the model, and use `clear_cache()` to release the stored results. (#58)
+* `forge_pool()` and `close_pool()` let you reuse local workers across calls to `forge_analysis()` with the new `pool` argument. (#57)
+
+## Glycan annotation and processing
+
+* New `step_add_meta_properties()`, `step_filter_structure()`, `step_annotate_glytoucan()` and `step_add_site_seq()` add annotations or select features by a structural pattern. (#59)
+* New `step_biosynthesis_network()` builds one directed graph across all input glycans, with tables for targets, intermediates, reactions and input features. (#59)
+* New `step_enhance_structure()` and `step_enhance_composition()` record database candidates and keep unmatched annotations. Use `glycan_type` in `step_infer_structure()` to override the experiment's type filter. (#59)
+* `step_impute(method = "dreamai")` uses glyclean's DreamAI interface when the separate backend is already installed. (#59)
+* New `step_pseudo_glycome()` aggregates glycopeptide measurements into a glycome. New `step_product_substrate_ratio()` computes enzyme-specific abundance ratios for downstream analysis. (#59)
+
+## Statistics and enrichment
+
+* New `step_dea_ancova()`, `step_linear_model()`, `step_fold_change()` and `step_set_test()` support adjusted group tests, model coefficients, pairwise changes and joint tests of correlated features. Select a model coefficient or contrast with `step_filter_sig_vars(term = "age")`. (#59)
+* New `step_dea_sam()` and `step_dea_ebam()` report permutation results. Use `step_filter_calls()` to select a fitted threshold or apply a SAM q-value cutoff. (#59)
+* New `step_enrich()` and six `step_gsea_*()` shortcuts support ranked enrichment. These and the existing `step_sig_enrich_*()` steps can analyze proteins separately by glycan trait with `scope = "glycan_trait"` and `by`. (#59)
+* New `step_kmeans()`, `step_hclust()` and `step_som()` cluster variables or samples. Use `step_filter_cluster()` to retain selected clusters or map units. (#59)
+* New `step_pattern_hunter()` finds profiles that follow a group template. Use `step_filter_pattern()` to select by strength, direction and significance. (#59)
+
+## Plots and reports
+
 * Heatmaps, correlation matrices, bubble plots, ROC plots, O-GalNAc profiles and top-ten glycan rankings expand the default export page to fit labels and legends. Explicit `plot_width` and `plot_height` still take precedence. (#61)
 * `polish_report()` checks for Pandoc before rendering and preserves the previous HTML report if rendering fails. (#60)
-* New `step_biosynthesis_network()` builds one directed graph across all input glycans, with tables for targets, intermediates, reactions and input features. (#59)
-* New `step_add_meta_properties()`, `step_filter_structure()`, `step_annotate_glytoucan()` and `step_add_site_seq()` add annotations or select features by a structural pattern. (#59)
-* New `step_enhance_structure()` and `step_enhance_composition()` record database candidates and keep unmatched annotations. Use `glycan_type` in `step_infer_structure()` to override the experiment's type filter. (#59)
-* New `step_pseudo_glycome()` aggregates glycopeptide measurements into a glycome. New `step_product_substrate_ratio()` computes enzyme-specific abundance ratios for downstream analysis. (#59)
-* New `step_dea_ancova()`, `step_linear_model()`, `step_fold_change()` and `step_set_test()` support adjusted group tests, model coefficients, pairwise changes and joint tests of correlated features. Select a model coefficient or contrast with `step_filter_sig_vars(term = "age")`. (#59)
-* New `step_bubble()` plots effect sizes and significance for differential, linear model, set test, Cox and correlation results. (#59)
-* New `step_pattern_hunter()` finds profiles that follow a group template. Use `step_filter_pattern()` to select by strength, direction and significance. (#59)
-* New `step_dea_sam()` and `step_dea_ebam()` report permutation results. Use `step_filter_calls()` to select a fitted threshold or apply a SAM q-value cutoff. (#59)
-* New `step_kmeans()`, `step_hclust()` and `step_som()` cluster variables or samples. Use `step_filter_cluster()` to retain selected clusters or map units. (#59)
-* New `step_enrich()` and six `step_gsea_*()` shortcuts support ranked enrichment. These and the existing `step_sig_enrich_*()` steps can analyze proteins separately by glycan trait with `scope = "glycan_trait"` and `by`. (#59)
-* `step_impute(method = "dreamai")` uses glyclean's DreamAI interface when the separate backend is already installed. (#59)
+* New `step_bubble()` plots effect sizes and significance for differential, linear model, set test, Cox and correlation results. Use `alpha` and `max_size` to control bubble opacity and size. (#59, #61)
+* `step_heatmap()` gains `annotation_col` and `annotation_palette` for a sample strip. Both `step_heatmap()` and `step_correlation()` accept `raster` and default to `na_col = "#C2C9CF"`. Use `show_names` in `step_correlation()` to control axis labels. (#61)
+* Use `step_logo(show_legend = FALSE)` to hide the residue key. (#61)
+* Dimension reduction and volcano plots accept selected IDs in `label`. `step_pca()`, `step_plsda()` and `step_oplsda()` can label samples and loading arrows with one vector of IDs. (#61)
 * `step_plot_qc()` gains missingness heatmap controls. `step_draw_glycans()` gains `layout` and `auto_size` to control cartoon layout and page dimensions. (#59)
-* `forge_analysis()` can reuse successful steps from the previous run when you pass the same `forge_cache()` object to `cache`. Edit a plot without refitting the model, and use `clear_cache()` to release the stored results. (#58)
-* `forge_analysis(workers = "auto")` uses recent step timings and available resources to choose between local execution and up to four workers, including in a reusable pool. Inspect `result$meta$execution` for the decision and estimated savings. (#57)
-* `forge_pool()` and `close_pool()` let you reuse local workers across calls to `forge_analysis()` with the new `pool` argument. (#57)
-* `forge_analysis()` now runs independent steps in parallel when `workers` is greater than one and keeps results in blueprint order. (#57)
-* `forge_analysis()` gains an optional `on_progress` callback that reports each blueprint step as it starts and finishes. (#55)
+* Glycan pie charts accept `layout` and `digits`. Use `label` to toggle values on glycan bars, including the branch motif bars in `step_plot_n_glycan_profile()`. (#61)
+* `step_roc()` gains `show_auc` for curve legends. Use `type = "dotplot"` with `show_ci`, `auc_cutoff` and `top_n` to display ranked AUC estimates while keeping the complete results table. (#61)
+* `step_sig_boxplot()` places observations beside boxes by default and accepts `point_position = "overlay"`. Export pages expand to fit the panels within `max_width` and `max_height`. (#61)
 
 # glysmith 0.15.1
 
