@@ -38,7 +38,18 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="glysmith-development-version">glysmith (development version)<a class="anchor" aria-label="anchor" href="#glysmith-development-version"></a></h2>
-<ul><li>
+<ul><li>Plotting steps that use glyvis now require version 0.11.0 or later. <code><a href="../reference/step_heatmap.html">step_heatmap()</a></code> gains <code>annotation_col</code> and <code>annotation_palette</code> for a sample strip. Both <code><a href="../reference/step_heatmap.html">step_heatmap()</a></code> and <code><a href="../reference/step_correlation.html">step_correlation()</a></code> accept <code>raster</code> and default to <code>na_col = "#C2C9CF"</code>. Use <code>show_names</code> in <code><a href="../reference/step_correlation.html">step_correlation()</a></code> to control axis labels. (#61)</li>
+<li>Glycan pie charts accept <code>layout</code> and <code>digits</code>. Use <code>label</code> to toggle values on glycan bars, including the branch motif bars in <code><a href="../reference/step_plot_n_glycan_profile.html">step_plot_n_glycan_profile()</a></code>. (#61)</li>
+<li>
+<code><a href="../reference/step_roc.html">step_roc()</a></code> gains <code>show_auc</code> for curve legends. Use <code>type = "dotplot"</code> with <code>show_ci</code>, <code>auc_cutoff</code> and <code>top_n</code> to display ranked AUC estimates while keeping the complete results table. (#61)</li>
+<li>Dimension reduction and volcano plots accept selected IDs in <code>label</code>. <code><a href="../reference/step_pca.html">step_pca()</a></code>, <code><a href="../reference/step_plsda.html">step_plsda()</a></code> and <code><a href="../reference/step_oplsda.html">step_oplsda()</a></code> can label samples and loading arrows with one vector of IDs. (#61)</li>
+<li>
+<code><a href="../reference/step_sig_boxplot.html">step_sig_boxplot()</a></code> places observations beside boxes by default and accepts <code>point_position = "overlay"</code>. Export pages expand to fit the panels within <code>max_width</code> and <code>max_height</code>. (#61)</li>
+<li>Use <code>step_logo(show_legend = FALSE)</code> to hide the residue key. (#61)</li>
+<li>
+<code><a href="../reference/step_bubble.html">step_bubble()</a></code> gains <code>alpha</code> and <code>max_size</code> to control bubble opacity and size. (#61)</li>
+<li>Heatmaps, correlation matrices, bubble plots, ROC plots, O-GalNAc profiles and top-ten glycan rankings expand the default export page to fit labels and legends. Explicit <code>plot_width</code> and <code>plot_height</code> still take precedence. (#61)</li>
+<li>
 <code><a href="../reference/polish_report.html">polish_report()</a></code> checks for Pandoc before rendering and preserves the previous HTML report if rendering fails. (#60)</li>
 <li>New <code><a href="../reference/step_biosynthesis_network.html">step_biosynthesis_network()</a></code> builds one directed graph across all input glycans, with tables for targets, intermediates, reactions and input features. (#59)</li>
 <li>New <code><a href="../reference/step_add_meta_properties.html">step_add_meta_properties()</a></code>, <code><a href="../reference/step_filter_structure.html">step_filter_structure()</a></code>, <code><a href="../reference/step_annotate_glytoucan.html">step_annotate_glytoucan()</a></code> and <code><a href="../reference/step_add_site_seq.html">step_add_site_seq()</a></code> add annotations or select features by a structural pattern. (#59)</li>

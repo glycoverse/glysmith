@@ -57,6 +57,8 @@ without multiple testing adjustment.</p>
 <span>  <span class="va">...</span>,</span>
 <span>  variables <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  p_col <span class="op">=</span> <span class="st">"p_adj"</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.85</span>,</span>
+<span>  max_size <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  width <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -100,14 +102,24 @@ explicitly request unadjusted p-values (<code>"p_val"</code>). If adjusted p-val
 were not computed, request <code>"p_val"</code>. The plot does not adjust p-values.</p></dd>
 
 
+<dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
+<dd><p>Point opacity, from 0 to 1.</p></dd>
+
+
+<dt id="arg-max-size">max_size<a class="anchor" aria-label="anchor" href="#arg-max-size"></a></dt>
+<dd><p>Maximum size of the area-scaled points in millimetres.
+The relative areas and the underlying effect sizes are unchanged.</p></dd>
+
+
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
-<dd><p>Optional plot title. Defaults to <code>NULL</code>.</p></dd>
+<dd><p>Optional plot title. Long strings wrap to fit the plot width.</p></dd>
 
 
 <dt id="arg-width-height">width, height<a class="anchor" aria-label="anchor" href="#arg-width-height"></a></dt>
-<dd><p>Plot-area dimensions in millimetres. <code>NULL</code> uses the
-tidyplots defaults (50 by 50 mm); <code>NA</code> fills the available graphics device.
-These are not export-page dimensions.</p></dd>
+<dd><p>Plot-area dimensions in millimetres, per panel for
+faceted boxplots. <code>NULL</code> selects a size for the plot type and data density.
+Use <code>NA</code> to fit the available device. Allow extra page space for axes,
+captions and legends.</p></dd>
 
 
 <dt id="arg-fontsize">fontsize<a class="anchor" aria-label="anchor" href="#arg-fontsize"></a></dt>
@@ -122,12 +134,13 @@ These are not export-page dimensions.</p></dd>
 <dd><p>Color vector. Unsigned plots use the first color, or the
 default glyvis blue. Signed plots accept colors for <code>"Negative"</code>,
 <code>"Zero"</code> and <code>"Positive"</code>; an unnamed palette follows this order.
-Defaults are orange, glyvis blue, and dark blue, respectively. Missing
-effects use the default glyvis blue. All points use alpha 0.3.</p></dd>
+Defaults are blue, grey and vermilion. An open, dark grey ring
+indicates a missing magnitude.</p></dd>
 
 
 <dt id="arg-plot-width-plot-height">plot_width, plot_height<a class="anchor" aria-label="anchor" href="#arg-plot-width-plot-height"></a></dt>
-<dd><p>Export dimensions in inches.</p></dd>
+<dd><p>Export dimensions in inches. The default
+7 by 5 inch page expands along each unspecified dimension to fit the plot.</p></dd>
 
 </dl></div>
     <div class="section level2">

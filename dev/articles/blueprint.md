@@ -194,6 +194,39 @@ was skipped, the main experiment is `NULL`. Significant-variable
 boxplots with more than `n_top` retained rows require unique fitted
 variable names for ranking.
 
+## Label and export plots
+
+Plotting steps that call glyvis require version 0.11.0 or later. In this
+two-group example, the heatmap strip and PCA use the same colours for
+each group. The AUC dot plot shows up to 15 variables with their
+available 95% confidence intervals. The `roc_auc` table retains every
+fitted variable.
+
+``` r
+
+group_colours <- c(H = "#007770", C = "#CC3300")
+views <- blueprint(
+  step_filter_col(NULL, group %in% c("H", "C"), .drop_levels = TRUE) |>
+    step_preprocess() |>
+    fork(
+      step_heatmap(annotation_col = "group", annotation_palette = group_colours),
+      step_pca(palette = group_colours),
+      step_roc(type = "dotplot", top_n = 15, show_ci = TRUE)
+    )
+)
+```
+
+For ROC curves, use
+[`step_roc()`](https://glycoverse.github.io/glysmith/dev/reference/step_roc.md)
+to plot up to ten variables with the highest AUC. Set `show_auc = FALSE`
+to keep only the variable IDs in the legend. Heatmaps and correlation
+matrices use raster cells above 10,000 plotted cells by default. Set
+`raster = FALSE` to keep vector tiles in a PDF.
+
+`width` and `height` set the panel size in millimetres. `plot_width` and
+`plot_height` set the whole export page in inches. When setting the page
+size yourself, leave room for axes and legends around the panel.
+
 ## Choose a fit and its filter
 
 Use a formula to test several coefficients in one model. In the example
@@ -664,7 +697,7 @@ glycoproteomics and G stands for glycomics.
 | [`step_quantify_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_motifs.md) | Quantify a custom set of glycan motifs | **Yes** | GP/G |
 | [`step_quantify_dynamic_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_dynamic_motifs.md) | Quantify dynamic glycan motifs | **Yes** | GP/G |
 | [`step_quantify_branch_motifs()`](https://glycoverse.github.io/glysmith/dev/reference/step_quantify_branch_motifs.md) | Quantify N-glycan branch motifs | **Yes** | GP/G |
-| [`step_roc()`](https://glycoverse.github.io/glysmith/dev/reference/step_roc.md) | ROC analysis for biomarker discovery | No | GP/G |
+| [`step_roc()`](https://glycoverse.github.io/glysmith/dev/reference/step_roc.md) | Plot ROC curves or ranked AUC estimates with confidence intervals | No | GP/G |
 | **Survival Analysis** |  |  |  |
 | [`step_cox()`](https://glycoverse.github.io/glysmith/dev/reference/step_cox.md) | Cox proportional hazards model | No | GP/G |
 

@@ -57,6 +57,8 @@ inputs also require protein and site annotations.</p>
 <span>  <span class="va">...</span>,</span>
 <span>  core_set <span class="op">=</span> <span class="st">"4cores"</span>,</span>
 <span>  weight <span class="op">=</span> <span class="st">"equal"</span>,</span>
+<span>  layout <span class="op">=</span> <span class="st">"auto"</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  plot_width <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>  plot_height <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -98,18 +100,32 @@ their summed abundance. Missing abundances are omitted; negative or
 infinite values and recorded non-raw scales are rejected.</p></dd>
 
 
+<dt id="arg-layout">layout<a class="anchor" aria-label="anchor" href="#arg-layout"></a></dt>
+<dd><p>Pie labels can surround the sectors (<code>"radial"</code>) or form
+an aligned key (<code>"key"</code>). <code>"auto"</code> uses the key for more than four
+categories, a single category, or any share below 4%. Automatic dimensions
+account for the size of both text and cartoons.</p></dd>
+
+
+<dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
+<dd><p>Number of decimal places in pie percentages (0 to 6).
+Small positive shares are distinguished from zero.</p></dd>
+
+
 <dt id="arg-plot-width-plot-height">plot_width, plot_height<a class="anchor" aria-label="anchor" href="#arg-plot-width-plot-height"></a></dt>
-<dd><p>Export width and height in inches.</p></dd>
+<dd><p>Export dimensions in inches. Omitted dimensions
+start at 4 inches and expand to fit the core annotations.</p></dd>
 
 
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
-<dd><p>Optional plot title. Defaults to <code>NULL</code>.</p></dd>
+<dd><p>Optional plot title. Long strings wrap to fit the plot width.</p></dd>
 
 
 <dt id="arg-width-height">width, height<a class="anchor" aria-label="anchor" href="#arg-width-height"></a></dt>
-<dd><p>Plot-area dimensions in millimetres. <code>NULL</code> uses the
-tidyplots defaults (50 by 50 mm); <code>NA</code> fills the available graphics device.
-These are not export-page dimensions.</p></dd>
+<dd><p>Plot-area dimensions in millimetres, per panel for
+faceted boxplots. <code>NULL</code> selects a size for the plot type and data density.
+Use <code>NA</code> to fit the available device. Allow extra page space for axes,
+captions and legends.</p></dd>
 
 
 <dt id="arg-fontsize">fontsize<a class="anchor" aria-label="anchor" href="#arg-fontsize"></a></dt>
@@ -121,12 +137,13 @@ These are not export-page dimensions.</p></dd>
 
 
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
-<dd><p>Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. <code>NULL</code>
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of <code>colors_diverging_BuRd</code>. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.</p></dd>
+<dd><p>A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. <code>NULL</code>
+uses <code><a href="https://glycoverse.github.io/glyvis/reference/theme_glyvis.html" class="external-link">glyvis_palette()</a></code>. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.</p></dd>
 
 </dl></div>
     <div class="section level2">

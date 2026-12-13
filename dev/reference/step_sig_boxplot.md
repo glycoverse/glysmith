@@ -26,6 +26,7 @@ step_sig_boxplot(
   scales = "free_y",
   log_transform = NULL,
   points = TRUE,
+  point_position = "beside",
   title = NULL,
   width = NULL,
   height = NULL,
@@ -57,13 +58,11 @@ step_sig_boxplot(
   Number of top significant variables to plot. Must be between 1 and 25
   (inclusive). Default is 25.
 
-- panel_width:
+- panel_width, panel_height:
 
-  Width of each panel in inches. Default is 1.5.
-
-- panel_height:
-
-  Height of each panel in inches. Default is 1.2.
+  Space to reserve per panel on the export page, in inches. The page
+  expands to fit the rendered panels and axes, subject to the minimum
+  and maximum dimensions below.
 
 - min_width:
 
@@ -83,7 +82,8 @@ step_sig_boxplot(
 
 - ncol:
 
-  Number of facet columns. `NULL` chooses up to three columns.
+  Number of facet columns. `NULL` uses a near-square layout. The `width`
+  and `height` arguments apply to each panel.
 
 - label_width:
 
@@ -108,17 +108,24 @@ step_sig_boxplot(
 
   Whether to show observations as jittered points. Boxes show medians
   and quartiles with 1.5-IQR whiskers. Outliers are drawn separately
-  only when `points = FALSE`.
+  only when `points = FALSE`. Points use reproducible horizontal jitter.
+  Missing observations are omitted from both layers.
+
+- point_position:
+
+  Draw observations `"beside"` each box (default) to keep the median
+  visible, or `"overlay"` them on the box.
 
 - title:
 
-  Optional plot title. Defaults to `NULL`.
+  Optional plot title. Long strings wrap to fit the plot width.
 
 - width, height:
 
-  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
-  defaults (50 by 50 mm); `NA` fills the available graphics device.
-  These are not export-page dimensions.
+  Plot-area dimensions in millimetres, per panel for faceted boxplots.
+  `NULL` selects a size for the plot type and data density. Use `NA` to
+  fit the available device. Allow extra page space for axes, captions
+  and legends.
 
 - fontsize:
 
@@ -130,12 +137,14 @@ step_sig_boxplot(
 
 - palette:
 
-  Color vector. A named vector maps group names to fixed colors across
-  plots and subsets; unnamed palettes follow factor order. `NULL` uses
-  tidyplots palettes. Heatmaps and correlation plots use the blue,
-  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
-  use grey for points that do not meet both cutoffs. Other plots use the
-  tidyplots defaults for discrete and continuous values.
+  A named colour vector maps groups to fixed colours across plots and
+  subsets. Unnamed palettes follow factor order. `NULL` uses
+  [`glyvis_palette()`](https://glycoverse.github.io/glyvis/reference/theme_glyvis.html).
+  Groups with the same factor levels keep their colours even when a
+  level is absent. Blue and vermilion encode negative and positive
+  effects. Standardized heatmaps and correlations use a zero-centred
+  diverging scale. Unstandardized heatmaps use a sequential scale.
+  Single-series plots use the first colour.
 
 ## Value
 
@@ -151,6 +160,7 @@ connected to its upstream.
 ``` r
 step_sig_boxplot()
 #> <step "step_sig_boxplot()"> Significant variables boxplot
-step_sig_boxplot(n_top = 12)
-#> <step "step_sig_boxplot(n_top = 12)"> Significant variables boxplot
+step_sig_boxplot(n_top = 12, point_position = "overlay")
+#> <step "step_sig_boxplot(n_top = 12, point_position = \"overlay\")"> Significant
+#> variables boxplot
 ```

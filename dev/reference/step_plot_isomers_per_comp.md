@@ -13,6 +13,7 @@ step_plot_isomers_per_comp(
   .upstream = NULL,
   ...,
   weight = "equal",
+  label = TRUE,
   plot_width = 4,
   plot_height = 4,
   title = NULL,
@@ -50,19 +51,25 @@ step_plot_isomers_per_comp(
   Abundance weighting requires finite, non-negative, raw linear-scale
   abundances; missing values are omitted.
 
+- label:
+
+  Show the count or scaled pooled abundance above each bar. Count labels
+  are exact. Abundance labels use the same units as the axis.
+
 - plot_width, plot_height:
 
   Export width and height in inches.
 
 - title:
 
-  Optional plot title. Defaults to `NULL`.
+  Optional plot title. Long strings wrap to fit the plot width.
 
 - width, height:
 
-  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
-  defaults (50 by 50 mm); `NA` fills the available graphics device.
-  These are not export-page dimensions.
+  Plot-area dimensions in millimetres, per panel for faceted boxplots.
+  `NULL` selects a size for the plot type and data density. Use `NA` to
+  fit the available device. Allow extra page space for axes, captions
+  and legends.
 
 - fontsize:
 
@@ -74,12 +81,14 @@ step_plot_isomers_per_comp(
 
 - palette:
 
-  Color vector. A named vector maps group names to fixed colors across
-  plots and subsets; unnamed palettes follow factor order. `NULL` uses
-  tidyplots palettes. Heatmaps and correlation plots use the blue,
-  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
-  use grey for points that do not meet both cutoffs. Other plots use the
-  tidyplots defaults for discrete and continuous values.
+  A named colour vector maps groups to fixed colours across plots and
+  subsets. Unnamed palettes follow factor order. `NULL` uses
+  [`glyvis_palette()`](https://glycoverse.github.io/glyvis/reference/theme_glyvis.html).
+  Groups with the same factor levels keep their colours even when a
+  level is absent. Blue and vermilion encode negative and positive
+  effects. Standardized heatmaps and correlations use a zero-centred
+  diverging scale. Unstandardized heatmaps use a sequential scale.
+  Single-series plots use the first colour.
 
 ## Value
 

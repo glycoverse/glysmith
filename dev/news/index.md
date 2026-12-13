@@ -2,6 +2,42 @@
 
 ## glysmith (development version)
 
+- Plotting steps that use glyvis now require version 0.11.0 or later.
+  [`step_heatmap()`](https://glycoverse.github.io/glysmith/dev/reference/step_heatmap.md)
+  gains `annotation_col` and `annotation_palette` for a sample strip.
+  Both
+  [`step_heatmap()`](https://glycoverse.github.io/glysmith/dev/reference/step_heatmap.md)
+  and
+  [`step_correlation()`](https://glycoverse.github.io/glysmith/dev/reference/step_correlation.md)
+  accept `raster` and default to `na_col = "#C2C9CF"`. Use `show_names`
+  in
+  [`step_correlation()`](https://glycoverse.github.io/glysmith/dev/reference/step_correlation.md)
+  to control axis labels. (#61)
+- Glycan pie charts accept `layout` and `digits`. Use `label` to toggle
+  values on glycan bars, including the branch motif bars in
+  [`step_plot_n_glycan_profile()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_n_glycan_profile.md).
+  (#61)
+- [`step_roc()`](https://glycoverse.github.io/glysmith/dev/reference/step_roc.md)
+  gains `show_auc` for curve legends. Use `type = "dotplot"` with
+  `show_ci`, `auc_cutoff` and `top_n` to display ranked AUC estimates
+  while keeping the complete results table. (#61)
+- Dimension reduction and volcano plots accept selected IDs in `label`.
+  [`step_pca()`](https://glycoverse.github.io/glysmith/dev/reference/step_pca.md),
+  [`step_plsda()`](https://glycoverse.github.io/glysmith/dev/reference/step_plsda.md)
+  and
+  [`step_oplsda()`](https://glycoverse.github.io/glysmith/dev/reference/step_oplsda.md)
+  can label samples and loading arrows with one vector of IDs. (#61)
+- [`step_sig_boxplot()`](https://glycoverse.github.io/glysmith/dev/reference/step_sig_boxplot.md)
+  places observations beside boxes by default and accepts
+  `point_position = "overlay"`. Export pages expand to fit the panels
+  within `max_width` and `max_height`. (#61)
+- Use `step_logo(show_legend = FALSE)` to hide the residue key. (#61)
+- [`step_bubble()`](https://glycoverse.github.io/glysmith/dev/reference/step_bubble.md)
+  gains `alpha` and `max_size` to control bubble opacity and size. (#61)
+- Heatmaps, correlation matrices, bubble plots, ROC plots, O-GalNAc
+  profiles and top-ten glycan rankings expand the default export page to
+  fit labels and legends. Explicit `plot_width` and `plot_height` still
+  take precedence. (#61)
 - [`polish_report()`](https://glycoverse.github.io/glysmith/dev/reference/polish_report.md)
   checks for Pandoc before rendering and preserves the previous HTML
   report if rendering fails. (#60)

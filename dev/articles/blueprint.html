@@ -295,6 +295,35 @@ than <code>n_top</code> retained rows require unique fitted variable
 names for ranking.</p>
 </div>
 <div class="section level2">
+<h2 id="label-and-export-plots">Label and export plots<a class="anchor" aria-label="anchor" href="#label-and-export-plots"></a>
+</h2>
+<p>Plotting steps that call glyvis require version 0.11.0 or later. In
+this two-group example, the heatmap strip and PCA use the same colours
+for each group. The AUC dot plot shows up to 15 variables with their
+available 95% confidence intervals. The <code>roc_auc</code> table
+retains every fitted variable.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">group_colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>H <span class="op">=</span> <span class="st">"#007770"</span>, C <span class="op">=</span> <span class="st">"#CC3300"</span><span class="op">)</span></span>
+<span><span class="va">views</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/step_filter_col.html">step_filter_col</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="va">group</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"H"</span>, <span class="st">"C"</span><span class="op">)</span>, .drop_levels <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="../reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span>annotation_col <span class="op">=</span> <span class="st">"group"</span>, annotation_palette <span class="op">=</span> <span class="va">group_colours</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/step_pca.html">step_pca</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="va">group_colours</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/step_roc.html">step_roc</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"dotplot"</span>, top_n <span class="op">=</span> <span class="fl">15</span>, show_ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>For ROC curves, use <code><a href="../reference/step_roc.html">step_roc()</a></code> to plot up to ten
+variables with the highest AUC. Set <code>show_auc = FALSE</code> to
+keep only the variable IDs in the legend. Heatmaps and correlation
+matrices use raster cells above 10,000 plotted cells by default. Set
+<code>raster = FALSE</code> to keep vector tiles in a PDF.</p>
+<p><code>width</code> and <code>height</code> set the panel size in
+millimetres. <code>plot_width</code> and <code>plot_height</code> set
+the whole export page in inches. When setting the page size yourself,
+leave room for axes and legends around the panel.</p>
+</div>
+<div class="section level2">
 <h2 id="choose-a-fit-and-its-filter">Choose a fit and its filter<a class="anchor" aria-label="anchor" href="#choose-a-fit-and-its-filter"></a>
 </h2>
 <p>Use a formula to test several coefficients in one model. In the
@@ -302,7 +331,7 @@ example below, the plot covers all coefficients and the heatmap uses
 only rows selected by the age coefficient. Use the exact coefficient or
 contrast name from the <code>term</code> column of the
 <code>linear_model</code> table.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">adjusted</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/step_linear_model.html">step_linear_model</a></span><span class="op">(</span>formula <span class="op">=</span> <span class="op">~</span> <span class="va">group</span> <span class="op">+</span> <span class="va">age</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
@@ -320,7 +349,7 @@ that contributed to each test.</p>
 plan keeps features with a positive trend and clusters samples in a
 separate branch. Set <code>k</code> in the cluster filter to select one
 of the fitted tree cuts.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">profiles</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/step_pattern_hunter.html">step_pattern_hunter</a></span><span class="op">(</span>template <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>A <span class="op">=</span> <span class="fl">0</span>, B <span class="op">=</span> <span class="fl">1</span>, C <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, method <span class="op">=</span> <span class="st">"spearman"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="../reference/step_filter_pattern.html">step_filter_pattern</a></span><span class="op">(</span>direction <span class="op">=</span> <span class="st">"positive"</span>, cor_cutoff <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -344,7 +373,7 @@ annotations and keeps the abundance matrix unchanged. In this example
 the experiment is imputed before PCA. Each branch starts with a filter,
 so <code>NULL</code> takes the first argument and the predicate follows
 it.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">structural_groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/step_impute.html">step_impute</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"half_sample_min"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="../reference/step_add_meta_properties.html">step_add_meta_properties</a></span><span class="op">(</span>mp_fns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nFc"</span>, <span class="st">"nS"</span>, <span class="st">"nA"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -366,7 +395,7 @@ specifically asks for core fucose.</p>
 proteins and sites in the input. A shared precursor is represented once.
 Run the step before any filters that would remove glycans you want in
 the network.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">network</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/forge_analysis.html">forge_analysis</a></span><span class="op">(</span></span>
 <span>  <span class="fu">glyexp</span><span class="fu">::</span><span class="va"><a href="https://glycoverse.github.io/glyexp/reference/real_experiment2.html" class="external-link">real_experiment2</a></span>,</span>
 <span>  <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="../reference/step_biosynthesis_network.html">step_biosynthesis_network</a></span><span class="op">(</span>plot <span class="op">=</span> <span class="st">"overview"</span><span class="op">)</span><span class="op">)</span></span>
@@ -394,7 +423,7 @@ either analysis directly to the two-group fit. A trait-level analysis
 ranks or selects proteins separately for each value of <code>by</code>
 and records the group in <code>Cluster</code>. For glycoproteomics data
 with two groups and structures, try the following plan.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">by_trait</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/step_derive_traits.html">step_derive_traits</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="../reference/step_dea_limma.html">step_dea_limma</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -416,7 +445,7 @@ significance alone and also works on log-ratio coordinates.</p>
 this example, changing the fold-change cutoff redraws the volcano plots.
 The preprocessed experiment, limma fit and filtered experiment are
 reused.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">make_plan</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cutoff</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -462,7 +491,7 @@ Only those remaining steps enter the automatic scheduling decision. Omit
 Install <code>mirai</code> (&gt;= 2.6.0) and set <code>workers</code> to
 the maximum number of local R processes you want to use for
 analysis.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
@@ -500,7 +529,7 @@ a sequential run.</p>
 repeatedly. Install <code>mirai</code> (&gt;= 2.6.0),
 <code>parallelly</code> and <code>ps</code> to enable automatic parallel
 execution. Without them, automatic mode runs locally.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/step_remove.html">step_remove</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
@@ -545,7 +574,7 @@ and pass it to each call. The example below compares two ways to analyze
 the same preprocessed experiment. Each blueprint runs to completion
 before the next one starts. The pool runs independent steps within each
 blueprint.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">compare_fits</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">exp</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">pool</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/forge_pool.html">forge_pool</a></span><span class="op">(</span>workers <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/on.exit.html" class="external-link">on.exit</a></span><span class="op">(</span><span class="fu"><a href="../reference/forge_pool.html">close_pool</a></span><span class="op">(</span><span class="va">pool</span><span class="op">)</span>, add <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -581,7 +610,7 @@ sample. Use <code><a href="../reference/step_filter_row.html">step_filter_row()<
 annotations and <code><a href="../reference/step_filter_col.html">step_filter_col()</a></code> to select samples by
 theirs. First inspect the available annotations and the values of
 interest.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">exp</span> <span class="op">&lt;-</span> <span class="fu">glyexp</span><span class="fu">::</span><span class="va"><a href="https://glycoverse.github.io/glyexp/reference/real_experiment2.html" class="external-link">real_experiment2</a></span></span>
 <span><span class="co">#&gt; Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by</span></span>
 <span><span class="co">#&gt; 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'</span></span>
@@ -598,7 +627,7 @@ samples from groups H or C. Start the route with <code>NULL</code> in
 the first argument. The pipe then supplies the first argument to the
 sample filter. Pass the experiment to <code><a href="../reference/forge_analysis.html">forge_analysis()</a></code> to
 apply both filters.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/step_filter_row.html">step_filter_row</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">glycan_structure</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="../reference/step_filter_col.html">step_filter_col</a></span><span class="op">(</span><span class="va">group</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"H"</span>, <span class="st">"C"</span><span class="op">)</span>, .drop_levels <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -619,7 +648,7 @@ conditions means both must be true. A missing condition result drops the
 entry. To select by ID, use <code>.variable</code> for row names or
 <code>.sample</code> for column names. For example, to keep the first
 five sample IDs that also belong to H, use the following route.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">exp</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="../reference/step_filter_col.html">step_filter_col</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="va">.sample</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">ids</span>, <span class="va">group</span> <span class="op">==</span> <span class="st">"H"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Blueprint</span> (root accepts exp)</span></span>
@@ -1197,7 +1226,8 @@ structures</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/step_roc.html">step_roc()</a></code></td>
-<td align="left">ROC analysis for biomarker discovery</td>
+<td align="left">Plot ROC curves or ranked AUC estimates with confidence
+intervals</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
@@ -1225,7 +1255,7 @@ directly in the blueprint. For example, when zeros encode missing
 measurements, you can filter by missingness within each group, impute
 the retained features, and normalize each sample to its total
 abundance.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/step_zero_to_na.html">step_zero_to_na</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/step_remove.html">step_remove</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"rare"</span>, prop <span class="op">=</span> <span class="fl">0.5</span>, by <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
