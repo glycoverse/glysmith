@@ -10,7 +10,8 @@ step_infer_structure(
   species = NULL,
   structure_level = "topological",
   mono_range = NULL,
-  mono_type = "concrete"
+  mono_type = "concrete",
+  glycan_type = NULL
 )
 }
 \arguments{
@@ -35,6 +36,9 @@ Use \code{NULL} for no filtering. See examples for usage.}
 
 \item{mono_type}{Either "generic" or "concrete". Default is "concrete".
 See \code{\link[glyrepr:get_mono_type]{glyrepr::get_mono_type()}} for details.}
+
+\item{glycan_type}{Restrict the database by glycan type. When omitted,
+use the input glycan type. Supply \code{NULL} explicitly to search all types.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

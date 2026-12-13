@@ -19,7 +19,7 @@ whether to count the number of glycan structures or glycopeptides.
 If \code{TRUE}, glycopeptides or glycoforms bearing different glycan structures
 with the same glycan composition are counted as different ones.
 If not provided (NULL), defaults to \code{TRUE} if \code{glycan_structure} column exists
-in the variable information tibble, otherwise \code{FALSE}.}
+in \code{rowData(x)}, otherwise \code{FALSE}.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
