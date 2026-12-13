@@ -695,9 +695,8 @@ step_quantify_branch_motifs <- function(
 #' Step: ROC Analysis
 #'
 #' @description
-#' Perform ROC analysis using `glystats::gly_roc()`,
-#' extract top 10 variables with highest AUC,
-#' and plot ROC curves for these variables using `glyvis::plot_roc()`.
+#' Fit [glystats::gly_roc()] once and plot either the highest-AUC curves
+#' or a ranked AUC dot plot with [glyvis::plot_roc()].
 #'
 #' This step requires `exp` (experiment data).
 #'
@@ -709,16 +708,22 @@ step_quantify_branch_motifs <- function(
 #' - `roc_auc`: A table containing the ROC AUC values for all variables
 #'
 #' Plots generated:
-#' - `roc_curves`: ROC curves for the top 10 variables
+#' - `roc_curves`: ROC curves for up to 10 variables with the highest AUC.
+#' - `roc_dotplot`: AUC estimates for all variables or the requested `top_n`.
+#'   Plot selection leaves the full `roc_auc` table unchanged.
 #'
 #' @param plot_width Width of the plot in inches. Default is 5.
 #' @param plot_height Height of the plot in inches. Default is 5.
 #' @inheritParams glystats::gly_roc
 #'
+#' @param type Use `"roc"` (default) for curves with optional `show_auc`,
+#'   or `"dotplot"` for a ranked plot with `auc_cutoff`, `top_n` and `show_ci`.
+#' @param auc_cutoff Highlight dot plot estimates at or above this AUC.
 #' @inheritParams glyvis::plot_roc
 #' @template step-route
 #' @examples
 #' step_roc()
+#' step_roc(type = "dotplot", top_n = 15, show_ci = TRUE)
 #' @seealso [glystats::gly_roc()], [glyvis::plot_roc()]
 #' @export
 step_roc <- function(
@@ -730,6 +735,11 @@ step_roc <- function(
   group_col = "group",
   add_info = TRUE,
   log_transform = NULL,
+  type = "roc",
+  auc_cutoff = 0.5,
+  top_n = NULL,
+  show_auc = TRUE,
+  show_ci = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -739,13 +749,27 @@ step_roc <- function(
 ) {
   .check_step_upstream(.upstream, sys.call())
   rlang::check_dots_empty()
-  plot_args <- list(
-    title = title,
-    width = width,
-    height = height,
-    fontsize = fontsize,
-    family = family,
-    palette = palette
+  checkmate::assert_choice(type, c("roc", "dotplot"))
+  plot_args <- c(
+    .method_options(
+      type,
+      match.call(),
+      list(
+        auc_cutoff = auc_cutoff,
+        top_n = top_n,
+        show_auc = show_auc,
+        show_ci = show_ci
+      ),
+      if (type == "roc") "show_auc" else c("auc_cutoff", "top_n", "show_ci")
+    ),
+    list(
+      title = title,
+      width = width,
+      height = height,
+      fontsize = fontsize,
+      family = family,
+      palette = palette
+    )
   )
   signature <- .step_signature(match.call())
 
@@ -760,6 +784,7 @@ step_roc <- function(
     run = function(ctx) {
       .run_roc(
         ctx,
+        type = type,
         pos_class = pos_class,
         group_col = group_col,
         add_info = add_info,
@@ -817,6 +842,7 @@ step_roc <- function(
   group_col = "group",
   add_info = TRUE,
   log_transform = NULL,
+  type = "roc",
   plot_args = list()
 ) {
   exp <- ctx_get_data(ctx, "exp")
@@ -835,26 +861,32 @@ step_roc <- function(
     "ROC AUC values for all variables."
   )
 
-  top_vars <- roc_res$tidy_result$auc |>
-    dplyr::slice_max(.data$auc, n = 10, with_ties = FALSE) |>
-    dplyr::pull(.stats_id_column(roc_res))
-
-  id <- .stats_id_column(roc_res)
-  for (table in c("auc", "coords")) {
-    rows <- roc_res$tidy_result[[table]]
-    roc_res$tidy_result[[table]] <- rows[
-      rows[[id]] %in% top_vars,
-      ,
-      drop = FALSE
-    ]
+  if (type == "roc") {
+    id <- .stats_id_column(roc_res)
+    top_vars <- roc_res$tidy_result$auc |>
+      dplyr::slice_max(.data$auc, n = 10, with_ties = FALSE) |>
+      dplyr::pull(dplyr::all_of(id))
+    for (table in c("auc", "coords")) {
+      rows <- roc_res$tidy_result[[table]]
+      roc_res$tidy_result[[table]] <- rows[
+        rows[[id]] %in% top_vars,
+        ,
+        drop = FALSE
+      ]
+    }
+    plot_name <- "roc_curves"
+    explanation <- "ROC curves for up to ten variables with the highest AUC."
+  } else {
+    plot_name <- "roc_dotplot"
+    explanation <- "Variable AUC estimates ranked by AUC."
   }
-  p_roc <- rlang::exec(glyvis::plot_roc, roc_res, type = "roc", !!!plot_args)
+  p_roc <- rlang::exec(glyvis::plot_roc, roc_res, type = type, !!!plot_args)
 
   ctx_add_plot(
     ctx,
-    "roc_curves",
+    plot_name,
     p_roc,
-    "ROC curves for top 10 variables.",
+    explanation,
     width = plot_width,
     height = plot_height
   )

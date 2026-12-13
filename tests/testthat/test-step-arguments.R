@@ -94,7 +94,7 @@ test_that("auto batch correction distinguishes omission and explicit NULL at exe
 })
 
 test_that("a native ROC route draws the requested fit and a boxplot honors a small cap", {
-  skip_if_not_installed("glyvis")
+  skip_if_not_installed("glyvis", "0.11.0")
   skip_if_not_installed("pROC")
   exp <- glyexp::real_experiment2[1:12, 1:12]
   exp$condition <- factor(rep(c("A", "B"), each = 6))
@@ -144,4 +144,36 @@ test_that("a native ROC route draws the requested fit and a boxplot honors a sma
   dea <- res$tables$node_2__dea
   expected <- head(dea$.variable[order(dea$p_val)], 3)
   expect_setequal(as.character(layout$.variable), expected)
+})
+
+test_that("ROC display options keep the complete AUC table in both views", {
+  x <- step_fixture(n = 16, per_group = 6)
+  rownames(x) <- paste0("V", seq_len(nrow(x)))
+  bp <- blueprint(
+    step_roc(show_auc = FALSE),
+    step_roc(type = "dotplot", auc_cutoff = 0.8, top_n = 12, show_ci = TRUE),
+    step_roc(type = "dotplot", show_ci = FALSE)
+  )
+  res <- forge_analysis_se(x, bp)
+  expect_nodes_ok(res)
+  auc <- cast_table(res, "node_1__roc_auc")
+  expect_equal(nrow(auc), nrow(x))
+  expect_equal(cast_table(res, "node_2__roc_auc"), auc)
+  curves <- cast_plot(res, "node_1__roc_curves")
+  legend <- ggplot2::ggplot_build(curves)$plot$scales$get_scales("colour")
+  expect_setequal(legend$get_labels(), head(auc$.variable[order(-auc$auc)], 10))
+
+  ranked <- cast_plot(res, "node_2__roc_dotplot")
+  expect_equal(ranked$data$auc, head(sort(auc$auc, decreasing = TRUE), 12))
+  expect_equal(
+    ranked$data$candidate == "Selected",
+    unname(ranked$data$auc >= 0.8)
+  )
+  expect_match(ranked$labels$caption, "95%")
+  all_vars <- cast_plot(res, "node_3__roc_dotplot")
+  expect_equal(nrow(all_vars$data), nrow(x))
+  expect_null(all_vars$labels$caption)
+
+  expect_error(step_roc(show_ci = TRUE), "show_ci")
+  expect_error(step_roc(type = "dotplot", show_auc = FALSE), "show_auc")
 })
