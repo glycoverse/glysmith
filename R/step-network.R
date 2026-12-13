@@ -1,0 +1,332 @@
+#' Reconstruct one biosynthesis network across all input glycans
+#'
+#' Combine all unique non-missing glycan structures across proteins, sites
+#' and samples in one directed graph. The `biosynthesis_network` data object
+#' is an igraph. The `biosynthesis_nodes`, `biosynthesis_edges` and
+#' `biosynthesis_features` tables link intermediates, reactions and input
+#' variables. Unsupported or unreachable structures remain visible as targets
+#' without an inferred pathway. Rows missing structures appear only in the
+#' feature table. If all structures are missing the step is skipped.
+#'
+#' @param method Use `"virtual"` for structure-driven paths with
+#'   [glyenzy::trace_biosynthesis_virtual()] or `"known"` for the human
+#'   enzyme rules in [glyenzy::trace_biosynthesis()]. Virtual edges indicate
+#'   structural possibilities. Neither method establishes activity or flux.
+#' @param max_virtual_steps Maximum virtual fallback steps in known-enzyme
+#'   tracing. The default zero limits inference to curated reactions.
+#' @inheritParams glyenzy::trace_biosynthesis
+#' @param annotate_enzymes Annotate virtual edges with candidate enzymes.
+#' @param plot Use glycan cartoons for small single-root graphs and a compact
+#'   overview otherwise (`"auto"`), request `"cartoons"` or `"overview"`
+#'   explicitly, or select `"none"` for tables and the graph only.
+#' @param show_enzyme,show_linkage Show reaction labels or linkage annotations
+#'   on the cartoon plot.
+#' @param plot_width,plot_height Figure dimensions in inches.
+#' @template step-route
+#' @examples
+#' blueprint(step_biosynthesis_network())
+#' blueprint(step_biosynthesis_network(method = "known", max_virtual_steps = 1))
+#' @export
+step_biosynthesis_network <- function(
+  .upstream = NULL,
+  ...,
+  method = c("virtual", "known"),
+  enzymes = NULL,
+  max_steps = NULL,
+  max_virtual_steps = 0L,
+  annotate_enzymes = FALSE,
+  plot = c("auto", "cartoons", "overview", "none"),
+  show_enzyme = TRUE,
+  show_linkage = FALSE,
+  plot_width = 12,
+  plot_height = 9
+) {
+  .check_step_upstream(.upstream, sys.call())
+  rlang::check_dots_empty()
+  method <- rlang::arg_match(method)
+  plot <- rlang::arg_match(plot)
+  checkmate::assert_int(max_steps, lower = 1L, null.ok = TRUE)
+  checkmate::assert_int(max_virtual_steps, lower = 0L)
+  checkmate::assert_flag(annotate_enzymes)
+  if (method == "virtual" && (!is.null(max_steps) || max_virtual_steps > 0)) {
+    cli::cli_abort("Step limits apply only to known-enzyme tracing.")
+  }
+  if (method == "known" && annotate_enzymes) {
+    cli::cli_abort("Known-enzyme tracing already provides enzyme annotations.")
+  }
+  if (method == "virtual" && !is.null(enzymes) && !annotate_enzymes) {
+    cli::cli_abort(
+      "Set {.arg annotate_enzymes} to TRUE to use {.arg enzymes} with virtual tracing."
+    )
+  }
+  args <- if (method == "virtual") {
+    list(enzymes = enzymes, annotate_enzymes = annotate_enzymes)
+  } else {
+    list(
+      enzymes = enzymes,
+      max_steps = max_steps,
+      max_virtual_steps = max_virtual_steps
+    )
+  }
+  step(
+    .upstream = .upstream,
+    id = "biosynthesis_network",
+    label = "Glycan biosynthesis network",
+    signature = .step_signature(match.call()),
+    condition = .condition_draw_glycans,
+    packages = c(
+      "glyenzy",
+      "glyrepr",
+      "igraph",
+      if (plot %in% c("auto", "cartoons")) c("glydraw", "ggraph")
+    ),
+    run = function(ctx) {
+      exp <- ctx$data$exp
+      targets <- .extract_unique_glycan_structures(exp)
+      net <- .biosynthesis_graph(targets, method, args)
+      nodes <- tibble::as_tibble(igraph::as_data_frame(net, what = "vertices"))
+      edges <- tibble::as_tibble(igraph::as_data_frame(net, what = "edges"))
+      if ("enzymes" %in% names(edges)) {
+        edges$enzymes <- vapply(
+          edges$enzymes,
+          paste,
+          collapse = " / ",
+          FUN.VALUE = character(1)
+        )
+      }
+      structures <- .get_var_info(exp)$glycan_structure
+      idx <- match(as.character(structures), nodes$name)
+      features <- tibble::tibble(
+        .variable = rownames(exp),
+        node = nodes$node[idx],
+        structure = as.character(structures),
+        status = ifelse(is.na(idx), "missing", nodes$status[idx])
+      )
+      ctx <- ctx |>
+        ctx_add_data("biosynthesis_network", net) |>
+        ctx_add_table(
+          "biosynthesis_nodes",
+          nodes,
+          "All target and intermediate glycans in the network."
+        ) |>
+        ctx_add_table(
+          "biosynthesis_edges",
+          edges,
+          "Directed reactions, virtual status and candidate enzymes."
+        ) |>
+        ctx_add_table(
+          "biosynthesis_features",
+          features,
+          "Input features mapped to target nodes."
+        )
+      if (plot == "none") {
+        return(ctx)
+      }
+      cartoons <- plot %in%
+        c("auto", "cartoons") &&
+        (plot == "cartoons" || nrow(nodes) <= 40L) &&
+        igraph::is_connected(net, mode = "weak") &&
+        igraph::is_dag(net) &&
+        sum(igraph::degree(net, mode = "in") == 0) == 1L &&
+        !any(nodes$status == "unsupported")
+      if (plot == "cartoons" && !cartoons) {
+        cli::cli_warn(
+          "Cartoons require a single supported rooted DAG. Drawing the complete overview."
+        )
+      }
+      p <- if (cartoons) {
+        ggplot2::autoplot(
+          net,
+          width = plot_width,
+          height = plot_height,
+          show_enzyme = show_enzyme,
+          show_linkage = show_linkage
+        )
+      } else {
+        .network_overview(net, nodes, edges)
+      }
+      ctx_add_plot(
+        ctx,
+        "biosynthesis_network",
+        p,
+        "One inferred network for all annotated input glycans.",
+        plot_width,
+        plot_height
+      )
+    },
+    report = function(x) {
+      nodes <- x$tables$biosynthesis_nodes
+      features <- x$tables$biosynthesis_features
+      sprintf(
+        "One %s network covers %d unique target structures and %d reactions. %d targets lack a resolved path and %d input rows lack structures. Inferred paths do not establish biological activity.",
+        method,
+        sum(nodes$target),
+        nrow(x$tables$biosynthesis_edges),
+        sum(nodes$status %in% c("unsupported", "unreachable")),
+        sum(features$status == "missing")
+      )
+    }
+  )
+}
+
+# glyenzy requires compatible resolutions and fails a whole multi-target
+# search if a path is missing. Split only those failures, then union shared
+# vertices and edges by their canonical structure names.
+.trace_targets <- function(targets, trace, args) {
+  net <- tryCatch(rlang::exec(trace, targets, !!!args), error = function(e) {
+    if (
+      !grepl(
+        "No synthesis path found|Only sulfate substituents are supported|Cannot decide the starting point",
+        conditionMessage(e)
+      )
+    ) {
+      stop(e)
+    }
+    NULL
+  })
+  if (!is.null(net)) {
+    return(list(net))
+  }
+  n <- length(targets)
+  if (n == 1L) {
+    return(list())
+  }
+  left <- seq_len(n %/% 2L)
+  c(
+    .trace_targets(targets[left], trace, args),
+    .trace_targets(targets[-left], trace, args)
+  )
+}
+
+.biosynthesis_graph <- function(targets, method, args) {
+  trace <- switch(
+    method,
+    virtual = glyenzy::trace_biosynthesis_virtual,
+    known = glyenzy::trace_biosynthesis
+  )
+  type <- glyrepr::get_mono_type(targets)
+  level <- glyrepr::get_structure_level(targets)
+  ok <- type %in%
+    c("generic", "concrete") &
+    level %in% c("intact", "topological") &
+    !glyrepr::has_floating_parts(targets) &
+    !glyrepr::has_floating_substituents(targets)
+  groups <- split(which(ok), paste(type[ok], level[ok]))
+  networks <- list()
+  for (idx in groups) {
+    networks <- c(networks, .trace_targets(targets[idx], trace, args))
+  }
+  names_in <- as.character(targets)
+  reached <- unique(unlist(
+    lapply(networks, igraph::vertex_attr, name = "name"),
+    use.names = FALSE
+  ))
+  keys <- unique(c(names_in, reached))
+  nodes <- tibble::tibble(
+    name = keys,
+    node = seq_along(keys),
+    target = keys %in% names_in,
+    status = ifelse(
+      !target,
+      "intermediate",
+      ifelse(name %in% reached, "target", "unreachable")
+    )
+  )
+  nodes$status[match(names_in[!ok], keys)] <- "unsupported"
+  if (any(!names_in %in% reached)) {
+    cli::cli_warn(
+      "Retained {sum(!names_in %in% reached)} targets without inferred paths. See the biosynthesis node table."
+    )
+  }
+  edges <- tibble::tibble(
+    from = character(),
+    to = character(),
+    enzyme = character(),
+    is_virtual = logical(),
+    step = integer(),
+    enzymes = list()
+  )
+  for (net in networks) {
+    if (igraph::ecount(net)) {
+      edges <- dplyr::bind_rows(edges, igraph::as_data_frame(net))
+    }
+  }
+  edges <- dplyr::distinct(edges, .data$from, .data$to, .keep_all = TRUE)
+  graph <- igraph::graph_from_data_frame(
+    edges[setdiff(names(edges), "enzymes")],
+    directed = TRUE,
+    vertices = nodes
+  )
+  graph <- igraph::set_edge_attr(graph, "enzymes", value = edges$enzymes)
+  class(graph) <- c(
+    if (method == "virtual") "glyenzy_virtual_biosynthesis_network",
+    "glyenzy_biosynthesis_network",
+    class(graph)
+  )
+  graph
+}
+
+.network_overview <- function(graph, nodes, edges) {
+  xy <- if (!nrow(edges)) {
+    cbind(seq_len(nrow(nodes)), 0)
+  } else {
+    igraph::layout_with_sugiyama(graph)$layout
+  }
+  nodes$x <- xy[, 1]
+  nodes$y <- xy[, 2]
+  nodes$role <- factor(
+    nodes$status,
+    levels = c("target", "intermediate", "unreachable", "unsupported")
+  )
+  from <- match(edges$from, nodes$name)
+  to <- match(edges$to, nodes$name)
+  edges$x <- nodes$x[from]
+  edges$y <- nodes$y[from]
+  edges$xend <- nodes$x[to]
+  edges$yend <- nodes$y[to]
+  p <- ggplot2::ggplot(nodes, ggplot2::aes(.data$x, .data$y)) +
+    ggplot2::geom_segment(
+      data = edges,
+      ggplot2::aes(
+        xend = .data$xend,
+        yend = .data$yend,
+        linetype = .data$is_virtual
+      ),
+      colour = "#526577",
+      alpha = 0.5,
+      linewidth = 0.35,
+      arrow = grid::arrow(length = grid::unit(2, "mm"))
+    ) +
+    ggplot2::geom_point(ggplot2::aes(colour = .data$role), size = 2.6) +
+    ggplot2::scale_colour_manual(
+      values = c(
+        target = "#126B76",
+        intermediate = "#A5B1C0",
+        unreachable = "#C94F39",
+        unsupported = "#B3780D"
+      )
+    ) +
+    (if (nrow(edges)) {
+      ggplot2::scale_linetype_manual(
+        values = c("TRUE" = "dashed", "FALSE" = "solid")
+      )
+    }) +
+    ggplot2::labs(
+      colour = "Structure",
+      linetype = "Virtual",
+      title = "Glycan biosynthesis network"
+    ) +
+    ggplot2::theme_void() +
+    ggplot2::theme(legend.position = "bottom")
+  if (sum(nodes$target) <= 80) {
+    p <- p +
+      ggplot2::geom_text(
+        data = nodes[nodes$target, , drop = FALSE],
+        ggplot2::aes(label = .data$node),
+        vjust = -0.8,
+        size = 3,
+        check_overlap = TRUE
+      )
+  }
+  p
+}
