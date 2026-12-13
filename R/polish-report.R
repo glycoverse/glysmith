@@ -62,21 +62,36 @@ polish_report <- function(
     "polish_report.Rmd",
     package = "glysmith"
   )
-  out_dir <- fs::path_dir(output_file)
-  if (!fs::dir_exists(out_dir)) {
-    fs::dir_create(out_dir, recurse = TRUE)
+  output_file <- fs::path_abs(output_file)
+  if (fs::dir_exists(output_file)) {
+    cli::cli_abort("The report output path is a directory.")
   }
-  if (fs::file_exists(output_file)) {
-    ans <- .ask_overwrite_file()
-    ans <- tolower(trimws(ans))
+  if (tools::file_ext(output_file) == "") {
+    output_file <- paste0(output_file, ".html")
+  }
+  if (fs::dir_exists(output_file)) {
+    cli::cli_abort("The report output path is a directory.")
+  }
+  overwrite <- fs::file_exists(output_file)
+  if (overwrite) {
+    ans <- tolower(trimws(.ask_overwrite_file()))
     if (ans == "n" || ans == "") {
       cli::cli_abort("Operation cancelled. Report not saved.")
-    } else if (ans == "y") {
-      fs::file_delete(output_file)
-    } else {
+    }
+    if (ans != "y") {
       cli::cli_abort("Invalid input. Operation cancelled. Report not saved.")
     }
   }
+
+  if (!rmarkdown::pandoc_available("2.8")) {
+    cli::cli_abort("Pandoc 2.8 or later is required to render the HTML report.")
+  }
+
+  out_dir <- fs::path_dir(output_file)
+  fs::dir_create(out_dir, recurse = TRUE)
+  stage_dir <- tempfile(".glysmith-report-", tmpdir = out_dir)
+  fs::dir_create(stage_dir)
+  on.exit(fs::dir_delete(stage_dir), add = TRUE)
 
   tmp_dir <- tempfile("glysmith-report-render-")
   fs::dir_create(tmp_dir)
@@ -97,7 +112,7 @@ polish_report <- function(
   rendered <- rmarkdown::render(
     input = tmp_rmd,
     output_file = fs::path_file(output_file),
-    output_dir = out_dir,
+    output_dir = stage_dir,
     params = list(
       x = x,
       title = title,
@@ -107,7 +122,22 @@ polish_report <- function(
     quiet = TRUE
   )
 
-  rendered <- normalizePath(rendered, winslash = "/", mustWork = TRUE)
+  if (
+    !fs::is_file(rendered) ||
+      is.na(file.size(rendered)) ||
+      file.size(rendered) == 0
+  ) {
+    cli::cli_abort("Rendering did not produce a complete HTML report.")
+  }
+  if (
+    fs::dir_exists(output_file) || (!overwrite && fs::file_exists(output_file))
+  ) {
+    cli::cli_abort("The report output path became occupied during rendering.")
+  }
+
+  # Rename on the same filesystem without deleting the destination first.
+  fs::file_move(rendered, output_file)
+  rendered <- normalizePath(output_file, winslash = "/", mustWork = TRUE)
   if (isTRUE(open)) {
     utils::browseURL(rendered)
   }
