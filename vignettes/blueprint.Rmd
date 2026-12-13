@@ -191,6 +191,29 @@ two thresholds. Connect `step_filter_calls(threshold = 1)` to use the second
 one, or `step_filter_calls(q_cutoff = 0.05)` to filter SAM q-values.
 For EBAM, select a fitted posterior threshold with `threshold`.
 
+## Select glycans by their annotations
+
+`step_add_meta_properties()` adds columns to the row annotations and keeps
+the abundance matrix unchanged. In this example the experiment is imputed
+before PCA. Each branch starts with a filter, so `NULL` takes the first
+argument and the predicate follows it.
+
+```{r}
+structural_groups <- blueprint(
+  step_impute(method = "half_sample_min") |>
+    step_add_meta_properties(mp_fns = c("nFc", "nS", "nA")) |>
+    fork(
+      core_fucose = step_filter_row(NULL, nFc > 0) |> step_dea_limma(),
+      sialylated = step_filter_row(NULL, nS >= 2) |> step_pca(),
+      branched = step_filter_row(NULL, nA >= 3) |> step_heatmap()
+    )
+)
+```
+
+For a structure query, use `step_filter_structure(pattern = "Fuc")`.
+This selects glycans with fucose at any position. The `nFc` filter above
+specifically asks for core fucose.
+
 ## Build one biosynthesis network
 
 `step_biosynthesis_network()` pools structures across all proteins and sites
@@ -210,7 +233,10 @@ edges <- cast_table(network, "node_1__biosynthesis_edges")
 
 Join `features$node` to `nodes$node` for input features and match
 `edges$from` and `edges$to` to `nodes$name` for reactions. Rows missing a
-structure stay in the feature table. Unsupported or unreachable targets
+structure stay in the feature table. A generic structure can match several
+more specific targets under the known enzyme rules. These rows share the
+same feature ID and carry `match_type = "compatible"`. Count input IDs once
+when summarizing measurements. Unsupported or unreachable targets
 remain visible in the graph. Virtual tracing infers possible structural
 steps. Use `method = "known"` for the curated human enzyme rules.
 Neither tracing method measures enzyme activity or flux.
