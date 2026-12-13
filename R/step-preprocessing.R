@@ -41,6 +41,9 @@
 #' @param by Grouping column or vector for a single intensity boxplot, RLE or CV density plot.
 #' @param n_pairs Number of pairs for a replicate scatter plot.
 #' @param seed Random seed for choosing replicate pairs.
+#' @param show_colnames,fontsize_col,angle_col,border_color,legend,main Extra
+#'   [pheatmap::pheatmap()] controls for `method = "missing_heatmap"`.
+#'   In a pre-processing panel these affect only the missingness heatmap.
 #' @template step-route
 #' @examples
 #' step_plot_qc(when = "pre")
@@ -60,7 +63,13 @@ step_plot_qc <- function(
   on = "sample",
   by = NULL,
   n_pairs = 9,
-  seed = 123
+  seed = 123,
+  show_colnames = TRUE,
+  fontsize_col = 10,
+  angle_col = "270",
+  border_color = "grey60",
+  legend = TRUE,
+  main = NA_character_
 ) {
   .check_step_upstream(.upstream, sys.call())
   rlang::check_dots_empty()
@@ -77,9 +86,18 @@ step_plot_qc <- function(
   if (!is.null(method)) {
     method <- rlang::arg_match(method, names(.qc_plot_descriptions))
   }
+  heatmap <- list(
+    show_colnames = show_colnames,
+    fontsize_col = fontsize_col,
+    angle_col = angle_col,
+    border_color = border_color,
+    legend = legend,
+    main = main
+  )
   allowed <- switch(
     method %||% "panel",
-    panel = c("batch_col", "rep_col"),
+    panel = c("batch_col", "rep_col", if (when == "pre") names(heatmap)),
+    missing_heatmap = names(heatmap),
     missing_bar = "on",
     int_boxplot = ,
     rle = ,
@@ -91,13 +109,16 @@ step_plot_qc <- function(
   args <- .method_options(
     method %||% "panel",
     match.call(),
-    list(
-      batch_col = batch_col,
-      rep_col = rep_col,
-      on = on,
-      by = by,
-      n_pairs = n_pairs,
-      seed = seed
+    c(
+      heatmap,
+      list(
+        batch_col = batch_col,
+        rep_col = rep_col,
+        on = on,
+        by = by,
+        n_pairs = n_pairs,
+        seed = seed
+      )
     ),
     allowed
   )
@@ -123,7 +144,8 @@ step_plot_qc <- function(
         rep_col,
         plot_width,
         plot_height,
-        plots
+        plots,
+        heatmap_args = args[intersect(names(args), names(heatmap))]
       )
     },
     packages = c(
@@ -146,10 +168,14 @@ step_plot_qc <- function(
   rep_col,
   plot_width,
   plot_height,
-  plots = NULL
+  plots = NULL,
+  heatmap_args = list()
 ) {
   exp <- ctx_get_data(ctx, "exp")
   plan <- plots %||% .default_qc_plots(exp, when, batch_col, rep_col)
+  if (is.null(plots) && when == "pre") {
+    plan$missing_heatmap <- heatmap_args
+  }
   for (i in seq_along(plan)) {
     method <- names(plan)[i]
     args <- plan[[i]]
@@ -468,12 +494,17 @@ step_normalize <- function(
 #' @param method Imputation method. `"auto"` selects by experiment type and
 #'   sample count. Explicit methods are `"zero"`, `"sample_min"`,
 #'   `"half_sample_min"`, `"sw_knn"`, `"fw_knn"`, `"bpca"`, `"ppca"`,
-#'   `"svd"`, `"min_prob"` and `"miss_forest"`.
-#' @param by Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb and missForest imputation.
-#' @param k Number of neighbors for `sw_knn` and `fw_knn` (default 5).
+#'   `"svd"`, `"min_prob"`, `"miss_forest"` and `"dreamai"`.
+#' @param dreamai_methods Components for [glyclean::impute_dreamai()]. Choose
+#'   from `"KNN"`, `"MissForest"`, `"ADMIN"`, `"Birnn"`, `"SpectroFM"` and
+#'   `"RegImpute"`. The default uses all six. DreamAI must already be installed.
+#' @param ntree,iter_SpectroFM,gamma_ADMIN Optional DreamAI tuning parameters
+#'   for MissForest, SpectroFM and ADMIN, respectively.
+#' @param by Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb, missForest and DreamAI imputation.
+#' @param k Number of neighbors for `sw_knn` and `fw_knn` (default 5), or DreamAI (default 10 when omitted).
 #' @param q Lower quantile for `min_prob`.
 #' @param tune.sigma Scale factor for the standard deviation in `min_prob`.
-#' @param seed Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb and missForest imputation.
+#' @param seed Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb, missForest and DreamAI imputation.
 #' @template step-route
 #' @examples
 #' step_impute(method = "half_sample_min")
@@ -493,13 +524,18 @@ step_impute <- function(
     "ppca",
     "svd",
     "min_prob",
-    "miss_forest"
+    "miss_forest",
+    "dreamai"
   ),
   by = NULL,
   k = 5,
   q = 0.01,
   tune.sigma = 1,
-  seed = 123
+  seed = 123,
+  dreamai_methods = NULL,
+  ntree = NULL,
+  iter_SpectroFM = NULL,
+  gamma_ADMIN = NULL
 ) {
   .check_step_upstream(.upstream, sys.call())
   rlang::check_dots_empty()
@@ -513,6 +549,15 @@ step_impute <- function(
     sw_knn = ,
     fw_knn = c("by", "k", "seed"),
     min_prob = c("by", "q", "tune.sigma", "seed"),
+    dreamai = c(
+      "by",
+      "k",
+      "seed",
+      "dreamai_methods",
+      "ntree",
+      "iter_SpectroFM",
+      "gamma_ADMIN"
+    ),
     c("by", "seed")
   )
   args <- .method_options(
@@ -523,17 +568,37 @@ step_impute <- function(
       k = k,
       q = q,
       tune.sigma = tune.sigma,
-      seed = seed
+      seed = seed,
+      dreamai_methods = dreamai_methods,
+      ntree = ntree,
+      iter_SpectroFM = iter_SpectroFM,
+      gamma_ADMIN = gamma_ADMIN
     ),
     allowed
   )
+  if (method == "dreamai") {
+    if (!is.null(dreamai_methods)) {
+      args$method <- rlang::arg_match(
+        dreamai_methods,
+        c("KNN", "MissForest", "ADMIN", "Birnn", "SpectroFM", "RegImpute"),
+        multiple = TRUE
+      )
+    }
+    args$dreamai_methods <- NULL
+    args <- Filter(Negate(is.null), args)
+  }
   .clean_step(
     .upstream = .upstream,
     signature = .step_signature(match.call()),
     operation = .glyclean_method("impute", method),
     label = paste0("Impute missing abundances (", method, ")"),
     args = args,
-    packages = switch(method, sw_knn = , fw_knn = "impute")
+    packages = switch(
+      method,
+      sw_knn = ,
+      fw_knn = "impute",
+      dreamai = c("DreamAI", "callr", "devtools", "impute")
+    )
   )
 }
 

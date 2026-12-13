@@ -16,7 +16,9 @@ step_draw_glycans(
   orient = "left",
   highlight = NULL,
   style = glydraw::style_glydraw(),
-  red_end = NULL
+  red_end = NULL,
+  layout = NULL,
+  auto_size = TRUE
 )
 }
 \arguments{
@@ -59,6 +61,13 @@ from \code{style}. A non-\code{NULL} value overrides \code{style$red_end}. Ignor
 \code{style$red_end_length} is \code{0} or the glycan is an alditol. To annotate an
 amino-acid sequence, tag its single glycosite as, for example,
 \code{"ABC<site>D</site>EFG"}.}
+
+\item{layout}{Optional layout override, \code{"SNFG"} or \code{"linear"}. By default
+preserve the selected \code{style}.}
+
+\item{auto_size}{When only one export dimension is set, calculate the
+other from the native cartoon aspect ratio. With neither dimension set,
+\code{TRUE} uses native sizing and \code{FALSE} uses the global export dimensions.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with

@@ -16,7 +16,13 @@ step_plot_qc(
   on = "sample",
   by = NULL,
   n_pairs = 9,
-  seed = 123
+  seed = 123,
+  show_colnames = TRUE,
+  fontsize_col = 10,
+  angle_col = "270",
+  border_color = "grey60",
+  legend = TRUE,
+  main = NA_character_
 )
 }
 \arguments{
@@ -51,6 +57,10 @@ Default is \code{"post"}.}
 \item{n_pairs}{Number of pairs for a replicate scatter plot.}
 
 \item{seed}{Random seed for choosing replicate pairs.}
+
+\item{show_colnames, fontsize_col, angle_col, border_color, legend, main}{Extra
+\code{\link[pheatmap:pheatmap]{pheatmap::pheatmap()}} controls for \code{method = "missing_heatmap"}.
+In a pre-processing panel these affect only the missingness heatmap.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
