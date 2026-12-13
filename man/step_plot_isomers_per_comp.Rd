@@ -8,6 +8,7 @@ step_plot_isomers_per_comp(
   .upstream = NULL,
   ...,
   weight = "equal",
+  label = TRUE,
   plot_width = 4,
   plot_height = 4,
   title = NULL,
@@ -31,24 +32,29 @@ bin, or \code{"abundance"}, summing their abundances across all eligible rows
 and samples using \code{\link[glydet:wsum]{glydet::wsum()}}. Abundance weighting requires finite,
 non-negative, raw linear-scale abundances; missing values are omitted.}
 
+\item{label}{Show the count or scaled pooled abundance above each bar.
+Count labels are exact. Abundance labels use the same units as the axis.}
+
 \item{plot_width, plot_height}{Export width and height in inches.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
 
-\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
-tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
-These are not export-page dimensions.}
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
+uses \code{\link[glyvis:glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
