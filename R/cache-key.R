@@ -5,6 +5,8 @@
     is.null(parent$key) ||
       step$id %in%
         c("tsne", "umap", "plsda", "oplsda", "logo", "add_site_seq") ||
+      step$id == "enrich" ||
+      startsWith(step$id, "gsea_") ||
       startsWith(step$id, "sig_enrich_")
   ) {
     return(NULL)

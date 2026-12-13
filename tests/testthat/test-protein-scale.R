@@ -153,7 +153,7 @@ test_that("enrichment receives unchanged effects and propagates downstream error
   # Stop at the public enrichment boundary: no remote annotation requests.
   seen <- NULL
   local_mocked_bindings(
-    enrich_ora_go = function(res, ...) {
+    enrich_glyco = function(res, ...) {
       seen <<- res
       stop("downstream scale validation", call. = FALSE)
     },

@@ -77,6 +77,13 @@ all_steps <- function() {
     step_pseudo_glycome(),
     step_product_substrate_ratio(),
     step_biosynthesis_network(),
+    step_enrich(),
+    step_gsea_go(),
+    step_gsea_kegg(),
+    step_gsea_reactome(),
+    step_gsea_do(),
+    step_gsea_ncg(),
+    step_gsea_wp(),
     step_roc()
   )
   names(steps) <- purrr::map_chr(steps, "id")
