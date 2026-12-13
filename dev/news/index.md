@@ -2,6 +2,9 @@
 
 ## glysmith (development version)
 
+- [`polish_report()`](https://glycoverse.github.io/glysmith/dev/reference/polish_report.md)
+  checks for Pandoc before rendering and preserves the previous HTML
+  report if rendering fails. (#60)
 - New
   [`step_biosynthesis_network()`](https://glycoverse.github.io/glysmith/dev/reference/step_biosynthesis_network.md)
   builds one directed graph across all input glycans, with tables for

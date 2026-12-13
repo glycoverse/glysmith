@@ -38,7 +38,9 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="glysmith-development-version">glysmith (development version)<a class="anchor" aria-label="anchor" href="#glysmith-development-version"></a></h2>
-<ul><li>New <code><a href="../reference/step_biosynthesis_network.html">step_biosynthesis_network()</a></code> builds one directed graph across all input glycans, with tables for targets, intermediates, reactions and input features. (#59)</li>
+<ul><li>
+<code><a href="../reference/polish_report.html">polish_report()</a></code> checks for Pandoc before rendering and preserves the previous HTML report if rendering fails. (#60)</li>
+<li>New <code><a href="../reference/step_biosynthesis_network.html">step_biosynthesis_network()</a></code> builds one directed graph across all input glycans, with tables for targets, intermediates, reactions and input features. (#59)</li>
 <li>New <code><a href="../reference/step_add_meta_properties.html">step_add_meta_properties()</a></code>, <code><a href="../reference/step_filter_structure.html">step_filter_structure()</a></code>, <code><a href="../reference/step_annotate_glytoucan.html">step_annotate_glytoucan()</a></code> and <code><a href="../reference/step_add_site_seq.html">step_add_site_seq()</a></code> add annotations or select features by a structural pattern. (#59)</li>
 <li>New <code><a href="../reference/step_enhance_structure.html">step_enhance_structure()</a></code> and <code><a href="../reference/step_enhance_composition.html">step_enhance_composition()</a></code> record database candidates and keep unmatched annotations. Use <code>glycan_type</code> in <code><a href="../reference/step_infer_structure.html">step_infer_structure()</a></code> to override the experiment’s type filter. (#59)</li>
 <li>New <code><a href="../reference/step_pseudo_glycome.html">step_pseudo_glycome()</a></code> aggregates glycopeptide measurements into a glycome. New <code><a href="../reference/step_product_substrate_ratio.html">step_product_substrate_ratio()</a></code> computes enzyme-specific abundance ratios for downstream analysis. (#59)</li>
