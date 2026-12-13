@@ -4,8 +4,9 @@
 #' [step_dea_wilcox()] fit containing protein identifiers. Over-representation
 #' analysis (ORA) selects hits by adjusted p-value and log2 fold change.
 #' Gene set enrichment analysis (GSEA) ranks all tested proteins, including
-#' those below the significance threshold. On the `"logx"` scale, only
-#' GSEA with `rank_by = "log10p"` can run.
+#' those below the significance threshold. Fits without finite log2 fold
+#' changes, including `"logx"` and unlogged raw-scale limma fits, support
+#' only GSEA with `rank_by = "log10p"`.
 #'
 #' For `scope = "glycan_trait"`, each trait has its own protein list. The
 #' `Cluster` column identifies the trait in the output. With `by = NULL`,
@@ -202,7 +203,7 @@ step_enrich <- function(
     id = id,
     label = label,
     connected = if (legacy) .fit_port() else .fit_port(accepts = "contrast"),
-    condition = function(ctx) .condition_enrichment(ctx, needs_fc),
+    condition = function(ctx) .condition_enrichment(ctx, method, needs_fc),
     run = function(ctx) {
       fit <- ctx_get_data(ctx, "dea_res")
       if (universe == "detected") {
@@ -243,7 +244,7 @@ step_enrich <- function(
   )
 }
 
-.condition_enrichment <- function(ctx, needs_fc) {
+.condition_enrichment <- function(ctx, method, needs_fc) {
   fit <- ctx$data$dea_res
   if (
     !inherits(
@@ -263,10 +264,23 @@ step_enrich <- function(
     ))
   }
   exp <- ctx$data$exp
-  if (!"protein" %in% names(.get_var_info(exp))) {
+  tbl <- fit$tidy_result
+  if (!"protein" %in% names(tbl) || !"protein" %in% names(.get_var_info(exp))) {
     return(list(
       check = FALSE,
-      reason = "enrichment requires protein identifiers"
+      reason = "enrichment requires protein identifiers in the input and fit. Use add_info = TRUE"
+    ))
+  }
+  if (needs_fc && !any(is.finite(tbl[["log2fc"]]))) {
+    return(list(
+      check = FALSE,
+      reason = "the fit has no finite log2 fold changes. Use rank_by = 'log10p' for significance-only GSEA"
+    ))
+  }
+  if (method == "ora" && !any(is.finite(tbl[["p_adj"]]))) {
+    return(list(
+      check = FALSE,
+      reason = "ORA requires adjusted p-values in the differential fit"
     ))
   }
   if (length(unique(.get_sample_info(exp)[[ctx$group_col]])) != 2L) {
