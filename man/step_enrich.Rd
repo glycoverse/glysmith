@@ -106,8 +106,9 @@ Connect to a two-group \code{\link[=step_dea_limma]{step_dea_limma()}}, \code{\l
 \code{\link[=step_dea_wilcox]{step_dea_wilcox()}} fit containing protein identifiers. Over-representation
 analysis (ORA) selects hits by adjusted p-value and log2 fold change.
 Gene set enrichment analysis (GSEA) ranks all tested proteins, including
-those below the significance threshold. On the \code{"logx"} scale, only
-GSEA with \code{rank_by = "log10p"} can run.
+those below the significance threshold. Fits without finite log2 fold
+changes, including \code{"logx"} and unlogged raw-scale limma fits, support
+only GSEA with \code{rank_by = "log10p"}.
 }
 \details{
 For \code{scope = "glycan_trait"}, each trait has its own protein list. The

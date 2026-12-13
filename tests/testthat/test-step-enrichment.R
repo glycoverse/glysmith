@@ -13,7 +13,14 @@ run_sig_enrich_step <- function(step_fun, kind) {
 
   ctx <- new_ctx(exp, "group")
   dea_res <- structure(
-    list(tidy_result = tibble::tibble(), meta_data = list()),
+    list(
+      tidy_result = tibble::tibble(
+        protein = "P12345",
+        log2fc = 2,
+        p_adj = 0.001
+      ),
+      meta_data = list()
+    ),
     class = c("glystats_ttest_res", "glystats_res")
   )
   ctx <- ctx_add_data(ctx, "dea_res", dea_res)
@@ -240,4 +247,20 @@ test_that("trait and ranked barplots preserve direction and group labels", {
   expect_equal(p$data$value, c(1.2, -1.3))
   expect_equal(as.character(p$data$term), c("B / Binding", "A / Binding"))
   expect_silent(ggplot2::ggplot_build(p))
+})
+
+test_that("enrichment skips fits lacking required effects, p-values or protein annotations", {
+  skip_if_not_installed("glystats")
+  skip_if_not_installed("limma")
+  ctx <- new_ctx(step_fixture(), "group")
+  raw <- suppressMessages(step_dea_limma(log_transform = FALSE)$run(ctx))
+  expect_false(step_sig_enrich_go()$condition(raw)$check)
+  expect_false(step_enrich(method = "gsea")$condition(raw)$check)
+  expect_true(step_gsea_go(rank_by = "log10p")$condition(raw)$check)
+  unadjusted <- suppressMessages(step_dea_ttest(p_adj_method = NULL)$run(ctx))
+  expect_silent(check <- step_enrich()$condition(unadjusted))
+  expect_false(check$check)
+  expect_true(step_gsea_go()$condition(unadjusted)$check)
+  bare <- suppressMessages(step_dea_ttest(add_info = FALSE)$run(ctx))
+  expect_false(step_gsea_go()$condition(bare)$check)
 })
