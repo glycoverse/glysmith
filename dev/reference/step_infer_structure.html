@@ -61,7 +61,8 @@ structure.</p>
 <span>  species <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  structure_level <span class="op">=</span> <span class="st">"topological"</span>,</span>
 <span>  mono_range <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  mono_type <span class="op">=</span> <span class="st">"concrete"</span></span>
+<span>  mono_type <span class="op">=</span> <span class="st">"concrete"</span>,</span>
+<span>  glycan_type <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -101,6 +102,11 @@ Use <code>NULL</code> for no filtering. See examples for usage.</p></dd>
 <dt id="arg-mono-type">mono_type<a class="anchor" aria-label="anchor" href="#arg-mono-type"></a></dt>
 <dd><p>Either "generic" or "concrete". Default is "concrete".
 See <code><a href="https://glycoverse.github.io/glyrepr/reference/get_mono_type.html" class="external-link">glyrepr::get_mono_type()</a></code> for details.</p></dd>
+
+
+<dt id="arg-glycan-type">glycan_type<a class="anchor" aria-label="anchor" href="#arg-glycan-type"></a></dt>
+<dd><p>Restrict the database by glycan type. When omitted,
+use the input glycan type. Supply <code>NULL</code> explicitly to search all types.</p></dd>
 
 </dl></div>
     <div class="section level2">

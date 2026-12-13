@@ -2,6 +2,77 @@
 
 ## glysmith (development version)
 
+- New
+  [`step_biosynthesis_network()`](https://glycoverse.github.io/glysmith/dev/reference/step_biosynthesis_network.md)
+  builds one directed graph across all input glycans, with tables for
+  targets, intermediates, reactions and input features. (#59)
+- New
+  [`step_add_meta_properties()`](https://glycoverse.github.io/glysmith/dev/reference/step_add_meta_properties.md),
+  [`step_filter_structure()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_structure.md),
+  [`step_annotate_glytoucan()`](https://glycoverse.github.io/glysmith/dev/reference/step_annotate_glytoucan.md)
+  and
+  [`step_add_site_seq()`](https://glycoverse.github.io/glysmith/dev/reference/step_add_site_seq.md)
+  add annotations or select features by a structural pattern. (#59)
+- New
+  [`step_enhance_structure()`](https://glycoverse.github.io/glysmith/dev/reference/step_enhance_structure.md)
+  and
+  [`step_enhance_composition()`](https://glycoverse.github.io/glysmith/dev/reference/step_enhance_composition.md)
+  record database candidates and keep unmatched annotations. Use
+  `glycan_type` in
+  [`step_infer_structure()`](https://glycoverse.github.io/glysmith/dev/reference/step_infer_structure.md)
+  to override the experiment’s type filter. (#59)
+- New
+  [`step_pseudo_glycome()`](https://glycoverse.github.io/glysmith/dev/reference/step_pseudo_glycome.md)
+  aggregates glycopeptide measurements into a glycome. New
+  [`step_product_substrate_ratio()`](https://glycoverse.github.io/glysmith/dev/reference/step_product_substrate_ratio.md)
+  computes enzyme-specific abundance ratios for downstream analysis.
+  (#59)
+- New
+  [`step_dea_ancova()`](https://glycoverse.github.io/glysmith/dev/reference/step_dea_ancova.md),
+  [`step_linear_model()`](https://glycoverse.github.io/glysmith/dev/reference/step_linear_model.md),
+  [`step_fold_change()`](https://glycoverse.github.io/glysmith/dev/reference/step_fold_change.md)
+  and
+  [`step_set_test()`](https://glycoverse.github.io/glysmith/dev/reference/step_set_test.md)
+  support adjusted group tests, model coefficients, pairwise changes and
+  joint tests of correlated features. Select a model coefficient or
+  contrast with `step_filter_sig_vars(term = "age")`. (#59)
+- New
+  [`step_bubble()`](https://glycoverse.github.io/glysmith/dev/reference/step_bubble.md)
+  plots effect sizes and significance for differential, linear model,
+  set test, Cox and correlation results. (#59)
+- New
+  [`step_pattern_hunter()`](https://glycoverse.github.io/glysmith/dev/reference/step_pattern_hunter.md)
+  finds profiles that follow a group template. Use
+  [`step_filter_pattern()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_pattern.md)
+  to select by strength, direction and significance. (#59)
+- New
+  [`step_dea_sam()`](https://glycoverse.github.io/glysmith/dev/reference/step_dea_sam.md)
+  and
+  [`step_dea_ebam()`](https://glycoverse.github.io/glysmith/dev/reference/step_dea_ebam.md)
+  report permutation results. Use
+  [`step_filter_calls()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_calls.md)
+  to select a fitted threshold or apply a SAM q-value cutoff. (#59)
+- New
+  [`step_kmeans()`](https://glycoverse.github.io/glysmith/dev/reference/step_kmeans.md),
+  [`step_hclust()`](https://glycoverse.github.io/glysmith/dev/reference/step_hclust.md)
+  and
+  [`step_som()`](https://glycoverse.github.io/glysmith/dev/reference/step_som.md)
+  cluster variables or samples. Use
+  [`step_filter_cluster()`](https://glycoverse.github.io/glysmith/dev/reference/step_filter_cluster.md)
+  to retain selected clusters or map units. (#59)
+- New
+  [`step_enrich()`](https://glycoverse.github.io/glysmith/dev/reference/step_enrich.md)
+  and six `step_gsea_*()` shortcuts support ranked enrichment. These and
+  the existing `step_sig_enrich_*()` steps can analyze proteins
+  separately by glycan trait with `scope = "glycan_trait"` and `by`.
+  (#59)
+- `step_impute(method = "dreamai")` uses glyclean’s DreamAI interface
+  when the separate backend is already installed. (#59)
+- [`step_plot_qc()`](https://glycoverse.github.io/glysmith/dev/reference/step_plot_qc.md)
+  gains missingness heatmap controls.
+  [`step_draw_glycans()`](https://glycoverse.github.io/glysmith/dev/reference/step_draw_glycans.md)
+  gains `layout` and `auto_size` to control cartoon layout and page
+  dimensions. (#59)
 - [`forge_analysis()`](https://glycoverse.github.io/glysmith/dev/reference/forge_analysis.md)
   can reuse successful steps from the previous run when you pass the
   same

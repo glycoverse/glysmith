@@ -31,15 +31,17 @@ step_detect_batch_effect(.upstream = NULL, ..., batch = "batch", group = NULL)
 - batch:
 
   Either a factor/character vector specifying batch assignments for each
-  sample, or a string specifying the column name in `sample_info`.
+  sample, or a string specifying the column name in
+  [`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html).
   Defaults to "batch".
 
 - group:
 
   Either a factor/character vector specifying group assignments for each
-  sample, or a string specifying the column name in `sample_info`. If
-  provided, it will be used as a covariate in the ANOVA model. This is
-  useful when you have an unbalanced design. Default to NULL.
+  sample, or a string specifying the column name in
+  [`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html).
+  If provided, it will be used as a covariate in the ANOVA model. This
+  is useful when you have an unbalanced design. Default to NULL.
 
 ## Value
 

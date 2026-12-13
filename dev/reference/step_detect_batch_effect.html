@@ -69,12 +69,12 @@ receives the experiment supplied to <code><a href="forge_analysis.html">forge_an
 
 <dt id="arg-batch">batch<a class="anchor" aria-label="anchor" href="#arg-batch"></a></dt>
 <dd><p>Either a factor/character vector specifying batch assignments for each sample,
-or a string specifying the column name in <code>sample_info</code>. Defaults to "batch".</p></dd>
+or a string specifying the column name in <code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData()</a></code>. Defaults to "batch".</p></dd>
 
 
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
 <dd><p>Either a factor/character vector specifying group assignments for each sample,
-or a string specifying the column name in <code>sample_info</code>.
+or a string specifying the column name in <code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData()</a></code>.
 If provided, it will be used as a covariate in the ANOVA model.
 This is useful when you have an unbalanced design.
 Default to NULL.</p></dd>

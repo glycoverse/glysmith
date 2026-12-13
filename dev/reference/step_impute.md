@@ -13,12 +13,16 @@ step_impute(
   .upstream = NULL,
   ...,
   method = c("auto", "zero", "sample_min", "half_sample_min", "sw_knn", "fw_knn", "bpca",
-    "ppca", "svd", "min_prob", "miss_forest"),
+    "ppca", "svd", "min_prob", "miss_forest", "dreamai"),
   by = NULL,
   k = 5,
   q = 0.01,
   tune.sigma = 1,
-  seed = 123
+  seed = 123,
+  dreamai_methods = NULL,
+  ntree = NULL,
+  iter_SpectroFM = NULL,
+  gamma_ADMIN = NULL
 )
 ```
 
@@ -44,16 +48,17 @@ step_impute(
   Imputation method. `"auto"` selects by experiment type and sample
   count. Explicit methods are `"zero"`, `"sample_min"`,
   `"half_sample_min"`, `"sw_knn"`, `"fw_knn"`, `"bpca"`, `"ppca"`,
-  `"svd"`, `"min_prob"` and `"miss_forest"`.
+  `"svd"`, `"min_prob"`, `"miss_forest"` and `"dreamai"`.
 
 - by:
 
-  Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb and
-  missForest imputation.
+  Grouping column or vector for nearest-neighbor, PCA, SVD, MinProb,
+  missForest and DreamAI imputation.
 
 - k:
 
-  Number of neighbors for `sw_knn` and `fw_knn` (default 5).
+  Number of neighbors for `sw_knn` and `fw_knn` (default 5), or DreamAI
+  (default 10 when omitted).
 
 - q:
 
@@ -65,8 +70,21 @@ step_impute(
 
 - seed:
 
-  Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb and
-  missForest imputation.
+  Random seed for automatic, nearest-neighbor, PCA, SVD, MinProb,
+  missForest and DreamAI imputation.
+
+- dreamai_methods:
+
+  Components for
+  [`glyclean::impute_dreamai()`](https://glycoverse.github.io/glyclean/reference/impute_dreamai.html).
+  Choose from `"KNN"`, `"MissForest"`, `"ADMIN"`, `"Birnn"`,
+  `"SpectroFM"` and `"RegImpute"`. The default uses all six. DreamAI
+  must already be installed.
+
+- ntree, iter_SpectroFM, gamma_ADMIN:
+
+  Optional DreamAI tuning parameters for MissForest, SpectroFM and
+  ADMIN, respectively.
 
 ## Value
 

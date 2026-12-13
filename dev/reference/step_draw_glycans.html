@@ -58,7 +58,9 @@ experiment using <code><a href="https://glycoverse.github.io/glydraw/reference/d
 <span>  orient <span class="op">=</span> <span class="st">"left"</span>,</span>
 <span>  highlight <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  style <span class="op">=</span> <span class="fu">glydraw</span><span class="fu">::</span><span class="fu"><a href="https://glycoverse.github.io/glydraw/reference/style_glydraw.html" class="external-link">style_glydraw</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  red_end <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  red_end <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  layout <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  auto_size <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -124,6 +126,17 @@ from <code>style</code>. A non-<code>NULL</code> value overrides <code>style$red
 <code>style$red_end_length</code> is <code>0</code> or the glycan is an alditol. To annotate an
 amino-acid sequence, tag its single glycosite as, for example,
 <code>"ABC&lt;site&gt;D&lt;/site&gt;EFG"</code>.</p></dd>
+
+
+<dt id="arg-layout">layout<a class="anchor" aria-label="anchor" href="#arg-layout"></a></dt>
+<dd><p>Optional layout override, <code>"SNFG"</code> or <code>"linear"</code>. By default
+preserve the selected <code>style</code>.</p></dd>
+
+
+<dt id="arg-auto-size">auto_size<a class="anchor" aria-label="anchor" href="#arg-auto-size"></a></dt>
+<dd><p>When only one export dimension is set, calculate the
+other from the native cartoon aspect ratio. With neither dimension set,
+<code>TRUE</code> uses native sizing and <code>FALSE</code> uses the global export dimensions.</p></dd>
 
 </dl></div>
     <div class="section level2">

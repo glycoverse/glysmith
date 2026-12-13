@@ -1,18 +1,11 @@
-# Step: DO Enrichment Analysis on Differentially Expressed Variables
+# Over-representation analysis with DO
 
-Perform Disease Ontology enrichment analysis on differentially expressed
-variables using
-[`glyfun::enrich_ora_do()`](https://glycoverse.github.io/glyfun/reference/enrich_ora_do.html).
-
-This step requires `dea_res` (differential analysis result from DEA).
-Run one of
-[`step_dea_limma()`](https://glycoverse.github.io/glysmith/dev/reference/step_dea_limma.md),
-[`step_dea_ttest()`](https://glycoverse.github.io/glysmith/dev/reference/step_dea_ttest.md),
-or
-[`step_dea_wilcox()`](https://glycoverse.github.io/glysmith/dev/reference/step_dea_wilcox.md)
-before this step. Only execute for glycoproteomics experiments with
-exactly 2 groups. If used for glycomics experiments, the step will be
-skipped. Use all genes in OrgDb as the background.
+Select proteins by adjusted p-value and log2 fold change. This is a
+shortcut for
+[`step_enrich()`](https://glycoverse.github.io/glysmith/dev/reference/step_enrich.md)
+with `method = "ora"` and `database = "DO"`. Connect it to a two-group
+protein-annotated fit. It writes the `do` table and optionally a plot
+with the same key.
 
 ## Usage
 
@@ -20,6 +13,8 @@ skipped. Use all genes in OrgDb as the background.
 step_sig_enrich_do(
   .upstream = NULL,
   ...,
+  scope = "protein",
+  by = NULL,
   universe = "all",
   plot_type = "dotplot",
   plot_width = 7,
@@ -53,112 +48,83 @@ step_sig_enrich_do(
 
   Must be empty. Supply analysis options by their exact names.
 
+- scope:
+
+  Analysis scope: `"protein"` for protein-centric enrichment or
+  `"glycan_trait"` for glycan-trait-centric enrichment.
+
+- by:
+
+  Optional name of a grouping column in the differential results. Only
+  used with `scope = "glycan_trait"`.
+
 - universe:
 
-  The universe (background) to use for enrichment analysis. One of "all"
-  (all genes in OrgDb), "detected" (detected variables in `exp`).
+  Background for ORA. Use `"all"` for the database default or
+  `"detected"` for proteins detected in the input experiment.
 
 - plot_type:
 
-  Plot type for enrichment results ("dotplot", "barplot", etc.).
+  One of `"dotplot"`, `"barplot"`, `"network"` or `"none"`. Use `"none"`
+  for tables only.
 
-- plot_width:
+- plot_width, plot_height:
 
-  Width of the plot in inches. Default is 7.
-
-- plot_height:
-
-  Height of the plot in inches. Default is 7.
+  Width and height of the plot in inches.
 
 - dea_p_cutoff:
 
-  P-value cutoff for statistical significance. Defaults to 0.05. For
-  `glystats` result input, adjusted p-values are used.
+  P-value cutoff used to select proteins for ORA.
 
 - dea_log2fc_cutoff:
 
-  Log2 fold change cutoff statistical significance. A length-2 numeric
-  vector, being negative and positive boundaries, respectively. For
-  example, `c(-1, 1)` means "log2fc \< -1 or log2fc \> 1", and
-  `c(-Inf, 1)` means "log2fc \> 1". Defaults to `c(-1, 1)`.
+  Log2 fold-change cutoffs used to select proteins for ORA. The value
+  must contain a negative and a positive boundary.
 
 - ont:
 
-  One of "HDO" (Human Disease Ontology), "MPO" (Mammalian Phenotype
-  Ontology), or "VDO" (Vector Disease Ontology). Passed to `ont` of
-  [`DOSE::enrichDO()`](https://rdrr.io/pkg/DOSE/man/enrichDO.html).
-  Defaults to "HDO".
+  Ontology used by GO or DO. It defaults to `"MF"` for GO and `"HDO"`
+  for DO.
 
 - organism:
 
-  "hsa" (Homo sapiens) or "mmu" (Mus musculus). Passed to `organism` of
-  [`DOSE::enrichDO()`](https://rdrr.io/pkg/DOSE/man/enrichDO.html).
-  Defaults to "hsa".
+  Organism passed to the selected database. Defaults are `"hsa"` for
+  KEGG and DO, `"human"` for Reactome, and `"Homo sapiens"` for
+  WikiPathways.
 
 - p_adj_method:
 
-  P-value adjustment method. One of "holm", "hochberg", "hommel",
-  "bonferroni", "BH", "BY", "fdr", "none". Passed to `pAdjustMethod` of
-  downstream enrichment function. Defaults to "BH".
+  P-value adjustment method passed to the enrichment backend.
 
 - p_cutoff:
 
-  P-value cutoff to filter significant terms. Passed to `pvalueCutoff`
-  of downstream enrichment function. Defaults to 0.05.
+  P-value cutoff passed to the enrichment backend.
 
 - q_cutoff:
 
-  Q-value (FDR) cutoff to filter significant terms. Passed to
-  `qvalueCutoff` of downstream enrichment function. Defaults to 0.2.
+  Q-value cutoff passed to the enrichment backend for ORA.
 
 - min_gs_size:
 
-  Minimal size of each gene set for analyzing. Gene sets with fewer
-  genes than this threshold will be excluded. Passed to `minGSSize` of
-  downstream enrichment function. Defaults to 10.
+  Minimum gene-set size.
 
 - max_gs_size:
 
-  Maximum size of each gene set for analyzing. Gene sets with more genes
-  than this threshold will be excluded. Passed to `maxGSSize` of
-  downstream enrichment function. Defaults to 500.
+  Maximum gene-set size.
 
 ## Value
 
 A `glysmith_step` when `.upstream` is `NULL`, or a route with this step
 connected to its upstream.
 
-## Details
-
-Data required:
-
-- `exp`: The experiment to perform Disease Ontology enrichment analysis
-  for
-
-- `dea_res`: The result from DEA, generated by `step_dea_xxx()`.
-
-Tables generated:
-
-- `do_enrich`: A table containing the Disease Ontology enrichment
-  results.
-
-## Protein selection
-
-Enrichment selects proteins by adjusted p-value and abundance fold
-change. The step skips DEA results fitted on `"logx"` coordinates,
-including output from
-[`step_coda()`](https://glycoverse.github.io/glysmith/dev/reference/step_coda.md),
-because abundance fold changes are undefined.
-
-## See also
-
-[`glyfun::enrich_ora_do()`](https://glycoverse.github.io/glyfun/reference/enrich_ora_do.html)
-
 ## Examples
 
 ``` r
-step_sig_enrich_do()
-#> <step "step_sig_enrich_do()"> DO enrichment analysis
-step_sig_enrich_do(plot_type = "barplot")
-#> <step "step_sig_enrich_do(plot_type = \"barplot\")"> DO enrichment analysis
+blueprint(step_dea_limma() |> step_sig_enrich_do())
+#> Blueprint (root accepts exp)
+#> └─ node_1  step_dea_limma() (contrast)
+#>   └─ node_2  step_sig_enrich_do() (terminal)
+step_sig_enrich_do(scope = "glycan_trait", by = "trait")
+#> <step "step_sig_enrich_do(scope = \"glycan_trait\", by = \"trait\")"> DO ORA by
+#> glycan trait
 ```
