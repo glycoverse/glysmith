@@ -327,7 +327,11 @@ print.glysmith_blueprint <- function(x, ...) {
   "linear_model",
   "set_test",
   "correlation",
-  "cox"
+  "cox",
+  "pattern",
+  "sam",
+  "ebam",
+  "cluster"
 )
 
 .model_port <- function(type, group_col = NULL, filter_args = NULL) {

@@ -59,6 +59,11 @@ all_steps <- function() {
     step_set_test(),
     step_bubble(),
     step_fold_change(),
+    step_pattern_hunter(),
+    step_filter_pattern(),
+    step_dea_sam(),
+    step_dea_ebam(),
+    step_filter_calls(),
     step_roc()
   )
   names(steps) <- purrr::map_chr(steps, "id")
