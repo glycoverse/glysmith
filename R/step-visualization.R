@@ -11,6 +11,7 @@
 #' @template step-route
 #' @examples
 #' step_heatmap(cluster_cols = FALSE, show_rownames = TRUE)
+#' step_heatmap(annotation_col = "group", raster = FALSE)
 #' @seealso [glyvis::plot_heatmap()]
 #' @export
 step_heatmap <- function(
@@ -25,7 +26,10 @@ step_heatmap <- function(
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   log_transform = NULL,
   title = NULL,
   width = NULL,
@@ -59,6 +63,9 @@ step_heatmap <- function(
         col_cluster_tree = col_cluster_tree,
         show_rownames = show_rownames,
         show_colnames = show_colnames,
+        annotation_col = annotation_col,
+        annotation_palette = annotation_palette,
+        raster = raster,
         na_col = na_col,
         log_transform = log_transform,
         title = title,
@@ -113,7 +120,7 @@ step_heatmap <- function(
 #' @template step-route
 #' @examples
 #' bp <- blueprint(step_plot_glycosite_profile())
-#' if (requireNamespace("glyvis", quietly = TRUE)) {
+#' if (rlang::is_installed("glyvis", version = "0.11.0")) {
 #'   result <- forge_analysis(glyexp::real_experiment, bp)
 #'   cast_plot(result, "node_1__glycans_per_site")
 #'   cast_plot(result, "node_1__sites_per_protein")
@@ -126,6 +133,7 @@ step_plot_glycosite_profile <- function(
   plot_width = 4,
   plot_height = 4,
   weight = "equal",
+  label = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -156,6 +164,7 @@ step_plot_glycosite_profile <- function(
             exp,
             glycan_col = glycan_col,
             weight = weight,
+            label = label,
             title = title,
             width = width,
             height = height,
@@ -176,6 +185,7 @@ step_plot_glycosite_profile <- function(
           glyvis::plot_sites_per_protein(
             exp,
             weight = weight,
+            label = label,
             title = title,
             width = width,
             height = height,
@@ -222,6 +232,7 @@ step_logo <- function(
   plot_height = 3,
   tax_id = 9606L,
   logo_args = list(),
+  show_legend = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -254,6 +265,7 @@ step_logo <- function(
         plot_height = plot_height,
         tax_id = tax_id,
         logo_args = logo_args,
+        show_legend = show_legend,
         title = title,
         width = width,
         height = height,
@@ -335,7 +347,7 @@ step_logo <- function(
 #' @template step-route
 #' @examples
 #' step_sig_boxplot()
-#' step_sig_boxplot(n_top = 12)
+#' step_sig_boxplot(n_top = 12, point_position = "overlay")
 #' @seealso [glyvis::plot_boxplot()]
 #' @export
 step_sig_boxplot <- function(
@@ -353,6 +365,7 @@ step_sig_boxplot <- function(
   scales = "free_y",
   log_transform = NULL,
   points = TRUE,
+  point_position = "beside",
   title = NULL,
   width = NULL,
   height = NULL,
@@ -395,6 +408,7 @@ step_sig_boxplot <- function(
         scales = scales,
         log_transform = log_transform,
         points = points,
+        point_position = point_position,
         title = title,
         width = width,
         height = height,

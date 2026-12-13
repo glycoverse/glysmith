@@ -53,7 +53,7 @@ test_that("model term and adjusted group tests pass the right fit to downstream 
 
 test_that("set tests retain membership and supply reusable bubble plots", {
   skip_if_not_installed("glystats", "0.16.0")
-  skip_if_not_installed("glyvis", "0.10.0")
+  skip_if_not_installed("glyvis", "0.11.0")
   x <- step_fixture()
   sets <- list(first = rownames(x)[1:2], second = rownames(x)[3:4])
   res <- forge_analysis(
@@ -81,14 +81,17 @@ test_that("set tests retain membership and supply reusable bubble plots", {
 })
 
 test_that("Cox and correlation fits remain available for bubble plots", {
-  skip_if_not_installed("glyvis", "0.10.0")
+  skip_if_not_installed("glyvis", "0.11.0")
   skip_if_not_installed("survival")
   x <- step_fixture(n = 6)
   x$time <- seq_len(ncol(x))
   x$event <- rep(c(0, 1, 1, 1), 2)
   result <- forge_analysis(
     x,
-    blueprint(step_cox() |> step_bubble(), step_correlation() |> step_bubble())
+    blueprint(
+      step_cox() |> step_bubble(),
+      step_correlation() |> step_bubble(alpha = 0.4, max_size = 7)
+    )
   )
   expect_nodes_ok(result)
   expect_s3_class(result$data$node_1, "glystats_cox_res")
@@ -96,4 +99,7 @@ test_that("Cox and correlation fits remain available for bubble plots", {
   expect_true(all(
     c("node_2__bubble", "node_4__bubble") %in% names(result$plots)
   ))
+  points <- ggplot2::layer_data(cast_plot(result, "node_4__bubble"))
+  expect_equal(unique(points$alpha), 0.4)
+  expect_equal(max(points$size), 7)
 })

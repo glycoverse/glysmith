@@ -196,6 +196,8 @@ step_bubble <- function(
   ...,
   variables = NULL,
   p_col = "p_adj",
+  alpha = 0.85,
+  max_size = 5,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -211,6 +213,8 @@ step_bubble <- function(
   args <- list(
     variables = variables,
     p_col = p_col,
+    alpha = alpha,
+    max_size = max_size,
     title = title,
     width = width,
     height = height,

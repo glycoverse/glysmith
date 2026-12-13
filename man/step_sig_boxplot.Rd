@@ -19,6 +19,7 @@ step_sig_boxplot(
   scales = "free_y",
   log_transform = NULL,
   points = TRUE,
+  point_position = "beside",
   title = NULL,
   width = NULL,
   height = NULL,
@@ -51,7 +52,8 @@ Default is 25.}
 
 \item{max_height}{Maximum plot height in inches. Default is 12.}
 
-\item{ncol}{Number of facet columns. \code{NULL} chooses up to three columns.}
+\item{ncol}{Number of facet columns. \code{NULL} uses a near-square layout.
+The \code{width} and \code{height} arguments apply to each panel.}
 
 \item{label_width}{Width used to wrap facet labels without truncation.}
 
@@ -66,24 +68,30 @@ for already logged values. This argument must be named after \code{...}.}
 
 \item{points}{Whether to show observations as jittered points. Boxes show
 medians and quartiles with 1.5-IQR whiskers. Outliers are drawn separately
-only when \code{points = FALSE}.}
+only when \code{points = FALSE}. Points use reproducible horizontal jitter.
+Missing observations are omitted from both layers.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{point_position}{Draw observations \code{"beside"} each box (default)
+to keep the median visible, or \code{"overlay"} them on the box.}
 
-\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
-tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
-These are not export-page dimensions.}
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
+
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
+uses \code{\link[glyvis:glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
@@ -98,7 +106,7 @@ The upstream step supplies the experiment.
 }
 \examples{
 step_sig_boxplot()
-step_sig_boxplot(n_top = 12)
+step_sig_boxplot(n_top = 12, point_position = "overlay")
 }
 \seealso{
 \code{\link[glyvis:plot_boxplot]{glyvis::plot_boxplot()}}
