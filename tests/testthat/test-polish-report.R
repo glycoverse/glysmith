@@ -18,6 +18,7 @@ test_polish_result <- function() {
 }
 
 test_that("polish_report works", {
+  skip_if_not(rmarkdown::pandoc_available("2.8"), "Requires Pandoc >= 2.8")
   result <- test_polish_result()
   tmp_dir <- withr::local_tempdir()
   output_file <- fs::path(tmp_dir, "polish_report.html")
@@ -26,6 +27,7 @@ test_that("polish_report works", {
 })
 
 test_that("polish_report works with AI polish", {
+  skip_if_not(rmarkdown::pandoc_available("2.8"), "Requires Pandoc >= 2.8")
   skip_on_ci()
   skip_on_cran()
   local_mocked_bindings(
@@ -105,6 +107,10 @@ test_that("polish_report works with AI polish", {
 test_that("polish_report raises an error when API key is not set", {
   skip_on_ci()
   skip_on_cran()
+  local_mocked_bindings(
+    pandoc_available = function(...) TRUE,
+    .package = "rmarkdown"
+  )
   local_mocked_bindings(.ask_ai = function(...) "AI response")
   withr::local_envvar(c(DEEPSEEK_API_KEY = ""))
   result <- test_polish_result()
@@ -121,6 +127,7 @@ test_that("polish_report raises an error when API key is not set", {
 })
 
 test_that("polish_report captures AI errors", {
+  skip_if_not(rmarkdown::pandoc_available("2.8"), "Requires Pandoc >= 2.8")
   skip_on_ci()
   skip_on_cran()
   local_mocked_bindings(
@@ -143,6 +150,7 @@ test_that("polish_report captures AI errors", {
 })
 
 test_that("polish_report omits empty step placeholders and humanizes plot titles", {
+  skip_if_not(rmarkdown::pandoc_available("2.8"), "Requires Pandoc >= 2.8")
   result <- structure(
     list(
       exp = list(),
@@ -556,27 +564,14 @@ test_that("polish_report aborts when overwrite declined", {
   expect_true(fs::file_exists(output_file))
 })
 
-test_that("polish_report overwrites output when confirmed", {
-  x <- structure(
-    list(
-      exp = list(),
-      data = list(),
-      plots = list(),
-      tables = list(),
-      meta = list(),
-      blueprint = blueprint(step_pca())
-    ),
-    class = "glysmith_result"
-  )
+test_that("polish_report overwrites the resolved HTML path when confirmed", {
   out_dir <- withr::local_tempdir()
   output_file <- fs::path(out_dir, "report.html")
   writeLines("existing", output_file)
 
+  local_mocked_bindings(.ask_overwrite_file = function() "y")
   local_mocked_bindings(
-    .ask_overwrite_file = function() "y",
-    .package = "glysmith"
-  )
-  local_mocked_bindings(
+    pandoc_available = function(...) TRUE,
     render = function(input, output_file, output_dir, params, envir, quiet) {
       path <- fs::path(output_dir, output_file)
       writeLines("rendered", path)
@@ -585,8 +580,78 @@ test_that("polish_report overwrites output when confirmed", {
     .package = "rmarkdown"
   )
 
-  suppressMessages(rendered <- polish_report(x, output_file, open = FALSE))
-  expect_true(fs::file_exists(rendered))
+  rendered <- polish_report(
+    test_polish_result(),
+    fs::path(out_dir, "report"),
+    open = FALSE
+  )
+  expect_identical(rendered, normalizePath(output_file, winslash = "/"))
+  expect_identical(readLines(output_file), "rendered")
+  expect_identical(
+    list.files(out_dir, all.files = TRUE, no.. = TRUE),
+    "report.html"
+  )
+})
+
+test_that("a failed render leaves the existing report byte-for-byte intact", {
+  out_dir <- withr::local_tempdir()
+  output_file <- fs::path(out_dir, "report.html")
+  old <- charToRaw("<html>previous report</html>\r\n")
+  writeBin(old, output_file)
+
+  local_mocked_bindings(.ask_overwrite_file = function() "y")
+  local_mocked_bindings(
+    pandoc_available = function(...) TRUE,
+    render = function(input, output_file, output_dir, params, envir, quiet) {
+      writeLines("partial output", fs::path(output_dir, output_file))
+      stop("Render failed")
+    },
+    .package = "rmarkdown"
+  )
+
+  expect_error(
+    polish_report(test_polish_result(), output_file, open = FALSE),
+    "Render failed"
+  )
+  expect_identical(readBin(output_file, "raw", n = length(old) + 1L), old)
+  expect_identical(
+    list.files(out_dir, all.files = TRUE, no.. = TRUE),
+    "report.html"
+  )
+})
+
+test_that("polish_report checks Pandoc before rendering or building sections", {
+  out_dir <- withr::local_tempdir()
+  output_file <- fs::path(out_dir, "report.html")
+  writeLines("existing", output_file)
+
+  local_mocked_bindings(
+    .ask_overwrite_file = function() "y",
+    .build_report_sections = function(...) stop("Unexpected section building")
+  )
+  local_mocked_bindings(
+    pandoc_available = function(version) {
+      expect_identical(version, "2.8")
+      FALSE
+    },
+    render = function(...) stop("Unexpected render"),
+    .package = "rmarkdown"
+  )
+
+  expect_error(
+    polish_report(
+      test_polish_result(),
+      output_file,
+      use_ai = TRUE,
+      open = FALSE
+    ),
+    "Pandoc 2.8 or later"
+  )
+  expect_identical(readLines(output_file), "existing")
+  expect_identical(
+    list.files(out_dir, all.files = TRUE, no.. = TRUE),
+    "report.html"
+  )
 })
 
 test_that("polish_report rejects invalid overwrite input", {

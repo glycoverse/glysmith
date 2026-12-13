@@ -1,5 +1,6 @@
 # glysmith (development version)
 
+* `polish_report()` checks for Pandoc before rendering and preserves the previous HTML report if rendering fails.
 * New `step_biosynthesis_network()` builds one directed graph across all input glycans, with tables for targets, intermediates, reactions and input features. (#59)
 * New `step_add_meta_properties()`, `step_filter_structure()`, `step_annotate_glytoucan()` and `step_add_site_seq()` add annotations or select features by a structural pattern. (#59)
 * New `step_enhance_structure()` and `step_enhance_composition()` record database candidates and keep unmatched annotations. Use `glycan_type` in `step_infer_structure()` to override the experiment's type filter. (#59)
