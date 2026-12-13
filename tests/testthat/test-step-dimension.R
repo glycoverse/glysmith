@@ -15,6 +15,21 @@ make_pca_exp <- function() {
   )
 }
 
+test_that("scores and loadings label only their own fitted IDs", {
+  skip_if_not_installed("glyvis", "0.11.0")
+  ctx <- new_ctx(make_pca_exp(), group_col = "group")
+  plots <- step_pca(loadings = TRUE, label = c("S2", "V3"))$run(ctx)$plots
+  labels <- function(p) {
+    text <- ggplot2::layer_data(p$plot, 2)$label
+    text[nzchar(text)]
+  }
+  expect_equal(labels(plots$pca_scores), "S2")
+  expect_equal(labels(plots$pca_loadings), "V3")
+  expect_equal(nrow(plots$pca_scores$plot$data), 6)
+  expect_equal(nrow(plots$pca_loadings$plot$data), 4)
+  expect_error(step_pca(loadings = TRUE, label = "unknown")$run(ctx), "label")
+})
+
 test_that("step_pca generates plots and tables", {
   suppressMessages(
     exp <- glyexp::real_experiment |>
@@ -122,7 +137,7 @@ test_that("step_plsda generates plots and tables", {
       glyexp::slice_head_row(10) |>
       glyclean::auto_clean()
   )
-  bp <- blueprint(step_plsda())
+  bp <- blueprint(step_plsda(label = colnames(exp)[1]))
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_1__plsda_samples" %in% names(res$tables))
   expect_true("node_1__plsda_variables" %in% names(res$tables))
@@ -177,7 +192,7 @@ test_that("step_oplsda generates plots and tables", {
       glyclean::auto_clean()
   )
   # Use ortho_i = 1 to ensure orthogonal components are created
-  bp <- blueprint(step_oplsda(ortho_i = 1))
+  bp <- blueprint(step_oplsda(ortho_i = 1, label = rownames(exp)[1]))
   suppressMessages(res <- forge_analysis_se(exp, bp))
   expect_true("node_1__oplsda_samples" %in% names(res$tables))
   expect_true("node_1__oplsda_variables" %in% names(res$tables))

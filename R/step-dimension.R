@@ -5,6 +5,10 @@
 #' Ignore the resulting plot if it is not informative.
 #' The upstream step supplies the experiment.
 #'
+#' @details With `loadings = TRUE`, `label` can mix sample IDs for the scores
+#'   and variable IDs for the loadings. Selected variables must be among the
+#'   arrows retained by `top_n`.
+#'
 #' @param plot_width Width of plots in inches. Default is 5.
 #' @param plot_height Height of plots in inches. Default is 5.
 #' @param loadings Logical indicating whether to generate the loading plot.
@@ -17,6 +21,7 @@
 #' @template step-route
 #' @examples
 #' step_pca()
+#' step_pca(loadings = TRUE, label = c("S1", "V2"))
 #' @seealso [glystats::gly_pca()], [glyvis::plot_pca()]
 #' @export
 step_pca <- function(
@@ -145,11 +150,12 @@ step_pca <- function(
     glystats::get_tidy_result(pca_res, "eigenvalues"),
     paste0("PCA eigenvalues of the input experiment.")
   )
+  views <- .score_loading_args(pca_res, plot_args, loadings)
   p_scores <- rlang::exec(
     glyvis::plot_pca,
     pca_res,
     type = "individual",
-    !!!plot_args
+    !!!views$scores
   )
   ctx <- ctx_add_plot(
     ctx,
@@ -164,7 +170,7 @@ step_pca <- function(
       glyvis::plot_pca,
       pca_res,
       type = "variables",
-      !!!plot_args
+      !!!views$loadings
     )
     ctx <- ctx_add_plot(
       ctx,
@@ -192,6 +198,26 @@ step_pca <- function(
     )
   }
   ctx
+}
+
+# Each glyvis view validates labels against its own set of fitted IDs.
+# Check the union first so a misspelled ID cannot disappear during the split.
+.score_loading_args <- function(fit, args, loadings = TRUE) {
+  views <- list(scores = args, loadings = args)
+  label <- args$label
+  if (!loadings || !is.character(label)) {
+    return(views)
+  }
+  samples <- fit$tidy_result$samples[[.stats_id_column(fit, "sample")]]
+  variables <- fit$tidy_result$variables[[.stats_id_column(fit)]]
+  checkmate::assert_subset(label, choices = c(samples, variables))
+  select <- function(ids) {
+    keep <- intersect(label, ids)
+    if (length(keep)) keep else FALSE
+  }
+  views$scores$label <- select(samples)
+  views$loadings$label <- select(variables)
+  views
 }
 
 #' Step: t-SNE
@@ -480,6 +506,8 @@ step_umap <- function(
 #' @inheritParams glyvis::plot_plsda
 #' @param groups Optional sample-named vector for plot colors. By default the scores use the model's grouping column.
 #' @details Two-dimensional scores and loadings require the second plotted component in the fit. Variance and VIP plots also support one-component fits.
+#'   `label` can mix sample IDs for the scores and variable IDs for the
+#'   loading arrows retained by `top_n`.
 #' @template step-route
 #' @examples
 #' step_plsda()
@@ -631,11 +659,12 @@ step_plsda <- function(
   )
 
   if ("p2" %in% names(tidy_res$samples)) {
+    views <- .score_loading_args(plsda_res, plot_args)
     p_scores <- rlang::exec(
       glyvis::plot_plsda,
       plsda_res,
       type = "scores",
-      !!!plot_args
+      !!!views$scores
     )
     ctx <- ctx_add_plot(
       ctx,
@@ -649,7 +678,7 @@ step_plsda <- function(
       glyvis::plot_plsda,
       plsda_res,
       type = "loadings",
-      !!!plot_args
+      !!!views$loadings
     )
     ctx <- ctx_add_plot(
       ctx,
@@ -756,6 +785,8 @@ step_plsda <- function(
 #' @inheritParams glyvis::plot_oplsda
 #' @param groups Optional sample-named vector for plot colors. By default the scores use the model's grouping column.
 #' @details Two-dimensional scores and loadings require the second plotted component in the fit. Variance and VIP plots also support one-component fits.
+#'   `label` can mix sample IDs for the scores and variable IDs for the
+#'   loading arrows retained by `top_n`.
 #' @template step-route
 #' @examples
 #' step_oplsda()
@@ -916,11 +947,12 @@ step_oplsda <- function(
   )
 
   if ((plot_args$y_type %||% "o1") %in% names(tidy_res$samples)) {
+    views <- .score_loading_args(oplsda_res, plot_args)
     p_scores <- rlang::exec(
       glyvis::plot_oplsda,
       oplsda_res,
       type = "scores",
-      !!!plot_args
+      !!!views$scores
     )
     ctx <- ctx_add_plot(
       ctx,
@@ -934,7 +966,7 @@ step_oplsda <- function(
       glyvis::plot_oplsda,
       oplsda_res,
       type = "loadings",
-      !!!plot_args
+      !!!views$loadings
     )
     ctx <- ctx_add_plot(
       ctx,

@@ -67,7 +67,11 @@ follows \code{...}.}
 If provided, the plot will be colored by group.
 Only applicable to "individual" and "biplot" types.}
 
-\item{label}{Whether to label samples and loading arrows. Defaults to \code{FALSE}.}
+\item{label}{Use \code{TRUE} to label points, \code{FALSE} (default) for no labels,
+or a character vector to label only specific IDs. Other points remain
+visible. Crowded labels can be omitted by ggrepel.
+For 2 to 12 labels, long IDs may be numbered in the panel with a
+key in the caption. The original IDs are preserved in the data.}
 
 \item{add_ellipse}{Whether to add group ellipses to individual and biplot scores.}
 
@@ -86,22 +90,24 @@ to be used for coloring.}
 loading norms. Biplots rescale arrows by a common display multiplier without
 changing scores or explained variance.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
 
-\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
-tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
-These are not export-page dimensions.}
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
+uses \code{\link[glyvis:glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
 }
 \value{
 A \code{glysmith_step} when \code{.upstream} is \code{NULL}, or a route with
@@ -113,8 +119,14 @@ Loading plot for glycoproteomics data can be crowded with too many variables.
 Ignore the resulting plot if it is not informative.
 The upstream step supplies the experiment.
 }
+\details{
+With \code{loadings = TRUE}, \code{label} can mix sample IDs for the scores
+and variable IDs for the loadings. Selected variables must be among the
+arrows retained by \code{top_n}.
+}
 \examples{
 step_pca()
+step_pca(loadings = TRUE, label = c("S1", "V2"))
 }
 \seealso{
 \code{\link[glystats:gly_pca]{glystats::gly_pca()}}, \code{\link[glyvis:plot_pca]{glyvis::plot_pca()}}
