@@ -37,8 +37,8 @@ step_ident_overview(.upstream = NULL, ..., count_struct = NULL)
   of glycan structures or glycopeptides. If `TRUE`, glycopeptides or
   glycoforms bearing different glycan structures with the same glycan
   composition are counted as different ones. If not provided (NULL),
-  defaults to `TRUE` if `glycan_structure` column exists in the variable
-  information tibble, otherwise `FALSE`.
+  defaults to `TRUE` if `glycan_structure` column exists in
+  `rowData(x)`, otherwise `FALSE`.
 
 ## Value
 

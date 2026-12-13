@@ -23,6 +23,9 @@ step_correlation(
   label = FALSE,
   digits = 2,
   triangle = "lower",
+  show_names = NULL,
+  na_col = "#C2C9CF",
+  raster = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -70,13 +73,10 @@ step_correlation(
   `p.adjust.methods` for available methods. Default is "BH". If NULL, no
   adjustment is performed.
 
-- plot_width:
+- plot_width, plot_height:
 
-  Width of the plot in inches. Default is 7.
-
-- plot_height:
-
-  Height of the plot in inches. Default is 7.
+  Export dimensions in inches. Omitted dimensions start at 7 inches and
+  expand to fit the matrix, labels and legends.
 
 - log_transform:
 
@@ -100,15 +100,31 @@ step_correlation(
   Part of the matrix to display: `"lower"` (default), `"upper"`, or
   `"full"`. Colors always span -1 to 1.
 
+- show_names:
+
+  Show row and column IDs. `NULL` displays names for up to 40 variables.
+  Only tick labels are hidden on larger matrices.
+
+- na_col:
+
+  Color for missing values.
+
+- raster:
+
+  Draw cells as a raster. `NULL` uses a raster above 10,000 cells. Set
+  to `FALSE` for vector tiles at any size. Text and trees remain vector
+  elements on vector devices.
+
 - title:
 
-  Optional plot title. Defaults to `NULL`.
+  Optional plot title. Long strings wrap to fit the plot width.
 
 - width, height:
 
-  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
-  defaults (50 by 50 mm); `NA` fills the available graphics device.
-  These are not export-page dimensions.
+  Plot-area dimensions in millimetres, per panel for faceted boxplots.
+  `NULL` selects a size for the plot type and data density. Use `NA` to
+  fit the available device. Allow extra page space for axes, captions
+  and legends.
 
 - fontsize:
 
@@ -120,12 +136,14 @@ step_correlation(
 
 - palette:
 
-  Color vector. A named vector maps group names to fixed colors across
-  plots and subsets; unnamed palettes follow factor order. `NULL` uses
-  tidyplots palettes. Heatmaps and correlation plots use the blue,
-  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
-  use grey for points that do not meet both cutoffs. Other plots use the
-  tidyplots defaults for discrete and continuous values.
+  A named colour vector maps groups to fixed colours across plots and
+  subsets. Unnamed palettes follow factor order. `NULL` uses
+  [`glyvis_palette()`](https://glycoverse.github.io/glyvis/reference/theme_glyvis.html).
+  Groups with the same factor levels keep their colours even when a
+  level is absent. Blue and vermilion encode negative and positive
+  effects. Standardized heatmaps and correlations use a zero-centred
+  diverging scale. Unstandardized heatmaps use a sequential scale.
+  Single-series plots use the first colour.
 
 ## Value
 

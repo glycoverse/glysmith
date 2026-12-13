@@ -48,8 +48,9 @@ step_coda(
 
 - by:
 
-  Either a column name in `sample_info` or a factor/vector with one
-  value per sample.
+  Either a column name in
+  [`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)
+  or a factor/vector with one value per sample.
 
 - gamma:
 

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">glysmith</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.16.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -192,8 +192,8 @@ branch leaves the traits available to the second ANOVA.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">Preprocessing, row and column filtering, structure
-inference, traits, motifs</td>
+<td align="left">Preprocessing, filtering, annotation, traits, motifs,
+pseudo-glycomes and product-to-substrate ratios</td>
 <td align="left">Experiment</td>
 <td align="left">Transformed experiment</td>
 </tr>
@@ -203,35 +203,61 @@ inference, traits, motifs</td>
 <td align="left">Contrast fit</td>
 </tr>
 <tr class="odd">
-<td align="left">ANOVA, Kruskal–Wallis</td>
+<td align="left">ANOVA, ANCOVA, Kruskal–Wallis</td>
 <td align="left">Experiment</td>
 <td align="left">Omnibus fit</td>
 </tr>
 <tr class="even">
+<td align="left"><code><a href="../reference/step_linear_model.html">step_linear_model()</a></code></td>
+<td align="left">Experiment</td>
+<td align="left">Coefficients or contrasts</td>
+</tr>
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars()</a></code></td>
-<td align="left">Either fit</td>
+<td align="left">Contrast, omnibus or linear model fit</td>
+<td align="left">Filtered experiment</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_filter_pattern.html">step_filter_pattern()</a></code></td>
+<td align="left">Pattern Hunter fit</td>
 <td align="left">Filtered experiment</td>
 </tr>
 <tr class="odd">
+<td align="left"><code><a href="../reference/step_filter_calls.html">step_filter_calls()</a></code></td>
+<td align="left">SAM or EBAM fit</td>
+<td align="left">Filtered experiment</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_filter_cluster.html">step_filter_cluster()</a></code></td>
+<td align="left">K-means, hierarchical clustering or SOM fit</td>
+<td align="left">Selected variables or samples</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_bubble.html">step_bubble()</a></code></td>
+<td align="left">Contrast, omnibus, linear model, set, correlation or
+Cox fit</td>
+<td align="left">Terminal plot</td>
+</tr>
+<tr class="even">
 <td align="left"><code><a href="../reference/step_volcano.html">step_volcano()</a></code></td>
 <td align="left">Contrast fit with abundance fold changes</td>
 <td align="left">Terminal plot</td>
 </tr>
-<tr class="even">
-<td align="left">Enrichment</td>
-<td align="left">Fit and its bound experiment</td>
+<tr class="odd">
+<td align="left">ORA or GSEA</td>
+<td align="left">Two-group contrast fit with protein identifiers</td>
 <td align="left">Terminal analysis</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_sig_boxplot.html">step_sig_boxplot()</a></code></td>
-<td align="left">Filtered experiment from
-<code><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars()</a></code>
+<td align="left">Output of <code><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars()</a></code> or
+<code><a href="../reference/step_filter_pattern.html">step_filter_pattern()</a></code>
 </td>
 <td align="left">Terminal plot</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">QC, PCA and other dimension reduction, heatmap, ROC,
-correlation, Cox and other summaries</td>
+fold changes, biosynthesis network</td>
 <td align="left">Experiment (including filtered)</td>
 <td align="left">Terminal analysis</td>
 </tr>
@@ -264,8 +290,316 @@ route, or the input if that route only fits or plots. With multiple
 top-level routes, <code><a href="../reference/cast_exp.html">cast_exp()</a></code> returns the original input. If
 the single main-route producer failed or was skipped, the main
 experiment is <code>NULL</code>. Significant-variable boxplots with more
-than 25 retained rows require unique fitted variable names for
-ranking.</p>
+than <code>n_top</code> retained rows require unique fitted variable
+names for ranking.</p>
+</div>
+<div class="section level2">
+<h2 id="label-and-export-plots">Label and export plots<a class="anchor" aria-label="anchor" href="#label-and-export-plots"></a>
+</h2>
+<p>Plotting steps that call glyvis require version 0.11.0 or later. In
+this two-group example, the heatmap strip and PCA use the same colours
+for each group. The AUC dot plot shows up to 15 variables with their
+available 95% confidence intervals. The <code>roc_auc</code> table
+retains every fitted variable.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">group_colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>H <span class="op">=</span> <span class="st">"#007770"</span>, C <span class="op">=</span> <span class="st">"#CC3300"</span><span class="op">)</span></span>
+<span><span class="va">views</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/step_filter_col.html">step_filter_col</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="va">group</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"H"</span>, <span class="st">"C"</span><span class="op">)</span>, .drop_levels <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="../reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span>annotation_col <span class="op">=</span> <span class="st">"group"</span>, annotation_palette <span class="op">=</span> <span class="va">group_colours</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/step_pca.html">step_pca</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="va">group_colours</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/step_roc.html">step_roc</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"dotplot"</span>, top_n <span class="op">=</span> <span class="fl">15</span>, show_ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>For ROC curves, use <code><a href="../reference/step_roc.html">step_roc()</a></code> to plot up to ten
+variables with the highest AUC. Set <code>show_auc = FALSE</code> to
+keep only the variable IDs in the legend. Heatmaps and correlation
+matrices use raster cells above 10,000 plotted cells by default. Set
+<code>raster = FALSE</code> to keep vector tiles in a PDF.</p>
+<p><code>width</code> and <code>height</code> set the panel size in
+millimetres. <code>plot_width</code> and <code>plot_height</code> set
+the whole export page in inches. When setting the page size yourself,
+leave room for axes and legends around the panel.</p>
+</div>
+<div class="section level2">
+<h2 id="choose-a-fit-and-its-filter">Choose a fit and its filter<a class="anchor" aria-label="anchor" href="#choose-a-fit-and-its-filter"></a>
+</h2>
+<p>Use a formula to test several coefficients in one model. In the
+example below, the plot covers all coefficients and the heatmap uses
+only rows selected by the age coefficient. Use the exact coefficient or
+contrast name from the <code>term</code> column of the
+<code>linear_model</code> table.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">adjusted</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/step_linear_model.html">step_linear_model</a></span><span class="op">(</span>formula <span class="op">=</span> <span class="op">~</span> <span class="va">group</span> <span class="op">+</span> <span class="va">age</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
+<span>      effects <span class="op">=</span> <span class="fu"><a href="../reference/step_bubble.html">step_bubble</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>      age <span class="op">=</span> <span class="fu"><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span>term <span class="op">=</span> <span class="st">"age"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>For an overall group test adjusted for age, use
+<code>step_dea_ancova(covariate_cols = "age")</code>. For a joint test
+of correlated features, use
+<code>step_set_test() |&gt; step_bubble()</code>. Each p-value belongs
+to a set. The <code>set_test_members</code> table describes the features
+that contributed to each test.</p>
+<p>A named template assigns scores to the observed groups. The following
+plan keeps features with a positive trend and clusters samples in a
+separate branch. Set <code>k</code> in the cluster filter to select one
+of the fitted tree cuts.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">profiles</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/step_pattern_hunter.html">step_pattern_hunter</a></span><span class="op">(</span>template <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>A <span class="op">=</span> <span class="fl">0</span>, B <span class="op">=</span> <span class="fl">1</span>, C <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, method <span class="op">=</span> <span class="st">"spearman"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/step_filter_pattern.html">step_filter_pattern</a></span><span class="op">(</span>direction <span class="op">=</span> <span class="st">"positive"</span>, cor_cutoff <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/step_hclust.html">step_hclust</a></span><span class="op">(</span>on <span class="op">=</span> <span class="st">"sample"</span>, k_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/step_filter_cluster.html">step_filter_cluster</a></span><span class="op">(</span>k <span class="op">=</span> <span class="fl">3</span>, clusters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/step_pca.html">step_pca</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>For two independent groups,
+<code>step_dea_sam(delta = c(0.5, 1))</code> evaluates two thresholds.
+Connect <code>step_filter_calls(threshold = 1)</code> to use the second
+one, or <code>step_filter_calls(q_cutoff = 0.05)</code> to filter SAM
+q-values. For EBAM, select a fitted posterior threshold with
+<code>threshold</code>.</p>
+</div>
+<div class="section level2">
+<h2 id="select-glycans-by-their-annotations">Select glycans by their annotations<a class="anchor" aria-label="anchor" href="#select-glycans-by-their-annotations"></a>
+</h2>
+<p><code><a href="../reference/step_add_meta_properties.html">step_add_meta_properties()</a></code> adds columns to the row
+annotations and keeps the abundance matrix unchanged. In this example
+the experiment is imputed before PCA. Each branch starts with a filter,
+so <code>NULL</code> takes the first argument and the predicate follows
+it.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">structural_groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/step_impute.html">step_impute</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"half_sample_min"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/step_add_meta_properties.html">step_add_meta_properties</a></span><span class="op">(</span>mp_fns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nFc"</span>, <span class="st">"nS"</span>, <span class="st">"nA"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
+<span>      core_fucose <span class="op">=</span> <span class="fu"><a href="../reference/step_filter_row.html">step_filter_row</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="va">nFc</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/step_dea_limma.html">step_dea_limma</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>      sialylated <span class="op">=</span> <span class="fu"><a href="../reference/step_filter_row.html">step_filter_row</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="va">nS</span> <span class="op">&gt;=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/step_pca.html">step_pca</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>      branched <span class="op">=</span> <span class="fu"><a href="../reference/step_filter_row.html">step_filter_row</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="va">nA</span> <span class="op">&gt;=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>For a structure query, use
+<code>step_filter_structure(pattern = "Fuc")</code>. This selects
+glycans with fucose at any position. The <code>nFc</code> filter above
+specifically asks for core fucose.</p>
+</div>
+<div class="section level2">
+<h2 id="build-one-biosynthesis-network">Build one biosynthesis network<a class="anchor" aria-label="anchor" href="#build-one-biosynthesis-network"></a>
+</h2>
+<p><code><a href="../reference/step_biosynthesis_network.html">step_biosynthesis_network()</a></code> pools structures across all
+proteins and sites in the input. A shared precursor is represented once.
+Run the step before any filters that would remove glycans you want in
+the network.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">network</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/forge_analysis.html">forge_analysis</a></span><span class="op">(</span></span>
+<span>  <span class="fu">glyexp</span><span class="fu">::</span><span class="va"><a href="https://glycoverse.github.io/glyexp/reference/real_experiment2.html" class="external-link">real_experiment2</a></span>,</span>
+<span>  <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="../reference/step_biosynthesis_network.html">step_biosynthesis_network</a></span><span class="op">(</span>plot <span class="op">=</span> <span class="st">"overview"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">graph</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cast_exp.html">cast_data</a></span><span class="op">(</span><span class="va">network</span>, <span class="st">"node_1__biosynthesis_network"</span><span class="op">)</span></span>
+<span><span class="va">features</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cast_exp.html">cast_table</a></span><span class="op">(</span><span class="va">network</span>, <span class="st">"node_1__biosynthesis_features"</span><span class="op">)</span></span>
+<span><span class="va">nodes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cast_exp.html">cast_table</a></span><span class="op">(</span><span class="va">network</span>, <span class="st">"node_1__biosynthesis_nodes"</span><span class="op">)</span></span>
+<span><span class="va">edges</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cast_exp.html">cast_table</a></span><span class="op">(</span><span class="va">network</span>, <span class="st">"node_1__biosynthesis_edges"</span><span class="op">)</span></span></code></pre></div>
+<p>Join <code>features$node</code> to <code>nodes$node</code> for input
+features and match <code>edges$from</code> and <code>edges$to</code> to
+<code>nodes$name</code> for reactions. Rows missing a structure stay in
+the feature table. A generic structure can match several more specific
+targets under the known enzyme rules. These rows share the same feature
+ID and carry <code>match_type = "compatible"</code>. Count input IDs
+once when summarizing measurements. Unsupported or unreachable targets
+remain visible in the graph. Virtual tracing infers possible structural
+steps. Use <code>method = "known"</code> for the curated human enzyme
+rules. Neither tracing method measures enzyme activity or flux.</p>
+</div>
+<div class="section level2">
+<h2 id="compare-enrichment-across-traits">Compare enrichment across traits<a class="anchor" aria-label="anchor" href="#compare-enrichment-across-traits"></a>
+</h2>
+<p>ORA selects hits, whereas GSEA uses the full protein ranking. Connect
+either analysis directly to the two-group fit. A trait-level analysis
+ranks or selects proteins separately for each value of <code>by</code>
+and records the group in <code>Cluster</code>. For glycoproteomics data
+with two groups and structures, try the following plan.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">by_trait</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/step_derive_traits.html">step_derive_traits</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/step_dea_limma.html">step_dea_limma</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="../reference/step_sig_enrich_go.html">step_sig_enrich_go</a></span><span class="op">(</span>scope <span class="op">=</span> <span class="st">"glycan_trait"</span>, by <span class="op">=</span> <span class="st">"trait"</span>,</span>
+<span>                         universe <span class="op">=</span> <span class="st">"detected"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/step_enrich.html">step_enrich</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"gsea"</span>, database <span class="op">=</span> <span class="st">"GO"</span>, scope <span class="op">=</span> <span class="st">"glycan_trait"</span>,</span>
+<span>                  by <span class="op">=</span> <span class="st">"trait"</span>, rank_by <span class="op">=</span> <span class="st">"log10p"</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>For a signed ranking, use <code>rank_by = "signed_log10p"</code> with
+abundance fold changes. The <code>"log10p"</code> ranking uses
+significance alone and also works on log-ratio coordinates.</p>
+</div>
+<div class="section level2">
+<h2 id="reuse-steps-while-editing-a-blueprint">Reuse steps while editing a blueprint<a class="anchor" aria-label="anchor" href="#reuse-steps-while-editing-a-blueprint"></a>
+</h2>
+<p>Create a cache once and pass it to each run of the same analysis. In
+this example, changing the fold-change cutoff redraws the volcano plots.
+The preprocessed experiment, limma fit and filtered experiment are
+reused.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">make_plan</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cutoff</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="../reference/step_dea_limma.html">step_dea_limma</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
+<span>        <span class="fu"><a href="../reference/step_volcano.html">step_volcano</a></span><span class="op">(</span>log2fc_cutoff <span class="op">=</span> <span class="va">cutoff</span><span class="op">)</span>,</span>
+<span>        <span class="fu"><a href="../reference/step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>      <span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">exp</span> <span class="op">&lt;-</span> <span class="fu">glyexp</span><span class="fu">::</span><span class="va"><a href="https://glycoverse.github.io/glyexp/reference/real_experiment2.html" class="external-link">real_experiment2</a></span></span>
+<span><span class="va">cache</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/forge_cache.html">forge_cache</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">first</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/forge_analysis.html">forge_analysis</a></span><span class="op">(</span><span class="va">exp</span>, <span class="fu">make_plan</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, cache <span class="op">=</span> <span class="va">cache</span><span class="op">)</span></span>
+<span><span class="va">edited</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/forge_analysis.html">forge_analysis</a></span><span class="op">(</span><span class="va">exp</span>, <span class="fu">make_plan</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, cache <span class="op">=</span> <span class="va">cache</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">edited</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">nodes</span>, <span class="kw">function</span><span class="op">(</span><span class="va">node</span><span class="op">)</span> <span class="va">node</span><span class="op">$</span><span class="va">cached</span>, <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># node_1 node_2 node_3 node_4</span></span>
+<span><span class="co">#   TRUE   TRUE  FALSE   TRUE</span></span>
+<span><span class="fu"><a href="../reference/forge_cache.html">clear_cache</a></span><span class="op">(</span><span class="va">cache</span><span class="op">)</span></span></code></pre></div>
+<p>Changing an upstream setting reruns that step and every step that
+depends on it. A change to the input experiment or
+<code>group_col</code> starts a fresh analysis. Only successful,
+reusable steps from the last completed call stay in memory. An interrupt
+or a progress callback error leaves the previous cache intact. Use a
+separate cache for each project.</p>
+<p>Use ordinary values for options and simple filter expressions such as
+<code>group %in% c("H", "C")</code>. Inject external values with
+<code>!!</code> to fix them when you build the blueprint. Steps with
+inputs that glysmith cannot track, including complex predicates,
+unseeded stochastic models and remote queries, run again. Clear the
+cache after changing global options or other external resources that
+affect the analysis.</p>
+<p>You can combine <code>cache</code> with <code>workers</code> or
+<code>pool</code>. Cached nodes emit a single <code>"success"</code>
+event with <code>cached = TRUE</code> before the remaining steps run.
+Only those remaining steps enter the automatic scheduling decision. Omit
+<code>cache</code> to run the entire blueprint independently.</p>
+</div>
+<div class="section level2">
+<h2 id="run-independent-steps-in-parallel">Run independent steps in parallel<a class="anchor" aria-label="anchor" href="#run-independent-steps-in-parallel"></a>
+</h2>
+<p>By default, <code><a href="../reference/forge_analysis.html">forge_analysis()</a></code> runs one step at a time.
+Install <code>mirai</code> (&gt;= 2.6.0) and set <code>workers</code> to
+the maximum number of local R processes you want to use for
+analysis.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
+<span>      scores <span class="op">=</span> <span class="fu"><a href="../reference/step_pca.html">step_pca</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>      differential <span class="op">=</span> <span class="fu"><a href="../reference/step_dea_limma.html">step_dea_limma</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/step_volcano.html">step_volcano</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/forge_analysis.html">forge_analysis</a></span><span class="op">(</span></span>
+<span>  <span class="fu">glyexp</span><span class="fu">::</span><span class="va"><a href="https://glycoverse.github.io/glyexp/reference/real_experiment2.html" class="external-link">real_experiment2</a></span>,</span>
+<span>  <span class="va">bp</span>,</span>
+<span>  workers <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  on_progress <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">event</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="va">event</span><span class="op">$</span><span class="va">id</span>, <span class="st">" "</span>, <span class="va">event</span><span class="op">$</span><span class="va">status</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Preprocessing runs once in the main session while the workers load
+packages. PCA and limma can then run together. If limma finishes first,
+the volcano plot can start while PCA is still running. Independent
+top-level routes and side branches created with <code><a href="../reference/br.html">br()</a></code> follow
+the same rule. The progress callback runs in your R session. Events can
+arrive out of order, so use <code>event$id</code> to track each step.
+The result always follows the printed blueprint order.</p>
+<p>Workers receive copies of their inputs, and starting R sessions takes
+time. Use a small worker count for large experiments or steps that
+already use multiple threads. A linear route runs in your current
+session. For parallel runs, use package-qualified functions in filter
+expressions and inject external values with <code>!!</code>, for example
+<code>step_filter_col(NULL, .sample %in% !!ids)</code>. Each worker task
+gets a separate random seed, so setting a seed reproduces a parallel run
+even if steps finish in a different order. Random draws can differ from
+a sequential run.</p>
+<div class="section level3">
+<h3 id="choose-a-worker-count-automatically">Choose a worker count automatically<a class="anchor" aria-label="anchor" href="#choose-a-worker-count-automatically"></a>
+</h3>
+<p>Use <code>workers = "auto"</code> when you run related blueprints
+repeatedly. Install <code>mirai</code> (&gt;= 2.6.0),
+<code>parallelly</code> and <code>ps</code> to enable automatic parallel
+execution. Without them, automatic mode runs locally.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/step_remove.html">step_remove</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/fork.html">fork</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="../reference/step_impute.html">step_impute</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"miss_forest"</span>, seed <span class="op">=</span> <span class="fl">123</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/step_impute.html">step_impute</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"miss_forest"</span>, seed <span class="op">=</span> <span class="fl">124</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/forge_analysis.html">forge_analysis</a></span><span class="op">(</span><span class="fu">glyexp</span><span class="fu">::</span><span class="va"><a href="https://glycoverse.github.io/glyexp/reference/real_experiment2.html" class="external-link">real_experiment2</a></span>, <span class="va">bp</span>, workers <span class="op">=</span> <span class="st">"auto"</span><span class="op">)</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">execution</span></span></code></pre></div>
+<p>The first call with unfamiliar steps runs locally. Subsequent calls
+can use recent timings from successful steps, including explicit serial
+runs. The history is limited to this R session. The planner compares the
+input size, group counts, sampled missingness, step settings and
+upstream operations. Without a cache, each call computes its own
+results. A different input or an unmeasured plot transfer can lead to
+another local run.</p>
+<p>Before starting any workers, glysmith estimates how soon branches can
+run and how long the longest dependency path will take. It allows for
+startup, data transfer, memory, CPU limits and internal threads. A long
+common prefix can cover part of startup. Two expensive branches of
+similar duration are good candidates. A long step paired with a quick
+filter offers little overlap.</p>
+<p>Automatic mode considers up to four workers and respects the size of
+a supplied pool. The predicted saving must exceed 15% of the serial
+estimate and 0.5 seconds for a ready pool or 2 seconds for a new or
+initializing pool. Among qualifying counts within 5% of the fastest
+estimate, it chooses the smallest. Estimates can change with machine
+load and package initialization. Use
+<code>result$meta$execution$workers</code> to check the choice and
+<code>result$meta$execution$reason</code> to see why. The other fields
+are estimates in seconds. A candidate ruled out early may have no time
+estimate.</p>
+<p>Set the same seed before each automatic run to reproduce per-node
+random draws when the selected worker count changes. Switching to an
+explicit worker count can change those draws.</p>
+</div>
+<div class="section level3">
+<h3 id="reuse-workers-for-several-blueprints">Reuse workers for several blueprints<a class="anchor" aria-label="anchor" href="#reuse-workers-for-several-blueprints"></a>
+</h3>
+<p>When comparing several analyses in one R session, create a pool once
+and pass it to each call. The example below compares two ways to analyze
+the same preprocessed experiment. Each blueprint runs to completion
+before the next one starts. The pool runs independent steps within each
+blueprint.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">compare_fits</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">exp</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">pool</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/forge_pool.html">forge_pool</a></span><span class="op">(</span>workers <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/on.exit.html" class="external-link">on.exit</a></span><span class="op">(</span><span class="fu"><a href="../reference/forge_pool.html">close_pool</a></span><span class="op">(</span><span class="va">pool</span><span class="op">)</span>, add <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cast_exp.html">cast_exp</a></span><span class="op">(</span><span class="fu"><a href="../reference/forge_analysis.html">forge_analysis</a></span><span class="op">(</span><span class="va">exp</span>, <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="../reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">plans</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    contrasts <span class="op">=</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="../reference/step_pca.html">step_pca</a></span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="../reference/step_dea_limma.html">step_dea_limma</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    omnibus <span class="op">=</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="../reference/step_pca.html">step_pca</a></span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="../reference/step_dea_anova.html">step_dea_anova</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">plans</span>, <span class="kw">function</span><span class="op">(</span><span class="va">bp</span><span class="op">)</span> <span class="fu"><a href="../reference/forge_analysis.html">forge_analysis</a></span><span class="op">(</span><span class="va">cleaned</span>, <span class="va">bp</span>, pool <span class="op">=</span> <span class="va">pool</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu">compare_fits</span><span class="op">(</span><span class="fu">glyexp</span><span class="fu">::</span><span class="va"><a href="https://glycoverse.github.io/glyexp/reference/real_experiment2.html" class="external-link">real_experiment2</a></span><span class="op">)</span></span></code></pre></div>
+<p>Workers load glysmith and glyexp while preprocessing runs in the main
+session. Subsequent calls reuse those R processes and their loaded
+packages. Both blueprints compute PCA independently. To reuse PCA across
+the two calls, create a single <code><a href="../reference/forge_cache.html">forge_cache()</a></code> before the
+loop and pass it to both calls with <code>cache = cache</code>.</p>
+<p>Omit <code>workers</code> when passing <code>pool</code> to use the
+available workers directly. To decide separately for each blueprint, use
+<code>forge_analysis(cleaned, bp, pool = pool, workers = "auto")</code>
+in the loop. An analysis that stays local leaves the pool available for
+the next call. If you create the pool interactively, call
+<code>close_pool(pool)</code> when you finish to free the workers and
+their memory. For a single run, <code>workers = 2</code> manages startup
+and cleanup automatically.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="select-variables-and-samples">Select variables and samples<a class="anchor" aria-label="anchor" href="#select-variables-and-samples"></a>
@@ -275,7 +609,7 @@ sample. Use <code><a href="../reference/step_filter_row.html">step_filter_row()<
 annotations and <code><a href="../reference/step_filter_col.html">step_filter_col()</a></code> to select samples by
 theirs. First inspect the available annotations and the values of
 interest.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">exp</span> <span class="op">&lt;-</span> <span class="fu">glyexp</span><span class="fu">::</span><span class="va"><a href="https://glycoverse.github.io/glyexp/reference/real_experiment2.html" class="external-link">real_experiment2</a></span></span>
 <span><span class="co">#&gt; Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by</span></span>
 <span><span class="co">#&gt; 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'</span></span>
@@ -292,7 +626,7 @@ samples from groups H or C. Start the route with <code>NULL</code> in
 the first argument. The pipe then supplies the first argument to the
 sample filter. Pass the experiment to <code><a href="../reference/forge_analysis.html">forge_analysis()</a></code> to
 apply both filters.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/step_filter_row.html">step_filter_row</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">glycan_structure</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="../reference/step_filter_col.html">step_filter_col</a></span><span class="op">(</span><span class="va">group</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"H"</span>, <span class="st">"C"</span><span class="op">)</span>, .drop_levels <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -313,7 +647,7 @@ conditions means both must be true. A missing condition result drops the
 entry. To select by ID, use <code>.variable</code> for row names or
 <code>.sample</code> for column names. For example, to keep the first
 five sample IDs that also belong to H, use the following route.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">exp</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="../reference/step_filter_col.html">step_filter_col</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="va">.sample</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">ids</span>, <span class="va">group</span> <span class="op">==</span> <span class="st">"H"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Blueprint</span> (root accepts exp)</span></span>
@@ -330,7 +664,8 @@ factor.</p>
 <div class="section level2">
 <h2 id="available-steps">Available steps<a class="anchor" aria-label="anchor" href="#available-steps"></a>
 </h2>
-<p>Here’s the full lineup of available step functions:</p>
+<p>The table lists each step and its input requirements. GP stands for
+glycoproteomics and G stands for glycomics.</p>
 <table class="table">
 <colgroup>
 <col width="15%">
@@ -448,6 +783,19 @@ abundance</td>
 <td align="center">GP</td>
 </tr>
 <tr class="odd">
+<td align="left"><code><a href="../reference/step_add_site_seq.html">step_add_site_seq()</a></code></td>
+<td align="left">Add sequence windows around glycosylation sites</td>
+<td align="center">No</td>
+<td align="center">GP</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_pseudo_glycome.html">step_pseudo_glycome()</a></code></td>
+<td align="left">Aggregate glycopeptides into a glycan abundance
+experiment</td>
+<td align="center">No</td>
+<td align="center">GP</td>
+</tr>
+<tr class="odd">
 <td align="left"><strong>Differential Analysis</strong></td>
 <td align="left"></td>
 <td align="center"></td>
@@ -492,83 +840,211 @@ test</td>
 <td align="center">GP/G</td>
 </tr>
 <tr class="even">
+<td align="left"><code><a href="../reference/step_dea_ancova.html">step_dea_ancova()</a></code></td>
+<td align="left">Test adjusted group effects and pairwise contrasts</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_linear_model.html">step_linear_model()</a></code></td>
+<td align="left">Fit a formula and test coefficients or named
+contrasts</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_set_test.html">step_set_test()</a></code></td>
+<td align="left">Test correlated or user-defined feature sets
+jointly</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_fold_change.html">step_fold_change()</a></code></td>
+<td align="left">Calculate pairwise log2 fold changes</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_dea_sam.html">step_dea_sam()</a></code></td>
+<td align="left">Run significance analysis of microarrays</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_dea_ebam.html">step_dea_ebam()</a></code></td>
+<td align="left">Run empirical Bayes analysis of microarrays</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_filter_calls.html">step_filter_calls()</a></code></td>
+<td align="left">Select features called by SAM or EBAM</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="odd">
 <td align="left"><strong>Visualization</strong></td>
 <td align="left"></td>
 <td align="center"></td>
 <td align="center"></td>
 </tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_bubble.html">step_bubble()</a></code></td>
+<td align="left">Display significance and effect sizes for a compatible
+fit</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
 <tr class="odd">
+<td align="left"><code><a href="../reference/step_plot_fuc_sia.html">step_plot_fuc_sia()</a></code></td>
+<td align="left">Summarize fucosylation and sialylation
+combinations</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_plot_n_glycan_profile.html">step_plot_n_glycan_profile()</a></code></td>
+<td align="left">Summarize N-glycan structural features</td>
+<td align="center">Yes</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_plot_o_glycan_profile.html">step_plot_o_glycan_profile()</a></code></td>
+<td align="left">Summarize O-GalNAc cores</td>
+<td align="center">Yes</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_plot_isomers_per_comp.html">step_plot_isomers_per_comp()</a></code></td>
+<td align="left">Count isomers per composition</td>
+<td align="center">Yes</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_plot_top_n_glycans.html">step_plot_top_n_glycans()</a></code></td>
+<td align="left">Plot the most frequent N-glycans at glycosylation
+sites</td>
+<td align="center">Yes</td>
+<td align="center">GP</td>
+</tr>
+<tr class="even">
 <td align="left"><code><a href="../reference/step_volcano.html">step_volcano()</a></code></td>
 <td align="left">Create volcano plot from DEA results</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_heatmap.html">step_heatmap()</a></code></td>
 <td align="left">Create heatmap plot</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_logo.html">step_logo()</a></code></td>
 <td align="left">Create logo plot for glycosylation sites</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_plot_glycosite_profile.html">step_plot_glycosite_profile()</a></code></td>
 <td align="left">Plot distinct glycans per site and glycosylation sites
 per protein</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_sig_boxplot.html">step_sig_boxplot()</a></code></td>
 <td align="left">Boxplots for significant variables from DEA</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_draw_glycans.html">step_draw_glycans()</a></code></td>
 <td align="left">Draw SNFG cartoons for all unique glycan
 structures</td>
 <td align="center">Yes</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><strong>Dimension Reduction</strong></td>
 <td align="left"></td>
 <td align="center"></td>
 <td align="center"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_pca.html">step_pca()</a></code></td>
 <td align="left">Principal Component Analysis</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_tsne.html">step_tsne()</a></code></td>
 <td align="left">t-SNE analysis</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_umap.html">step_umap()</a></code></td>
 <td align="left">UMAP analysis</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_plsda.html">step_plsda()</a></code></td>
 <td align="left">Partial Least Squares Discriminant Analysis</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_oplsda.html">step_oplsda()</a></code></td>
 <td align="left">Orthogonal Partial Least Squares Discriminant
 Analysis</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="even">
+<td align="left"><strong>Profiles and clustering</strong></td>
+<td align="left"></td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_pattern_hunter.html">step_pattern_hunter()</a></code></td>
+<td align="left">Find profiles correlated with a named group
+template</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_filter_pattern.html">step_filter_pattern()</a></code></td>
+<td align="left">Select features by correlation strength, sign and
+significance</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_kmeans.html">step_kmeans()</a></code></td>
+<td align="left">Cluster profiles by k-means</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_hclust.html">step_hclust()</a></code></td>
+<td align="left">Cluster profiles hierarchically at one or more
+cuts</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_som.html">step_som()</a></code></td>
+<td align="left">Fit a self-organizing map to abundance profiles</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_filter_cluster.html">step_filter_cluster()</a></code></td>
+<td align="left">Select samples or features by cluster or map unit</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
@@ -585,47 +1061,137 @@ Analysis</td>
 <td align="center">GP/G</td>
 </tr>
 <tr class="odd">
+<td align="left"><code><a href="../reference/step_enrich.html">step_enrich()</a></code></td>
+<td align="left">Run ORA or GSEA for proteins or individual glycan
+traits</td>
+<td align="center">No</td>
+<td align="center">GP</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_gsea_go.html">step_gsea_go()</a></code></td>
+<td align="left">Run GO GSEA</td>
+<td align="center">No</td>
+<td align="center">GP</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_gsea_kegg.html">step_gsea_kegg()</a></code></td>
+<td align="left">Run KEGG GSEA</td>
+<td align="center">No</td>
+<td align="center">GP</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_gsea_reactome.html">step_gsea_reactome()</a></code></td>
+<td align="left">Run Reactome GSEA</td>
+<td align="center">No</td>
+<td align="center">GP</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_gsea_ncg.html">step_gsea_ncg()</a></code></td>
+<td align="left">Run NCG GSEA</td>
+<td align="center">No</td>
+<td align="center">GP</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_gsea_wp.html">step_gsea_wp()</a></code></td>
+<td align="left">Run WikiPathways GSEA</td>
+<td align="center">No</td>
+<td align="center">GP</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_gsea_do.html">step_gsea_do()</a></code></td>
+<td align="left">Run Disease Ontology GSEA</td>
+<td align="center">No</td>
+<td align="center">GP</td>
+</tr>
+<tr class="even">
 <td align="left"><code><a href="../reference/step_sig_enrich_go.html">step_sig_enrich_go()</a></code></td>
 <td align="left">GO enrichment analysis on DE variables</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_sig_enrich_kegg.html">step_sig_enrich_kegg()</a></code></td>
 <td align="left">KEGG enrichment analysis on DE variables</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_sig_enrich_reactome.html">step_sig_enrich_reactome()</a></code></td>
 <td align="left">Reactome enrichment analysis on DE variables</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_sig_enrich_ncg.html">step_sig_enrich_ncg()</a></code></td>
 <td align="left">NCG enrichment analysis on DE variables</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/step_sig_enrich_wp.html">step_sig_enrich_wp()</a></code></td>
 <td align="left">WikiPathways enrichment analysis on DE variables</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/step_sig_enrich_do.html">step_sig_enrich_do()</a></code></td>
 <td align="left">Disease Ontology enrichment analysis on DE
 variables</td>
 <td align="center">No</td>
 <td align="center">GP</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><strong>Advanced Analysis</strong></td>
 <td align="left"></td>
 <td align="center"></td>
 <td align="center"></td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_enhance_composition.html">step_enhance_composition()</a></code></td>
+<td align="left">Refine generic compositions using database
+candidates</td>
+<td align="center">No</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_enhance_structure.html">step_enhance_structure()</a></code></td>
+<td align="left">Refine incomplete structures using database
+candidates</td>
+<td align="center">Yes</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_add_meta_properties.html">step_add_meta_properties()</a></code></td>
+<td align="left">Append structural attributes without aggregating
+abundances</td>
+<td align="center">Yes</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_filter_structure.html">step_filter_structure()</a></code></td>
+<td align="left">Retain or exclude glycans using a glyrex pattern</td>
+<td align="center">Yes</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_annotate_glytoucan.html">step_annotate_glytoucan()</a></code></td>
+<td align="left">Look up GlyTouCan accessions</td>
+<td align="center">Yes</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/step_product_substrate_ratio.html">step_product_substrate_ratio()</a></code></td>
+<td align="left">Compute product-to-substrate abundance ratios for
+selected enzymes</td>
+<td align="center">Yes</td>
+<td align="center">GP/G</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/step_biosynthesis_network.html">step_biosynthesis_network()</a></code></td>
+<td align="left">Build one directed network across all input
+structures</td>
+<td align="center">Yes</td>
+<td align="center">GP/G</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/step_infer_structure.html">step_infer_structure()</a></code></td>
@@ -659,7 +1225,8 @@ variables</td>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="../reference/step_roc.html">step_roc()</a></code></td>
-<td align="left">ROC analysis for biomarker discovery</td>
+<td align="left">Plot ROC curves or ranked AUC estimates with confidence
+intervals</td>
 <td align="center">No</td>
 <td align="center">GP/G</td>
 </tr>
@@ -677,7 +1244,6 @@ variables</td>
 </tr>
 </tbody>
 </table>
-<p><em>GP: glycoproteomics, G: glycomics</em></p>
 </div>
 <div class="section level2">
 <h2 id="choose-individual-preprocessing-operations">Choose individual preprocessing operations<a class="anchor" aria-label="anchor" href="#choose-individual-preprocessing-operations"></a>
@@ -688,7 +1254,7 @@ directly in the blueprint. For example, when zeros encode missing
 measurements, you can filter by missingness within each group, impute
 the retained features, and normalize each sample to its total
 abundance.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/step_zero_to_na.html">step_zero_to_na</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/step_remove.html">step_remove</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"rare"</span>, prop <span class="op">=</span> <span class="fl">0.5</span>, by <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -703,6 +1269,13 @@ selection within a single operation, such as imputation. For an explicit
 method, use the options listed for that method in the step help. For
 example, <code>step_impute(method = "fw_knn", k = 3)</code> calls
 <code><a href="https://glycoverse.github.io/glyclean/reference/impute_fw_knn.html" class="external-link">glyclean::impute_fw_knn()</a></code> with three neighbors.</p>
+<p>Use
+<code>step_impute(method = "dreamai", dreamai_methods = c("KNN", "MissForest"))</code>
+when the separate DreamAI backend is already installed. Check
+dependencies with <code>check_glysmith_deps(bp, action = "note")</code>
+for the blueprint you plan to run. Glysmith never installs DreamAI. To
+customize a missingness heatmap, use
+<code>step_plot_qc(method = "missing_heatmap", show_colnames = FALSE)</code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -103,9 +103,9 @@ Open `report.html` from your analysis directory in your browser.
 
 To run a custom analysis, pass a blueprint to
 [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md).
-Here one limma fit supplies both the volcano plot and the filter for the
-heatmap. Use exact argument names for analysis options, such as
-`show_rownames`.
+Here a single limma fit supplies a volcano plot, a bubble plot and a
+filter for the heatmap. Use exact argument names for analysis options,
+such as `show_rownames`.
 
 ``` r
 
@@ -114,8 +114,25 @@ bp <- blueprint(
   step_dea_limma() |>
   fork(
     step_volcano(),
+    step_bubble(),
     step_filter_sig_vars() |> step_heatmap(show_rownames = TRUE)
   )
 )
 result <- forge_analysis(exp, blueprint = bp)
 ```
+
+With annotated glycan structures, you can build one biosynthesis network
+across the whole experiment. The graph includes shared intermediates.
+The feature table maps each input row to its target node.
+
+``` r
+
+bp <- blueprint(step_biosynthesis_network())
+network <- forge_analysis(glyexp::real_experiment2, bp)
+graph <- cast_data(network, "node_1__biosynthesis_network")
+features <- cast_table(network, "node_1__biosynthesis_features")
+```
+
+See the [blueprint
+guide](https://glycoverse.github.io/glysmith/articles/blueprint.html)
+for model selection, clustering and enrichment by glycan trait.

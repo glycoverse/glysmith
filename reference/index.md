@@ -17,6 +17,12 @@
   : Check glysmith dependencies for a blueprint
 - [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md)
   : Perform the Whole Analysis Pipeline
+- [`forge_cache()`](https://glycoverse.github.io/glysmith/reference/forge_cache.md)
+  [`clear_cache()`](https://glycoverse.github.io/glysmith/reference/forge_cache.md)
+  : Reuse unchanged steps across blueprint runs
+- [`forge_pool()`](https://glycoverse.github.io/glysmith/reference/forge_pool.md)
+  [`close_pool()`](https://glycoverse.github.io/glysmith/reference/forge_pool.md)
+  : Reuse local R workers across analyses
 - [`fork()`](https://glycoverse.github.io/glysmith/reference/fork.md) :
   Fan out from the current blueprint output
 - [`inquire_blueprint()`](https://glycoverse.github.io/glysmith/reference/inquire_blueprint.md)
@@ -27,10 +33,20 @@
   : Render a HTML Report for GlySmith Results
 - [`quench_result()`](https://glycoverse.github.io/glysmith/reference/quench_result.md)
   : Save GlySmith Result
+- [`step_add_meta_properties()`](https://glycoverse.github.io/glysmith/reference/step_add_meta_properties.md)
+  : Add structural properties to variable annotations
+- [`step_add_site_seq()`](https://glycoverse.github.io/glysmith/reference/step_add_site_seq.md)
+  : Annotate the sequence surrounding each glycosylation site
 - [`step_adjust_protein()`](https://glycoverse.github.io/glysmith/reference/step_adjust_protein.md)
   : Step: Adjust Protein Abundance
 - [`step_aggregate()`](https://glycoverse.github.io/glysmith/reference/step_aggregate.md)
   : Aggregate abundances by glycan or glycopeptide identifier
+- [`step_annotate_glytoucan()`](https://glycoverse.github.io/glysmith/reference/step_annotate_glytoucan.md)
+  : Add GlyTouCan accessions from a local structure lookup
+- [`step_biosynthesis_network()`](https://glycoverse.github.io/glysmith/reference/step_biosynthesis_network.md)
+  : Reconstruct one biosynthesis network across all input glycans
+- [`step_bubble()`](https://glycoverse.github.io/glysmith/reference/step_bubble.md)
+  : Plot effect size and significance from a fitted analysis
 - [`step_coda()`](https://glycoverse.github.io/glysmith/reference/step_coda.md)
   : Compositional data transformation
 - [`step_correct_batch_effect()`](https://glycoverse.github.io/glysmith/reference/step_correct_batch_effect.md)
@@ -39,12 +55,18 @@
   : Step: Correlation Analysis
 - [`step_cox()`](https://glycoverse.github.io/glysmith/reference/step_cox.md)
   : Step: Cox Proportional Hazards Model
+- [`step_dea_ancova()`](https://glycoverse.github.io/glysmith/reference/step_dea_ancova.md)
+  : Differential analysis using ANCOVA
 - [`step_dea_anova()`](https://glycoverse.github.io/glysmith/reference/step_dea_anova.md)
   : Differential analysis using ANOVA
+- [`step_dea_ebam()`](https://glycoverse.github.io/glysmith/reference/step_dea_ebam.md)
+  : Compare two independent groups with EBAM
 - [`step_dea_kruskal()`](https://glycoverse.github.io/glysmith/reference/step_dea_kruskal.md)
   : Differential analysis using the Kruskal-Wallis test
 - [`step_dea_limma()`](https://glycoverse.github.io/glysmith/reference/step_dea_limma.md)
   : Differential analysis using limma
+- [`step_dea_sam()`](https://glycoverse.github.io/glysmith/reference/step_dea_sam.md)
+  : Compare two independent groups with SAM
 - [`step_dea_ttest()`](https://glycoverse.github.io/glysmith/reference/step_dea_ttest.md)
   : Differential analysis using a t-test
 - [`step_dea_wilcox()`](https://glycoverse.github.io/glysmith/reference/step_dea_wilcox.md)
@@ -55,12 +77,42 @@
   : Test for batch effects in each feature
 - [`step_draw_glycans()`](https://glycoverse.github.io/glysmith/reference/step_draw_glycans.md)
   : Step: Draw Glycan Structures
+- [`step_enhance_composition()`](https://glycoverse.github.io/glysmith/reference/step_enhance_composition.md)
+  : Refine generic glycan compositions
+- [`step_enhance_structure()`](https://glycoverse.github.io/glysmith/reference/step_enhance_structure.md)
+  : Refine glycan structures with database candidates
+- [`step_enrich()`](https://glycoverse.github.io/glysmith/reference/step_enrich.md)
+  : Enrich proteins or glycan traits by ORA or GSEA
+- [`step_filter_calls()`](https://glycoverse.github.io/glysmith/reference/step_filter_calls.md)
+  : Retain features called by SAM or EBAM
+- [`step_filter_cluster()`](https://glycoverse.github.io/glysmith/reference/step_filter_cluster.md)
+  : Retain selected clusters or map units
 - [`step_filter_col()`](https://glycoverse.github.io/glysmith/reference/step_filter_col.md)
   : Filter experiment samples by column annotations
+- [`step_filter_pattern()`](https://glycoverse.github.io/glysmith/reference/step_filter_pattern.md)
+  : Select features by template correlation
 - [`step_filter_row()`](https://glycoverse.github.io/glysmith/reference/step_filter_row.md)
   : Filter experiment variables by row annotations
 - [`step_filter_sig_vars()`](https://glycoverse.github.io/glysmith/reference/step_filter_sig_vars.md)
   : Filter the experiment used for a differential fit
+- [`step_filter_structure()`](https://glycoverse.github.io/glysmith/reference/step_filter_structure.md)
+  : Filter rows by a structural glycan pattern
+- [`step_fold_change()`](https://glycoverse.github.io/glysmith/reference/step_fold_change.md)
+  : Calculate pairwise abundance fold changes
+- [`step_gsea_do()`](https://glycoverse.github.io/glysmith/reference/step_gsea_do.md)
+  : Gene set enrichment analysis with DO
+- [`step_gsea_go()`](https://glycoverse.github.io/glysmith/reference/step_gsea_go.md)
+  : Gene set enrichment analysis with GO
+- [`step_gsea_kegg()`](https://glycoverse.github.io/glysmith/reference/step_gsea_kegg.md)
+  : Gene set enrichment analysis with KEGG
+- [`step_gsea_ncg()`](https://glycoverse.github.io/glysmith/reference/step_gsea_ncg.md)
+  : Gene set enrichment analysis with NCG
+- [`step_gsea_reactome()`](https://glycoverse.github.io/glysmith/reference/step_gsea_reactome.md)
+  : Gene set enrichment analysis with Reactome
+- [`step_gsea_wp()`](https://glycoverse.github.io/glysmith/reference/step_gsea_wp.md)
+  : Gene set enrichment analysis with WikiPathways
+- [`step_hclust()`](https://glycoverse.github.io/glysmith/reference/step_hclust.md)
+  : Cluster abundance profiles hierarchically
 - [`step_heatmap()`](https://glycoverse.github.io/glysmith/reference/step_heatmap.md)
   : Step: Heatmap
 - [`step_ident_overview()`](https://glycoverse.github.io/glysmith/reference/step_ident_overview.md)
@@ -69,6 +121,10 @@
   : Impute missing abundances
 - [`step_infer_structure()`](https://glycoverse.github.io/glysmith/reference/step_infer_structure.md)
   : Step: Infer Glycan Structures
+- [`step_kmeans()`](https://glycoverse.github.io/glysmith/reference/step_kmeans.md)
+  : Cluster abundance profiles with k-means
+- [`step_linear_model()`](https://glycoverse.github.io/glysmith/reference/step_linear_model.md)
+  : Fit a formula-based linear model
 - [`step_logo()`](https://glycoverse.github.io/glysmith/reference/step_logo.md)
   : Step: Logo Plot
 - [`step_normalize()`](https://glycoverse.github.io/glysmith/reference/step_normalize.md)
@@ -76,6 +132,8 @@
 - [`step_oplsda()`](https://glycoverse.github.io/glysmith/reference/step_oplsda.md)
   : Step: Orthogonal Partial Least Squares Discriminant Analysis
   (OPLS-DA)
+- [`step_pattern_hunter()`](https://glycoverse.github.io/glysmith/reference/step_pattern_hunter.md)
+  : Find abundance profiles that follow a group template
 - [`step_pca()`](https://glycoverse.github.io/glysmith/reference/step_pca.md)
   : Step: Principal Component Analysis (PCA)
 - [`step_plot_fuc_sia()`](https://glycoverse.github.io/glysmith/reference/step_plot_fuc_sia.md)
@@ -96,6 +154,10 @@
   : Step: Partial Least Squares Discriminant Analysis (PLS-DA)
 - [`step_preprocess()`](https://glycoverse.github.io/glysmith/reference/step_preprocess.md)
   : Step: Preprocessing
+- [`step_product_substrate_ratio()`](https://glycoverse.github.io/glysmith/reference/step_product_substrate_ratio.md)
+  : Calculate enzyme product-to-substrate abundance ratios
+- [`step_pseudo_glycome()`](https://glycoverse.github.io/glysmith/reference/step_pseudo_glycome.md)
+  : Aggregate glycoproteomic measurements into a pseudo-glycome
 - [`step_quantify_branch_motifs()`](https://glycoverse.github.io/glysmith/reference/step_quantify_branch_motifs.md)
   : Step: Quantify Branch Motifs
 - [`step_quantify_dynamic_motifs()`](https://glycoverse.github.io/glysmith/reference/step_quantify_dynamic_motifs.md)
@@ -106,22 +168,24 @@
   : Filter features by abundance or missingness
 - [`step_roc()`](https://glycoverse.github.io/glysmith/reference/step_roc.md)
   : Step: ROC Analysis
+- [`step_set_test()`](https://glycoverse.github.io/glysmith/reference/step_set_test.md)
+  : Test correlated sets of variables
 - [`step_sig_boxplot()`](https://glycoverse.github.io/glysmith/reference/step_sig_boxplot.md)
   : Step: Significant Variables Boxplot
 - [`step_sig_enrich_do()`](https://glycoverse.github.io/glysmith/reference/step_sig_enrich_do.md)
-  : Step: DO Enrichment Analysis on Differentially Expressed Variables
+  : Over-representation analysis with DO
 - [`step_sig_enrich_go()`](https://glycoverse.github.io/glysmith/reference/step_sig_enrich_go.md)
-  : Step: GO Enrichment Analysis on Differentially Expressed Variables
+  : Over-representation analysis with GO
 - [`step_sig_enrich_kegg()`](https://glycoverse.github.io/glysmith/reference/step_sig_enrich_kegg.md)
-  : Step: KEGG Enrichment Analysis on Differentially Expressed Variables
+  : Over-representation analysis with KEGG
 - [`step_sig_enrich_ncg()`](https://glycoverse.github.io/glysmith/reference/step_sig_enrich_ncg.md)
-  : Step: NCG Enrichment Analysis on Differentially Expressed Variables
+  : Over-representation analysis with NCG
 - [`step_sig_enrich_reactome()`](https://glycoverse.github.io/glysmith/reference/step_sig_enrich_reactome.md)
-  : Step: Reactome Enrichment Analysis on Differentially Expressed
-  Variables
+  : Over-representation analysis with Reactome
 - [`step_sig_enrich_wp()`](https://glycoverse.github.io/glysmith/reference/step_sig_enrich_wp.md)
-  : Step: WikiPathways Enrichment Analysis on Differentially Expressed
-  Variables
+  : Over-representation analysis with WikiPathways
+- [`step_som()`](https://glycoverse.github.io/glysmith/reference/step_som.md)
+  : Map profiles to a self-organizing grid
 - [`step_transform_log()`](https://glycoverse.github.io/glysmith/reference/step_transform_log.md)
   : Log-transform abundances
 - [`step_tsne()`](https://glycoverse.github.io/glysmith/reference/step_tsne.md)

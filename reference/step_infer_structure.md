@@ -18,7 +18,8 @@ step_infer_structure(
   species = NULL,
   structure_level = "topological",
   mono_range = NULL,
-  mono_type = "concrete"
+  mono_type = "concrete",
+  glycan_type = NULL
 )
 ```
 
@@ -65,6 +66,11 @@ step_infer_structure(
   Either "generic" or "concrete". Default is "concrete". See
   [`glyrepr::get_mono_type()`](https://glycoverse.github.io/glyrepr/reference/get_mono_type.html)
   for details.
+
+- glycan_type:
+
+  Restrict the database by glycan type. When omitted, use the input
+  glycan type. Supply `NULL` explicitly to search all types.
 
 ## Value
 

@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">glysmith</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.16.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,17 +120,25 @@
 <p>Open <code>report.html</code> from your analysis directory in your browser.</p>
 <p><img src="reference/figures/report.png"></p>
 <p><em>The report shown above was generated with <code>use_ai = TRUE</code>.</em></p>
-<p>To run a custom analysis, pass a blueprint to <code><a href="reference/forge_analysis.html">forge_analysis()</a></code>. Here one limma fit supplies both the volcano plot and the filter for the heatmap. Use exact argument names for analysis options, such as <code>show_rownames</code>.</p>
+<p>To run a custom analysis, pass a blueprint to <code><a href="reference/forge_analysis.html">forge_analysis()</a></code>. Here a single limma fit supplies a volcano plot, a bubble plot and a filter for the heatmap. Use exact argument names for analysis options, such as <code>show_rownames</code>.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/blueprint.html">blueprint</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="reference/step_preprocess.html">step_preprocess</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/step_dea_limma.html">step_dea_limma</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/fork.html">fork</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="reference/step_volcano.html">step_volcano</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="reference/step_bubble.html">step_bubble</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="reference/step_filter_sig_vars.html">step_filter_sig_vars</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="reference/step_heatmap.html">step_heatmap</a></span><span class="op">(</span>show_rownames <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/forge_analysis.html">forge_analysis</a></span><span class="op">(</span><span class="va">exp</span>, blueprint <span class="op">=</span> <span class="va">bp</span><span class="op">)</span></span></code></pre></div>
+<p>With annotated glycan structures, you can build one biosynthesis network across the whole experiment. The graph includes shared intermediates. The feature table maps each input row to its target node.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/blueprint.html">blueprint</a></span><span class="op">(</span><span class="fu"><a href="reference/step_biosynthesis_network.html">step_biosynthesis_network</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">network</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/forge_analysis.html">forge_analysis</a></span><span class="op">(</span><span class="fu">glyexp</span><span class="fu">::</span><span class="va"><a href="https://glycoverse.github.io/glyexp/reference/real_experiment2.html" class="external-link">real_experiment2</a></span>, <span class="va">bp</span><span class="op">)</span></span>
+<span><span class="va">graph</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cast_exp.html">cast_data</a></span><span class="op">(</span><span class="va">network</span>, <span class="st">"node_1__biosynthesis_network"</span><span class="op">)</span></span>
+<span><span class="va">features</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cast_exp.html">cast_table</a></span><span class="op">(</span><span class="va">network</span>, <span class="st">"node_1__biosynthesis_features"</span><span class="op">)</span></span></code></pre></div>
+<p>See the <a href="https://glycoverse.github.io/glysmith/articles/blueprint.html">blueprint guide</a> for model selection, clustering and enrichment by glycan trait.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="license">

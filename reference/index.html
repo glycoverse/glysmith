@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">glysmith</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.16.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,6 +89,20 @@
 
         <dt>
 
+          <code><a href="forge_cache.html">forge_cache()</a></code> <code><a href="forge_cache.html">clear_cache()</a></code>
+
+        </dt>
+        <dd>Reuse unchanged steps across blueprint runs</dd>
+
+        <dt>
+
+          <code><a href="forge_pool.html">forge_pool()</a></code> <code><a href="forge_pool.html">close_pool()</a></code>
+
+        </dt>
+        <dd>Reuse local R workers across analyses</dd>
+
+        <dt>
+
           <code><a href="fork.html">fork()</a></code>
 
         </dt>
@@ -124,6 +138,20 @@
 
         <dt>
 
+          <code><a href="step_add_meta_properties.html">step_add_meta_properties()</a></code>
+
+        </dt>
+        <dd>Add structural properties to variable annotations</dd>
+
+        <dt>
+
+          <code><a href="step_add_site_seq.html">step_add_site_seq()</a></code>
+
+        </dt>
+        <dd>Annotate the sequence surrounding each glycosylation site</dd>
+
+        <dt>
+
           <code><a href="step_adjust_protein.html">step_adjust_protein()</a></code>
 
         </dt>
@@ -135,6 +163,27 @@
 
         </dt>
         <dd>Aggregate abundances by glycan or glycopeptide identifier</dd>
+
+        <dt>
+
+          <code><a href="step_annotate_glytoucan.html">step_annotate_glytoucan()</a></code>
+
+        </dt>
+        <dd>Add GlyTouCan accessions from a local structure lookup</dd>
+
+        <dt>
+
+          <code><a href="step_biosynthesis_network.html">step_biosynthesis_network()</a></code>
+
+        </dt>
+        <dd>Reconstruct one biosynthesis network across all input glycans</dd>
+
+        <dt>
+
+          <code><a href="step_bubble.html">step_bubble()</a></code>
+
+        </dt>
+        <dd>Plot effect size and significance from a fitted analysis</dd>
 
         <dt>
 
@@ -166,10 +215,24 @@
 
         <dt>
 
+          <code><a href="step_dea_ancova.html">step_dea_ancova()</a></code>
+
+        </dt>
+        <dd>Differential analysis using ANCOVA</dd>
+
+        <dt>
+
           <code><a href="step_dea_anova.html">step_dea_anova()</a></code>
 
         </dt>
         <dd>Differential analysis using ANOVA</dd>
+
+        <dt>
+
+          <code><a href="step_dea_ebam.html">step_dea_ebam()</a></code>
+
+        </dt>
+        <dd>Compare two independent groups with EBAM</dd>
 
         <dt>
 
@@ -184,6 +247,13 @@
 
         </dt>
         <dd>Differential analysis using limma</dd>
+
+        <dt>
+
+          <code><a href="step_dea_sam.html">step_dea_sam()</a></code>
+
+        </dt>
+        <dd>Compare two independent groups with SAM</dd>
 
         <dt>
 
@@ -222,10 +292,52 @@
 
         <dt>
 
+          <code><a href="step_enhance_composition.html">step_enhance_composition()</a></code>
+
+        </dt>
+        <dd>Refine generic glycan compositions</dd>
+
+        <dt>
+
+          <code><a href="step_enhance_structure.html">step_enhance_structure()</a></code>
+
+        </dt>
+        <dd>Refine glycan structures with database candidates</dd>
+
+        <dt>
+
+          <code><a href="step_enrich.html">step_enrich()</a></code>
+
+        </dt>
+        <dd>Enrich proteins or glycan traits by ORA or GSEA</dd>
+
+        <dt>
+
+          <code><a href="step_filter_calls.html">step_filter_calls()</a></code>
+
+        </dt>
+        <dd>Retain features called by SAM or EBAM</dd>
+
+        <dt>
+
+          <code><a href="step_filter_cluster.html">step_filter_cluster()</a></code>
+
+        </dt>
+        <dd>Retain selected clusters or map units</dd>
+
+        <dt>
+
           <code><a href="step_filter_col.html">step_filter_col()</a></code>
 
         </dt>
         <dd>Filter experiment samples by column annotations</dd>
+
+        <dt>
+
+          <code><a href="step_filter_pattern.html">step_filter_pattern()</a></code>
+
+        </dt>
+        <dd>Select features by template correlation</dd>
 
         <dt>
 
@@ -240,6 +352,69 @@
 
         </dt>
         <dd>Filter the experiment used for a differential fit</dd>
+
+        <dt>
+
+          <code><a href="step_filter_structure.html">step_filter_structure()</a></code>
+
+        </dt>
+        <dd>Filter rows by a structural glycan pattern</dd>
+
+        <dt>
+
+          <code><a href="step_fold_change.html">step_fold_change()</a></code>
+
+        </dt>
+        <dd>Calculate pairwise abundance fold changes</dd>
+
+        <dt>
+
+          <code><a href="step_gsea_do.html">step_gsea_do()</a></code>
+
+        </dt>
+        <dd>Gene set enrichment analysis with DO</dd>
+
+        <dt>
+
+          <code><a href="step_gsea_go.html">step_gsea_go()</a></code>
+
+        </dt>
+        <dd>Gene set enrichment analysis with GO</dd>
+
+        <dt>
+
+          <code><a href="step_gsea_kegg.html">step_gsea_kegg()</a></code>
+
+        </dt>
+        <dd>Gene set enrichment analysis with KEGG</dd>
+
+        <dt>
+
+          <code><a href="step_gsea_ncg.html">step_gsea_ncg()</a></code>
+
+        </dt>
+        <dd>Gene set enrichment analysis with NCG</dd>
+
+        <dt>
+
+          <code><a href="step_gsea_reactome.html">step_gsea_reactome()</a></code>
+
+        </dt>
+        <dd>Gene set enrichment analysis with Reactome</dd>
+
+        <dt>
+
+          <code><a href="step_gsea_wp.html">step_gsea_wp()</a></code>
+
+        </dt>
+        <dd>Gene set enrichment analysis with WikiPathways</dd>
+
+        <dt>
+
+          <code><a href="step_hclust.html">step_hclust()</a></code>
+
+        </dt>
+        <dd>Cluster abundance profiles hierarchically</dd>
 
         <dt>
 
@@ -271,6 +446,20 @@
 
         <dt>
 
+          <code><a href="step_kmeans.html">step_kmeans()</a></code>
+
+        </dt>
+        <dd>Cluster abundance profiles with k-means</dd>
+
+        <dt>
+
+          <code><a href="step_linear_model.html">step_linear_model()</a></code>
+
+        </dt>
+        <dd>Fit a formula-based linear model</dd>
+
+        <dt>
+
           <code><a href="step_logo.html">step_logo()</a></code>
 
         </dt>
@@ -289,6 +478,13 @@
 
         </dt>
         <dd>Step: Orthogonal Partial Least Squares Discriminant Analysis (OPLS-DA)</dd>
+
+        <dt>
+
+          <code><a href="step_pattern_hunter.html">step_pattern_hunter()</a></code>
+
+        </dt>
+        <dd>Find abundance profiles that follow a group template</dd>
 
         <dt>
 
@@ -362,6 +558,20 @@
 
         <dt>
 
+          <code><a href="step_product_substrate_ratio.html">step_product_substrate_ratio()</a></code>
+
+        </dt>
+        <dd>Calculate enzyme product-to-substrate abundance ratios</dd>
+
+        <dt>
+
+          <code><a href="step_pseudo_glycome.html">step_pseudo_glycome()</a></code>
+
+        </dt>
+        <dd>Aggregate glycoproteomic measurements into a pseudo-glycome</dd>
+
+        <dt>
+
           <code><a href="step_quantify_branch_motifs.html">step_quantify_branch_motifs()</a></code>
 
         </dt>
@@ -397,6 +607,13 @@
 
         <dt>
 
+          <code><a href="step_set_test.html">step_set_test()</a></code>
+
+        </dt>
+        <dd>Test correlated sets of variables</dd>
+
+        <dt>
+
           <code><a href="step_sig_boxplot.html">step_sig_boxplot()</a></code>
 
         </dt>
@@ -407,42 +624,49 @@
           <code><a href="step_sig_enrich_do.html">step_sig_enrich_do()</a></code>
 
         </dt>
-        <dd>Step: DO Enrichment Analysis on Differentially Expressed Variables</dd>
+        <dd>Over-representation analysis with DO</dd>
 
         <dt>
 
           <code><a href="step_sig_enrich_go.html">step_sig_enrich_go()</a></code>
 
         </dt>
-        <dd>Step: GO Enrichment Analysis on Differentially Expressed Variables</dd>
+        <dd>Over-representation analysis with GO</dd>
 
         <dt>
 
           <code><a href="step_sig_enrich_kegg.html">step_sig_enrich_kegg()</a></code>
 
         </dt>
-        <dd>Step: KEGG Enrichment Analysis on Differentially Expressed Variables</dd>
+        <dd>Over-representation analysis with KEGG</dd>
 
         <dt>
 
           <code><a href="step_sig_enrich_ncg.html">step_sig_enrich_ncg()</a></code>
 
         </dt>
-        <dd>Step: NCG Enrichment Analysis on Differentially Expressed Variables</dd>
+        <dd>Over-representation analysis with NCG</dd>
 
         <dt>
 
           <code><a href="step_sig_enrich_reactome.html">step_sig_enrich_reactome()</a></code>
 
         </dt>
-        <dd>Step: Reactome Enrichment Analysis on Differentially Expressed Variables</dd>
+        <dd>Over-representation analysis with Reactome</dd>
 
         <dt>
 
           <code><a href="step_sig_enrich_wp.html">step_sig_enrich_wp()</a></code>
 
         </dt>
-        <dd>Step: WikiPathways Enrichment Analysis on Differentially Expressed Variables</dd>
+        <dd>Over-representation analysis with WikiPathways</dd>
+
+        <dt>
+
+          <code><a href="step_som.html">step_som()</a></code>
+
+        </dt>
+        <dd>Map profiles to a self-organizing grid</dd>
 
         <dt>
 

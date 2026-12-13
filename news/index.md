@@ -1,5 +1,156 @@
 # Changelog
 
+## glysmith 0.16.0
+
+### Dependencies
+
+- glysmith now requires glyexp 0.21.0 or later and dplyr 1.1.1 or later.
+  For plotting steps that use glyvis, install glyvis 0.11.0 or later.
+  (#59, \#61)
+
+### Blueprint execution
+
+- [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md)
+  now runs independent steps in parallel when `workers` is greater than
+  one and keeps results in blueprint order. (#57)
+- `forge_analysis(workers = "auto")` uses recent step timings and
+  available resources to choose between local execution and up to four
+  workers, including in a reusable pool. Inspect `result$meta$execution`
+  for the decision and estimated savings. (#57)
+- [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md)
+  gains an optional `on_progress` callback that reports each blueprint
+  step as it starts and finishes. (#55)
+- [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md)
+  can reuse successful steps from the previous run when you pass the
+  same
+  [`forge_cache()`](https://glycoverse.github.io/glysmith/reference/forge_cache.md)
+  object to `cache`. Edit a plot without refitting the model, and use
+  [`clear_cache()`](https://glycoverse.github.io/glysmith/reference/forge_cache.md)
+  to release the stored results. (#58)
+- [`forge_pool()`](https://glycoverse.github.io/glysmith/reference/forge_pool.md)
+  and
+  [`close_pool()`](https://glycoverse.github.io/glysmith/reference/forge_pool.md)
+  let you reuse local workers across calls to
+  [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md)
+  with the new `pool` argument. (#57)
+
+### Glycan annotation and processing
+
+- New
+  [`step_add_meta_properties()`](https://glycoverse.github.io/glysmith/reference/step_add_meta_properties.md),
+  [`step_filter_structure()`](https://glycoverse.github.io/glysmith/reference/step_filter_structure.md),
+  [`step_annotate_glytoucan()`](https://glycoverse.github.io/glysmith/reference/step_annotate_glytoucan.md)
+  and
+  [`step_add_site_seq()`](https://glycoverse.github.io/glysmith/reference/step_add_site_seq.md)
+  add annotations or select features by a structural pattern. (#59)
+- New
+  [`step_biosynthesis_network()`](https://glycoverse.github.io/glysmith/reference/step_biosynthesis_network.md)
+  builds one directed graph across all input glycans, with tables for
+  targets, intermediates, reactions and input features. (#59)
+- New
+  [`step_enhance_structure()`](https://glycoverse.github.io/glysmith/reference/step_enhance_structure.md)
+  and
+  [`step_enhance_composition()`](https://glycoverse.github.io/glysmith/reference/step_enhance_composition.md)
+  record database candidates and keep unmatched annotations. Use
+  `glycan_type` in
+  [`step_infer_structure()`](https://glycoverse.github.io/glysmith/reference/step_infer_structure.md)
+  to override the experiment’s type filter. (#59)
+- `step_impute(method = "dreamai")` uses glyclean’s DreamAI interface
+  when the separate backend is already installed. (#59)
+- New
+  [`step_pseudo_glycome()`](https://glycoverse.github.io/glysmith/reference/step_pseudo_glycome.md)
+  aggregates glycopeptide measurements into a glycome. New
+  [`step_product_substrate_ratio()`](https://glycoverse.github.io/glysmith/reference/step_product_substrate_ratio.md)
+  computes enzyme-specific abundance ratios for downstream analysis.
+  (#59)
+
+### Statistics and enrichment
+
+- New
+  [`step_dea_ancova()`](https://glycoverse.github.io/glysmith/reference/step_dea_ancova.md),
+  [`step_linear_model()`](https://glycoverse.github.io/glysmith/reference/step_linear_model.md),
+  [`step_fold_change()`](https://glycoverse.github.io/glysmith/reference/step_fold_change.md)
+  and
+  [`step_set_test()`](https://glycoverse.github.io/glysmith/reference/step_set_test.md)
+  support adjusted group tests, model coefficients, pairwise changes and
+  joint tests of correlated features. Select a model coefficient or
+  contrast with `step_filter_sig_vars(term = "age")`. (#59)
+- New
+  [`step_dea_sam()`](https://glycoverse.github.io/glysmith/reference/step_dea_sam.md)
+  and
+  [`step_dea_ebam()`](https://glycoverse.github.io/glysmith/reference/step_dea_ebam.md)
+  report permutation results. Use
+  [`step_filter_calls()`](https://glycoverse.github.io/glysmith/reference/step_filter_calls.md)
+  to select a fitted threshold or apply a SAM q-value cutoff. (#59)
+- New
+  [`step_enrich()`](https://glycoverse.github.io/glysmith/reference/step_enrich.md)
+  and six `step_gsea_*()` shortcuts support ranked enrichment. These and
+  the existing `step_sig_enrich_*()` steps can analyze proteins
+  separately by glycan trait with `scope = "glycan_trait"` and `by`.
+  (#59)
+- New
+  [`step_kmeans()`](https://glycoverse.github.io/glysmith/reference/step_kmeans.md),
+  [`step_hclust()`](https://glycoverse.github.io/glysmith/reference/step_hclust.md)
+  and
+  [`step_som()`](https://glycoverse.github.io/glysmith/reference/step_som.md)
+  cluster variables or samples. Use
+  [`step_filter_cluster()`](https://glycoverse.github.io/glysmith/reference/step_filter_cluster.md)
+  to retain selected clusters or map units. (#59)
+- New
+  [`step_pattern_hunter()`](https://glycoverse.github.io/glysmith/reference/step_pattern_hunter.md)
+  finds profiles that follow a group template. Use
+  [`step_filter_pattern()`](https://glycoverse.github.io/glysmith/reference/step_filter_pattern.md)
+  to select by strength, direction and significance. (#59)
+
+### Plots and reports
+
+- Heatmaps, correlation matrices, bubble plots, ROC plots, O-GalNAc
+  profiles and top-ten glycan rankings expand the default export page to
+  fit labels and legends. Explicit `plot_width` and `plot_height` still
+  take precedence. (#61)
+- [`polish_report()`](https://glycoverse.github.io/glysmith/reference/polish_report.md)
+  checks for Pandoc before rendering and preserves the previous HTML
+  report if rendering fails. (#60)
+- New
+  [`step_bubble()`](https://glycoverse.github.io/glysmith/reference/step_bubble.md)
+  plots effect sizes and significance for differential, linear model,
+  set test, Cox and correlation results. Use `alpha` and `max_size` to
+  control bubble opacity and size. (#59, \#61)
+- [`step_heatmap()`](https://glycoverse.github.io/glysmith/reference/step_heatmap.md)
+  gains `annotation_col` and `annotation_palette` for a sample strip.
+  Both
+  [`step_heatmap()`](https://glycoverse.github.io/glysmith/reference/step_heatmap.md)
+  and
+  [`step_correlation()`](https://glycoverse.github.io/glysmith/reference/step_correlation.md)
+  accept `raster` and default to `na_col = "#C2C9CF"`. Use `show_names`
+  in
+  [`step_correlation()`](https://glycoverse.github.io/glysmith/reference/step_correlation.md)
+  to control axis labels. (#61)
+- Use `step_logo(show_legend = FALSE)` to hide the residue key. (#61)
+- Dimension reduction and volcano plots accept selected IDs in `label`.
+  [`step_pca()`](https://glycoverse.github.io/glysmith/reference/step_pca.md),
+  [`step_plsda()`](https://glycoverse.github.io/glysmith/reference/step_plsda.md)
+  and
+  [`step_oplsda()`](https://glycoverse.github.io/glysmith/reference/step_oplsda.md)
+  can label samples and loading arrows with one vector of IDs. (#61)
+- [`step_plot_qc()`](https://glycoverse.github.io/glysmith/reference/step_plot_qc.md)
+  gains missingness heatmap controls.
+  [`step_draw_glycans()`](https://glycoverse.github.io/glysmith/reference/step_draw_glycans.md)
+  gains `layout` and `auto_size` to control cartoon layout and page
+  dimensions. (#59)
+- Glycan pie charts accept `layout` and `digits`. Use `label` to toggle
+  values on glycan bars, including the branch motif bars in
+  [`step_plot_n_glycan_profile()`](https://glycoverse.github.io/glysmith/reference/step_plot_n_glycan_profile.md).
+  (#61)
+- [`step_roc()`](https://glycoverse.github.io/glysmith/reference/step_roc.md)
+  gains `show_auc` for curve legends. Use `type = "dotplot"` with
+  `show_ci`, `auc_cutoff` and `top_n` to display ranked AUC estimates
+  while keeping the complete results table. (#61)
+- [`step_sig_boxplot()`](https://glycoverse.github.io/glysmith/reference/step_sig_boxplot.md)
+  places observations beside boxes by default and accepts
+  `point_position = "overlay"`. Export pages expand to fit the panels
+  within `max_width` and `max_height`. (#61)
+
 ## glysmith 0.15.1
 
 ### Bug fixes
@@ -17,9 +168,8 @@
   [`inquire_blueprint()`](https://glycoverse.github.io/glysmith/reference/inquire_blueprint.md),
   and
   [`modify_blueprint()`](https://glycoverse.github.io/glysmith/reference/modify_blueprint.md)
-  no longer accept
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  inputs. Use a `GlycomicSE` or `GlycoproteomicSE` object. (#52)
+  no longer accept `glyexp::experiment()` inputs. Use a `GlycomicSE` or
+  `GlycoproteomicSE` object. (#52)
 
 ## glysmith 0.14.0
 
@@ -196,9 +346,8 @@
 
 - [`forge_analysis()`](https://glycoverse.github.io/glysmith/reference/forge_analysis.md)
   and workflow steps now natively support `GlycomicSE` and
-  `GlycoproteomicSE` inputs while retaining
-  [`experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  compatibility across supported `glyexp` versions. (#22)
+  `GlycoproteomicSE` inputs while retaining `experiment()` compatibility
+  across supported `glyexp` versions. (#22)
 
 ## glysmith 0.12.0
 
@@ -523,8 +672,7 @@
   now prints an LLM-generated explanation to the console before
   returning the blueprint.
 - [`inquire_blueprint()`](https://glycoverse.github.io/glysmith/reference/inquire_blueprint.md)
-  now supports an `exp` argument, accepting a
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
+  now supports an `exp` argument, accepting a `glyexp::experiment()`
   object, to provide more accurate, context-aware suggestions.
 
 ### Minor improvements and bug fixes

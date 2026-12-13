@@ -62,8 +62,10 @@ step_preprocess(
 
 - group_col:
 
-  The column name in sample_info for groups. Default is "group". Can be
-  NULL when no group information is available.
+  The column name in
+  [`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)
+  for groups. Default is "group". Can be NULL when no group information
+  is available.
 
 - standardize_variable:
 

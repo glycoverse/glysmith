@@ -22,7 +22,13 @@ step_plot_qc(
   on = "sample",
   by = NULL,
   n_pairs = 9,
-  seed = 123
+  seed = 123,
+  show_colnames = TRUE,
+  fontsize_col = 10,
+  angle_col = "270",
+  border_color = "grey60",
+  legend = TRUE,
+  main = NA_character_
 )
 ```
 
@@ -90,6 +96,13 @@ step_plot_qc(
 - seed:
 
   Random seed for choosing replicate pairs.
+
+- show_colnames, fontsize_col, angle_col, border_color, legend, main:
+
+  Extra
+  [`pheatmap::pheatmap()`](https://rdrr.io/pkg/pheatmap/man/pheatmap.html)
+  controls for `method = "missing_heatmap"`. In a pre-processing panel
+  these affect only the missingness heatmap.
 
 ## Value
 

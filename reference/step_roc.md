@@ -1,9 +1,9 @@
 # Step: ROC Analysis
 
-Perform ROC analysis using
-[`glystats::gly_roc()`](https://glycoverse.github.io/glystats/reference/gly_roc.html),
-extract top 10 variables with highest AUC, and plot ROC curves for these
-variables using
+Fit
+[`glystats::gly_roc()`](https://glycoverse.github.io/glystats/reference/gly_roc.html)
+once and plot either the highest-AUC curves or a ranked AUC dot plot
+with
 [`glyvis::plot_roc()`](https://glycoverse.github.io/glyvis/reference/plot_roc.html).
 
 This step requires `exp` (experiment data).
@@ -20,6 +20,11 @@ step_roc(
   group_col = "group",
   add_info = TRUE,
   log_transform = NULL,
+  type = "roc",
+  auc_cutoff = 0.5,
+  top_n = NULL,
+  show_auc = TRUE,
+  show_ci = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -52,13 +57,10 @@ step_roc(
   the positive class. If `NULL` (default), the second level
   (alphabetically) will be used as the positive class.
 
-- plot_width:
+- plot_width, plot_height:
 
-  Width of the plot in inches. Default is 5.
-
-- plot_height:
-
-  Height of the plot in inches. Default is 5.
+  Export dimensions in inches. Omitted dimensions start at 5 inches and
+  expand to fit the plot and legend.
 
 - group_col:
 
@@ -81,15 +83,44 @@ step_roc(
   the supplied values unchanged. This argument must be named when it
   follows `...`.
 
+- type:
+
+  Use `"roc"` (default) for curves with optional `show_auc`, or
+  `"dotplot"` for a ranked plot with `auc_cutoff`, `top_n` and
+  `show_ci`.
+
+- auc_cutoff:
+
+  Highlight dot plot estimates at or above this AUC.
+
+- top_n:
+
+  Number of variables to retain when `type = "dotplot"`. `NULL` retains
+  all variables; a positive integer selects the largest AUC values. Does
+  not affect ROC curves.
+
+- show_auc:
+
+  Include the supplied area under the curve in each curve's legend
+  label. Defaults to `TRUE`.
+
+- show_ci:
+
+  Draw 95% confidence intervals on dot plots where both `auc_ci_low` and
+  `auc_ci_high` are available. `NULL` draws intervals when there is at
+  least 3 mm per variable. `TRUE` always draws supplied intervals and
+  `FALSE` hides them. All estimates remain visible.
+
 - title:
 
-  Optional plot title. Defaults to `NULL`.
+  Optional plot title. Long strings wrap to fit the plot width.
 
 - width, height:
 
-  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
-  defaults (50 by 50 mm); `NA` fills the available graphics device.
-  These are not export-page dimensions.
+  Plot-area dimensions in millimetres, per panel for faceted boxplots.
+  `NULL` selects a size for the plot type and data density. Use `NA` to
+  fit the available device. Allow extra page space for axes, captions
+  and legends.
 
 - fontsize:
 
@@ -101,12 +132,14 @@ step_roc(
 
 - palette:
 
-  Color vector. A named vector maps group names to fixed colors across
-  plots and subsets; unnamed palettes follow factor order. `NULL` uses
-  tidyplots palettes. Heatmaps and correlation plots use the blue,
-  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
-  use grey for points that do not meet both cutoffs. Other plots use the
-  tidyplots defaults for discrete and continuous values.
+  A named colour vector maps groups to fixed colours across plots and
+  subsets. Unnamed palettes follow factor order. `NULL` uses
+  [`glyvis_palette()`](https://glycoverse.github.io/glyvis/reference/theme_glyvis.html).
+  Groups with the same factor levels keep their colours even when a
+  level is absent. Blue and vermilion encode negative and positive
+  effects. Standardized heatmaps and correlations use a zero-centred
+  diverging scale. Unstandardized heatmaps use a sequential scale.
+  Single-series plots use the first colour.
 
 ## Value
 
@@ -125,7 +158,10 @@ Tables generated:
 
 Plots generated:
 
-- `roc_curves`: ROC curves for the top 10 variables
+- `roc_curves`: ROC curves for up to 10 variables with the highest AUC.
+
+- `roc_dotplot`: AUC estimates for all variables or the requested
+  `top_n`. Plot selection leaves the full `roc_auc` table unchanged.
 
 ## See also
 
@@ -137,4 +173,6 @@ Plots generated:
 ``` r
 step_roc()
 #> <step "step_roc()"> ROC analysis
+step_roc(type = "dotplot", top_n = 15, show_ci = TRUE)
+#> <step "step_roc(type = \"dotplot\", top_n = 15, show_ci = TRUE)"> ROC analysis
 ```

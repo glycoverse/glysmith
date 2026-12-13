@@ -13,7 +13,7 @@ The upstream step supplies the experiment."><meta property="og:image" content="h
 
     <a class="navbar-brand me-2" href="../index.html">glysmith</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.16.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,6 +61,7 @@ The upstream step supplies the experiment.</p>
 <span>  plot_height <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  tax_id <span class="op">=</span> <span class="fl">9606L</span>,</span>
 <span>  logo_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  show_legend <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  width <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -115,14 +116,21 @@ is <code>NULL</code>, UniProt.ws is used to fetch protein sequences automaticall
 <code>logo_args$col_scheme</code> takes precedence over <code>palette</code>.</p></dd>
 
 
+<dt id="arg-show-legend">show_legend<a class="anchor" aria-label="anchor" href="#arg-show-legend"></a></dt>
+<dd><p>Show the residue colour key. By default, ggseqlogo's
+amino acid groups (Acidic, Basic, Hydrophobic, Neutral and Polar) use
+stable colours across panels.</p></dd>
+
+
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
-<dd><p>Optional plot title. Defaults to <code>NULL</code>.</p></dd>
+<dd><p>Optional plot title. Long strings wrap to fit the plot width.</p></dd>
 
 
 <dt id="arg-width-height">width, height<a class="anchor" aria-label="anchor" href="#arg-width-height"></a></dt>
-<dd><p>Plot-area dimensions in millimetres. <code>NULL</code> uses the
-tidyplots defaults (50 by 50 mm); <code>NA</code> fills the available graphics device.
-These are not export-page dimensions.</p></dd>
+<dd><p>Plot-area dimensions in millimetres, per panel for
+faceted boxplots. <code>NULL</code> selects a size for the plot type and data density.
+Use <code>NA</code> to fit the available device. Allow extra page space for axes,
+captions and legends.</p></dd>
 
 
 <dt id="arg-fontsize">fontsize<a class="anchor" aria-label="anchor" href="#arg-fontsize"></a></dt>
@@ -134,12 +142,13 @@ These are not export-page dimensions.</p></dd>
 
 
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
-<dd><p>Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. <code>NULL</code>
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of <code>colors_diverging_BuRd</code>. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.</p></dd>
+<dd><p>A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. <code>NULL</code>
+uses <code><a href="https://glycoverse.github.io/glyvis/reference/theme_glyvis.html" class="external-link">glyvis_palette()</a></code>. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.</p></dd>
 
 </dl></div>
     <div class="section level2">

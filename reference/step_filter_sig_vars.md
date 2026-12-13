@@ -14,7 +14,8 @@ step_filter_sig_vars(
   p_val_cutoff = NULL,
   fc_cutoff = NULL,
   on = "main_test",
-  comparison = NULL
+  comparison = NULL,
+  term = NULL
 )
 ```
 
@@ -50,10 +51,11 @@ step_filter_sig_vars(
   example, `2` means fold change \> 2 or \< 1/2. Explicit `NULL`
   disables fold-change filtering for every scale. When omitted, the
   default is `2` for glycoproteomics comparisons with available fold
-  changes and `NULL` otherwise. For `"logx"` results, a non-`NULL`
-  cutoff warns and is ignored because original-abundance fold changes
-  are unavailable; filtering uses only the selected significance cutoff.
-  Raw-scale
+  changes and `NULL` otherwise. When `metadata(exp)$exp_type` is absent,
+  the `GlycoproteomicSE` class identifies glycoproteomics input. For
+  `"logx"` results, a non-`NULL` cutoff warns and is ignored because
+  original-abundance fold changes are unavailable; filtering uses only
+  the selected significance cutoff. Raw-scale
   [`gly_limma()`](https://glycoverse.github.io/glystats/reference/gly_limma.html)
   results and other
   [`gly_linear_model()`](https://glycoverse.github.io/glystats/reference/gly_linear_model.html)
@@ -89,6 +91,13 @@ step_filter_sig_vars(
   and variables will be kept if they are significant in any comparison
   for
   [`gly_limma()`](https://glycoverse.github.io/glystats/reference/gly_limma.html).
+
+- term:
+
+  (For
+  [`gly_linear_model()`](https://glycoverse.github.io/glystats/reference/gly_linear_model.html)
+  results only) A coefficient or contrast name to filter on. If `NULL`,
+  variables significant for any reported term are retained.
 
 ## Value
 
